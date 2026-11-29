@@ -540,6 +540,7 @@
   pointer-events:none;
   transform:translate(-50%,-50%);
   transform-origin:center;
+  animation:none!important;
   transition:opacity .24s ease;
 }
 .convergence-site .convergence-plan-giant .giant-system .gas-particle-field:before,
