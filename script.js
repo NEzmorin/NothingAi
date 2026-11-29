@@ -98,21 +98,32 @@ if (!reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').mat
   document.addEventListener('pointerleave', () => aura.classList.remove('active'));
 }
 
-// Subtle 3D tilt on desktop pricing cards.
+// Snappy 3D tilt: track the pointer immediately, then ease back when it leaves.
 if (!reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
   document.querySelectorAll('.plan-card').forEach(card => {
+    let returnTimer = null;
+    card.addEventListener('pointerenter', () => {
+      window.clearTimeout(returnTimer);
+      card.classList.remove('is-returning');
+      card.classList.add('is-tilting');
+    });
     card.addEventListener('pointermove', event => {
       const r = card.getBoundingClientRect();
-      const x = (event.clientX - r.left) / r.width;
-      const y = (event.clientY - r.top) / r.height;
+      if (!r.width || !r.height) return;
+      const x = Math.max(0, Math.min(1, (event.clientX - r.left) / r.width));
+      const y = Math.max(0, Math.min(1, (event.clientY - r.top) / r.height));
       card.style.setProperty('--mx', (x * 100) + '%');
       card.style.setProperty('--my', (y * 100) + '%');
-      card.style.transform = `perspective(900px) rotateX(${(0.5 - y) * 5}deg) rotateY(${(x - 0.5) * 6}deg) translateY(-5px)`;
+      card.style.transform = `perspective(900px) rotateX(${(0.5 - y) * 7}deg) rotateY(${(x - 0.5) * 8}deg) translateY(-5px)`;
     });
-    card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+    card.addEventListener('pointerleave', () => {
+      card.classList.remove('is-tilting');
+      card.classList.add('is-returning');
+      card.style.transform = '';
+      returnTimer = window.setTimeout(() => card.classList.remove('is-returning'), 240);
+    });
   });
 }
-
 document.body.classList.add('js-ready');
 
 /* Open the cinematic Non's conversation panel */
