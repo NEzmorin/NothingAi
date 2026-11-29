@@ -11,13 +11,17 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="rebuilt.css">
+  <link rel="stylesheet" href="showcase-designs.css">
   <script src="script.js" defer></script>
 </head>
 <body>
   <div class="experience-switcher" role="group" aria-label="Choose website design">
-    <span class="experience-switcher-label">VIEW</span>
-    <button type="button" data-design-target="1" aria-pressed="true"><span>01</span><b>ORIGINAL</b></button>
-    <button type="button" data-design-target="2" aria-pressed="false"><span>02</span><b>REBUILT</b></button>
+    <span class="experience-switcher-label">DESIGN</span>
+    <button type="button" data-design-target="1" aria-label="Design 1: Original" aria-pressed="true"><span>01</span><b>ORIGINAL</b></button>
+    <button type="button" data-design-target="2" aria-label="Design 2: Field Notes" aria-pressed="false"><span>02</span><b>FIELD</b></button>
+    <button type="button" data-design-target="3" aria-label="Design 3: Orbital Showroom" aria-pressed="false"><span>03</span><b>ORBIT</b></button>
+    <button type="button" data-design-target="4" aria-label="Design 4: Object Gallery" aria-pressed="false"><span>04</span><b>OBJECTS</b></button>
+    <button type="button" data-design-target="5" aria-label="Design 5: Monolith" aria-pressed="false"><span>05</span><b>FORM</b></button>
   </div>
   <div class="experience-view experience-view-original" id="experience-original">
   <div class="noise" aria-hidden="true"></div>
@@ -346,5 +350,180 @@
       <a href="#rebuilt-home">BACK TO TOP ↑</a>
     </footer>
   </div>
+
+
+  <div class="experience-view orbit-showroom" id="experience-orbit" hidden>
+    <header class="orbit-header">
+      <a class="orbit-brand" href="#orbit-home"><span class="orbit-brand-mark">N<span>✳</span></span><span>NOTHING AI<small>ORBITAL SHOWROOM / 03</small></span></a>
+      <nav><a href="#orbit-collection">COLLECTION</a><a href="#orbit-story">THE THINKING</a><a href="#orbit-contact">CONTACT</a></nav>
+      <span class="orbit-header-status"><i></i> SYSTEMS NOMINAL</span>
+    </header>
+    <main id="orbit-home">
+      <section class="orbit-hero">
+        <div class="orbit-hero-copy">
+          <div class="orbit-kicker"><span>03 / A NEW UNIVERSE OF ACCESS</span><i></i><span>NOTHING AI</span></div>
+          <p class="orbit-live"><b></b> NON'S INTELLIGENCE / ONLINE</p>
+          <h1 class="orbit-hero-title">A BIGGER<br><em>FIELD</em> OF<br>THOUGHT.</h1>
+          <p class="orbit-hero-lead">Ideas don't move in straight lines. Neither should intelligence. Enter a universe built for the curious, the bold and the impossible-to-ignore.</p>
+          <div class="orbit-hero-ctas"><a href="#orbit-collection" class="orbit-button orbit-button-hot">EXPLORE THE COLLECTION <span>↘</span></a><span>FOUR LEVELS. INFINITE DIRECTIONS.</span></div>
+        </div>
+        <div class="orbit-hero-art" aria-label="Layered 3D orbital planet sculpture">
+          <div class="orbit-hero-coordinate orbit-coord-top">CORE / 00.001</div>
+          <div class="orbit-hero-rings"><i></i><i></i><i></i></div>
+          <div class="orbit-hero-planet"><span></span></div>
+          <div class="orbit-hero-moon"></div>
+          <div class="orbit-hero-coordinate orbit-coord-bottom">SIGNAL STRENGTH / ∞</div>
+          <div class="orbit-hero-cross">+</div>
+        </div>
+        <div class="orbit-hero-foot"><span>DESIGNED TO EXPAND YOUR POINT OF VIEW</span><span>SCROLL TO DISCOVER ↓</span></div>
+      </section>
+
+      <div class="orbit-marquee"><span>THINK BEYOND THE OBVIOUS</span><b>✳</b><span>FOLLOW THE UNEXPECTED</span><b>✳</b><span>MAKE SOMETHING NEW</span><b>✳</b><span>THINK BEYOND THE OBVIOUS</span></div>
+
+      <section class="orbit-collection" id="orbit-collection">
+        <div class="orbit-section-head">
+          <div><p class="orbit-kicker">01 / THE COLLECTION</p><h2>CHOOSE YOUR<br><em>GRAVITY.</em></h2></div>
+          <p>These aren't footnotes. They're the main event. Choose the level of intelligence that matches the scale of your ideas.</p>
+        </div>
+        <div class="orbit-product-grid">
+          <article class="orbit-plan orbit-plan-planet">
+            <div class="orbit-plan-top"><span>01 / START EXPLORING</span><span>FOUNDATION</span></div>
+            <div class="orbit-object-wrap"><div class="orbit-object orbit-object-planet"><i></i><b></b></div><div class="orbit-object-shadow"></div><span class="orbit-object-caption">01 / PLANETARY BODY</span></div>
+            <div class="orbit-plan-info"><div><h3>PLANET</h3><p>Your launchpad for everyday intelligence, fresh ideas and new directions.</p></div><div class="orbit-price"><strong>$20</strong><small>USD / MONTH</small></div></div>
+            <ul><li>Everyday intelligence</li><li>Explore ideas &amp; create</li><li>Your personal launchpad</li></ul>
+            <a class="orbit-plan-cta" href="mailto:hello@nothingai.example?subject=Planet%20plan">CHOOSE PLANET <span>↗</span></a>
+          </article>
+          <article class="orbit-plan orbit-plan-giant">
+            <div class="orbit-plan-top"><span>02 / GO DEEPER</span><span>EXPANSION</span></div>
+            <div class="orbit-object-wrap"><div class="orbit-object orbit-object-giant"><i></i><b></b></div><div class="orbit-object-ring"></div><span class="orbit-object-caption">02 / GAS GIANT</span></div>
+            <div class="orbit-plan-info"><div><h3>GAS GIANT</h3><p>More atmosphere for complex thoughts and deeper creative sessions.</p></div><div class="orbit-price"><strong>$100</strong><small>USD / MONTH</small></div></div>
+            <ul><li>Everything in Planet</li><li>Deeper creative sessions</li><li>Room for bigger questions</li></ul>
+            <a class="orbit-plan-cta" href="mailto:hello@nothingai.example?subject=Gas%20Giant%20plan">CHOOSE GAS GIANT <span>↗</span></a>
+          </article>
+          <article class="orbit-plan orbit-plan-star">
+            <div class="orbit-plan-top"><span>03 / RADIATE MORE</span><span>FEATURED ACCESS</span></div>
+            <div class="orbit-object-wrap"><div class="orbit-object orbit-object-star"><i></i></div><div class="orbit-star-rays"></div><span class="orbit-object-caption">03 / STELLAR CORE</span></div>
+            <div class="orbit-plan-info"><div><h3>STAR</h3><p>Priority space for your brightest, boldest and most ambitious ideas.</p></div><div class="orbit-price"><strong>$200</strong><small>USD / MONTH</small></div></div>
+            <ul><li>Everything in Gas Giant</li><li>Priority cosmic bandwidth</li><li>Extra-bright inspiration</li></ul>
+            <a class="orbit-plan-cta" href="mailto:hello@nothingai.example?subject=Star%20plan">CHOOSE STAR <span>↗</span></a>
+          </article>
+          <article class="orbit-plan orbit-plan-singularity">
+            <div class="orbit-plan-top"><span>04 / CROSS THE LIMIT</span><span>MAXIMUM RANGE</span></div>
+            <div class="orbit-object-wrap"><div class="orbit-object orbit-object-singularity"><i></i><b></b></div><div class="orbit-singularity-halo"></div><span class="orbit-object-caption">04 / EVENT HORIZON</span></div>
+            <div class="orbit-plan-info"><div><h3>SINGULARITY</h3><p>For minds that refuse the edge of the map. Maximum exploration mode.</p></div><div class="orbit-price"><strong>$500</strong><small>USD / MONTH</small></div></div>
+            <ul><li>Everything in Star</li><li>Maximum exploration mode</li><li>Spacetime distortion access</li></ul>
+            <a class="orbit-plan-cta" href="mailto:hello@nothingai.example?subject=Singularity%20plan">ENTER SINGULARITY <span>↗</span></a>
+          </article>
+        </div>
+      </section>
+
+      <section class="orbit-story" id="orbit-story">
+        <div class="orbit-story-orb"><div></div><i></i><i></i></div>
+        <div><p class="orbit-kicker">02 / THE MIND BEHIND THE MOTION</p><h2>NOT A TOOL.<br><em>A NEW TRAJECTORY.</em></h2><p>Non's connects ideas that don't usually meet. It questions the obvious, explores the strange and helps turn possibility into something you can use.</p></div>
+        <div class="orbit-story-stats"><span><b>01</b> QUESTION</span><span><b>02</b> CONNECT</span><span><b>03</b> CREATE</span></div>
+      </section>
+      <section class="orbit-final" id="orbit-contact"><p>NOTHING IS THE BEGINNING.</p><h2>WHERE WILL<br>YOU <em>GO?</em></h2><a href="#orbit-collection">FIND YOUR ORBIT ↗</a></section>
+    </main>
+    <footer class="orbit-footer"><span>NOTHING AI / ORBITAL SHOWROOM</span><span>INTELLIGENCE, ELSEWHERE.</span><a href="#orbit-home">BACK TO TOP ↑</a></footer>
+  </div>
+
+  <div class="experience-view object-gallery" id="experience-objects" hidden>
+    <header class="object-header">
+      <a class="object-brand" href="#objects-home"><span class="object-brand-mark">N/</span><span>NOTHING AI<small>OBJECTS FOR THE MIND</small></span></a>
+      <div class="object-header-edition">COLLECTION 04 <i></i> 2026</div>
+      <nav><a href="#objects-products">THE OBJECTS</a><a href="#objects-about">THE IDEA</a></nav>
+    </header>
+    <main id="objects-home">
+      <section class="object-hero">
+        <div class="object-hero-side"><span>DESIGN STUDY / 004</span><span>INTELLIGENCE AS AN OBJECT</span></div>
+        <div class="object-hero-main"><p>MEET YOUR NEXT<br>THINKING PARTNER.</p><h1 class="objects-hero-title">MAKE ROOM<br>FOR <em>MORE.</em></h1><a href="#objects-products" class="object-hero-cta">SHOP THE UNIVERSE <b>↘</b></a></div>
+        <div class="object-hero-sculpture" aria-hidden="true"><div class="object-hero-cube"></div><div class="object-hero-orb"></div><div class="object-hero-disc"></div><span>NON'S / 3D STUDY</span></div>
+        <div class="object-hero-note">NOTHING AI IS NOT ANOTHER THING.<br>IT'S THE THING THAT CHANGES WHAT'S NEXT.</div>
+      </section>
+
+      <section class="object-intro" id="objects-about"><div><span>01 — OBJECTS WITH PURPOSE</span><h2>BUILT FOR<br>BIG THINKING.</h2></div><p>Pick the tool that gives your ideas more room. Four levels. Four distinct personalities. One intelligence that keeps moving.</p></section>
+
+      <section class="object-products" id="objects-products">
+        <div class="object-products-head"><span>02 / THE COLLECTION</span><h2>FIND THE ONE<br>THAT <em>MOVES YOU.</em></h2><span>SELECT YOUR EDITION ↓</span></div>
+        <div class="object-product-grid">
+          <article class="objects-plan objects-plan-lime">
+            <div class="objects-plan-index">01 <span>ENTRY / EVERYDAY</span></div>
+            <div class="objects-sculpture"><div class="objects-sculpture-form objects-form-planet"><i></i></div><span class="objects-orbit-line"></span></div>
+            <div class="objects-plan-bottom"><div><h3>PLANET</h3><p>The essential space to explore more ideas.</p></div><div class="objects-price">$20<small>/ MO</small></div></div>
+            <ul><li>Everyday intelligence</li><li>Explore &amp; create</li><li>Personal launchpad</li></ul>
+            <a href="mailto:hello@nothingai.example?subject=Planet%20plan">GET PLANET <b>↗</b></a>
+          </article>
+          <article class="objects-plan objects-plan-blue">
+            <div class="objects-plan-index">02 <span>EXPANSION / CREATIVE</span></div>
+            <div class="objects-sculpture"><div class="objects-sculpture-form objects-form-giant"><i></i><b></b></div><span class="objects-orbit-line"></span></div>
+            <div class="objects-plan-bottom"><div><h3>GAS GIANT</h3><p>More room for deeper creative sessions.</p></div><div class="objects-price">$100<small>/ MO</small></div></div>
+            <ul><li>Everything in Planet</li><li>Deeper sessions</li><li>Bigger questions</li></ul>
+            <a href="mailto:hello@nothingai.example?subject=Gas%20Giant%20plan">GET GAS GIANT <b>↗</b></a>
+          </article>
+          <article class="objects-plan objects-plan-orange">
+            <div class="objects-plan-index">03 <span>PRIORITY / BRIGHT IDEAS</span></div>
+            <div class="objects-sculpture"><div class="objects-sculpture-form objects-form-star"><i></i></div><span class="objects-orbit-line"></span></div>
+            <div class="objects-plan-bottom"><div><h3>STAR</h3><p>Priority access for ideas with impact.</p></div><div class="objects-price">$200<small>/ MO</small></div></div>
+            <ul><li>Everything in Gas Giant</li><li>Priority bandwidth</li><li>Extra inspiration</li></ul>
+            <a href="mailto:hello@nothingai.example?subject=Star%20plan">GET STAR <b>↗</b></a>
+          </article>
+          <article class="objects-plan objects-plan-dark">
+            <div class="objects-plan-index">04 <span>MAXIMUM / NO LIMITS</span></div>
+            <div class="objects-sculpture"><div class="objects-sculpture-form objects-form-hole"><i></i><b></b></div><span class="objects-orbit-line"></span></div>
+            <div class="objects-plan-bottom"><div><h3>SINGULARITY</h3><p>The full range. Nothing held back.</p></div><div class="objects-price">$500<small>/ MO</small></div></div>
+            <ul><li>Everything in Star</li><li>Maximum exploration</li><li>Spacetime access</li></ul>
+            <a href="mailto:hello@nothingai.example?subject=Singularity%20plan">GET SINGULARITY <b>↗</b></a>
+          </article>
+        </div>
+      </section>
+
+      <section class="object-statement"><div class="object-statement-mark">N.</div><div><span>03 / THE NOTHING PRINCIPLE</span><h2>THE BEST IDEAS<br>START WITH <em>SPACE.</em></h2></div><p>Nothing is not an ending. It's the open space where the next thing begins. Fill it with something extraordinary.</p></section>
+      <footer class="object-footer"><a class="object-brand" href="#objects-home"><span class="object-brand-mark">N/</span><span>NOTHING AI<small>OBJECTS FOR THE MIND</small></span></a><span>COLLECTION 04 — ALL SYSTEMS NOMINAL.</span><a href="#objects-home">BACK TO TOP ↑</a></footer>
+    </main>
+  </div>
+
+  <div class="experience-view monolith-site" id="experience-monolith" hidden>
+    <header class="monolith-header">
+      <a href="#monolith-home" class="monolith-brand"><span class="monolith-brand-symbol">N</span><span>NOTHING AI<small>FORM / FUNCTION / POSSIBILITY</small></span></a>
+      <nav><a href="#monolith-range">THE RANGE</a><a href="#monolith-principle">THE PRINCIPLE</a><a href="#monolith-end">BEGIN</a></nav>
+      <span class="monolith-header-index">05 — THE MONOLITH EDITION</span>
+    </header>
+    <main id="monolith-home">
+      <section class="monolith-hero">
+        <div class="monolith-hero-top"><span>AN INTELLIGENCE OF ANOTHER ORDER</span><span>51° 30' / 00° 07'</span></div>
+        <div class="monolith-hero-content"><div><p class="monolith-overline"><i></i> NON'S / THINKING SYSTEM</p><h1 class="monolith-hero-title">THOUGHT<br>TAKES <em>FORM.</em></h1><p class="monolith-hero-lead">The next level isn't louder. It's more focused, more capable and made for ideas that deserve space to become real.</p><a class="monolith-hero-cta" href="#monolith-range">EXPLORE THE RANGE <span>↘</span></a></div>
+          <div class="monolith-hero-object" aria-label="Large three-dimensional floating architectural sculpture"><div class="monolith-pedestal"></div><div class="monolith-prism"><i></i><b></b></div><div class="monolith-orbit"></div><span>FIG. 005 / POSSIBILITY ENGINE</span></div>
+        </div>
+        <div class="monolith-hero-foot"><span>BUILT TO HOLD BIG IDEAS</span><span>NOTHING IS THE BEGINNING.</span></div>
+      </section>
+
+      <section class="monolith-range" id="monolith-range">
+        <div class="monolith-range-intro"><span>01 / SELECT YOUR INSTRUMENT</span><h2>FOUR FORMS.<br><em>ONE MIND.</em></h2><p>Each level is a bigger instrument for exploring, connecting and creating. Compare the range, then choose your starting point.</p></div>
+        <div class="monolith-products">
+          <article class="monolith-plan monolith-planet">
+            <div class="monolith-product-visual"><span>01 / CORE</span><div class="monolith-object monolith-object-planet"><i></i></div><small>PLANETARY / TYPE A</small></div>
+            <div class="monolith-product-info"><div class="monolith-product-heading"><span>THE FOUNDATION</span><h3>PLANET</h3></div><p>Everyday intelligence. A clear starting point for your next idea.</p><ul><li>Explore ideas &amp; create</li><li>Everyday intelligence</li><li>Personal launchpad</li></ul><div class="monolith-buy"><strong>$20<small>/ MONTH</small></strong><a href="mailto:hello@nothingai.example?subject=Planet%20plan">SELECT PLANET ↗</a></div></div>
+          </article>
+          <article class="monolith-plan monolith-giant">
+            <div class="monolith-product-visual"><span>02 / EXPANSION</span><div class="monolith-object monolith-object-giant"><i></i><b></b></div><small>ATMOSPHERIC / TYPE B</small></div>
+            <div class="monolith-product-info"><div class="monolith-product-heading"><span>MORE ROOM TO THINK</span><h3>GAS GIANT</h3></div><p>A wider field for more ambitious creative work and deeper sessions.</p><ul><li>Everything in Planet</li><li>Deeper creative sessions</li><li>Bigger questions</li></ul><div class="monolith-buy"><strong>$100<small>/ MONTH</small></strong><a href="mailto:hello@nothingai.example?subject=Gas%20Giant%20plan">SELECT GAS GIANT ↗</a></div></div>
+          </article>
+          <article class="monolith-plan monolith-star">
+            <div class="monolith-product-visual"><span>03 / RADIANCE</span><div class="monolith-object monolith-object-star"><i></i></div><small>STELLAR / TYPE C</small></div>
+            <div class="monolith-product-info"><div class="monolith-product-heading"><span>THE BRIGHTEST IDEAS</span><h3>STAR</h3></div><p>Priority intelligence for ideas with reach, ambition and impact.</p><ul><li>Everything in Gas Giant</li><li>Priority bandwidth</li><li>Extra inspiration</li></ul><div class="monolith-buy"><strong>$200<small>/ MONTH</small></strong><a href="mailto:hello@nothingai.example?subject=Star%20plan">SELECT STAR ↗</a></div></div>
+          </article>
+          <article class="monolith-plan monolith-singularity">
+            <div class="monolith-product-visual"><span>04 / THE LIMITLESS</span><div class="monolith-object monolith-object-hole"><i></i><b></b></div><small>GRAVITATIONAL / TYPE D</small></div>
+            <div class="monolith-product-info"><div class="monolith-product-heading"><span>BEYOND THE FAMILIAR</span><h3>SINGULARITY</h3></div><p>Maximum exploration. For minds that want to go beyond the known edges.</p><ul><li>Everything in Star</li><li>Maximum exploration</li><li>Spacetime access</li></ul><div class="monolith-buy"><strong>$500<small>/ MONTH</small></strong><a href="mailto:hello@nothingai.example?subject=Singularity%20plan">SELECT SINGULARITY ↗</a></div></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="monolith-principle" id="monolith-principle"><div class="monolith-principle-object"><div></div><i></i></div><div><span>02 / THE PRINCIPLE</span><h2>START WITH<br><em>NOTHING.</em></h2><p>A blank page isn't empty. It's full of directions you haven't taken yet. Non's is built to help you find them.</p></div></section>
+      <section class="monolith-end" id="monolith-end"><span>NOTHING AI / 005</span><h2>MAKE ROOM<br>FOR THE <em>UNKNOWN.</em></h2><a href="#monolith-range">CHOOSE YOUR FORM ↗</a></section>
+      <footer class="monolith-footer"><span>NOTHING AI — FORM / FUNCTION / POSSIBILITY</span><span>© 2026</span><a href="#monolith-home">BACK TO TOP ↑</a></footer>
+    </main>
+  </div>
+
 </body>
 </html>
