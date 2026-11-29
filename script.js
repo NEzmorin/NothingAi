@@ -100,7 +100,7 @@ if (!reduceMotion && hasFinePointer) {
         const radial = strength * 5;
         const x = Math.cos(tangent) * push + Math.cos(angle) * radial;
         const y = Math.sin(tangent) * push + Math.sin(angle) * radial;
-        letter.style.transform = \`translate3d(\${x}px,\${y}px,0) rotate(\${strength * 17 * (dx >= 0 ? 1 : -1)}deg) scale(\${1 - strength * .16})\`;
+        letter.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) rotate(' + (strength * 17 * (dx >= 0 ? 1 : -1)) + 'deg) scale(' + (1 - strength * .16) + ')';
         letter.classList.add('is-near');
       });
     });
