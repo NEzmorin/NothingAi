@@ -140,3 +140,133 @@ demoCloseButtons.forEach(button => button.addEventListener('click', closeDemo));
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && demoModal?.classList.contains('is-open')) closeDemo();
 });
+
+/* Random planetary captures: variable entry sides, shatter, then elliptical spiral-in. */
+const singularityCard = document.querySelector('.black-card');
+const singularityStage = singularityCard?.querySelector('.singularity-system');
+const singularityLayer = singularityStage?.querySelector('.singularity-visitors');
+if (singularityCard && singularityStage && singularityLayer && !reduceMotion && typeof Element.prototype.animate === 'function') {
+  let singularityHovered = false;
+  let nextCaptureTimer = null;
+  const randomBetween = (min, max) => min + Math.random() * (max - min);
+  const planetPalettes = [
+    { name: 'planet-ice', light: '#dcffff', main: '#51d9ef', dark: '#176bba', glow: '#55dfff' },
+    { name: 'planet-ruby', light: '#ffe0e9', main: '#ff527b', dark: '#8c164f', glow: '#ff477f' },
+    { name: 'planet-gold', light: '#fff2b0', main: '#ffad35', dark: '#9c4a19', glow: '#ffb13b' }
+  ];
+
+  function shatterPlanet(x, y, approachAngle, palette) {
+    const impact = document.createElement('div');
+    impact.className = 'singularity-impact';
+    impact.style.setProperty('--planet-light', palette.light);
+    impact.style.setProperty('--planet-main', palette.main);
+    impact.style.setProperty('--planet-dark', palette.dark);
+    impact.style.setProperty('--planet-glow', palette.glow);
+    singularityLayer.appendChild(impact);
+
+    const flash = document.createElement('span');
+    flash.className = 'singularity-shatter-flash';
+    flash.style.left = x + 'px';
+    flash.style.top = y + 'px';
+    impact.appendChild(flash);
+
+    const stageRect = singularityStage.getBoundingClientRect();
+    const centerX = stageRect.width / 2;
+    const centerY = stageRect.height / 2;
+    const orbitStart = approachAngle + randomBetween(-0.18, 0.18);
+    const direction = Math.random() < 0.5 ? 1 : -1;
+    const progressStops = [0, 0.12, 0.28, 0.46, 0.64, 0.82, 1];
+    const radiusX = [0, 66, 56, 42, 28, 13, 0];
+    const radiusY = [0, 42, 36, 27, 18, 9, 0];
+    const particles = [];
+
+    for (let i = 0; i < 10; i++) {
+      const shard = document.createElement('i');
+      shard.className = 'singularity-shard';
+      shard.style.setProperty('--planet-light', palette.light);
+      shard.style.setProperty('--planet-main', palette.main);
+      shard.style.setProperty('--planet-dark', palette.dark);
+      shard.style.setProperty('--planet-glow', palette.glow);
+      shard.style.setProperty('--shard-size', randomBetween(2.5, 5.2) + 'px');
+      const phase = orbitStart + i * 0.055 + randomBetween(-0.08, 0.08);
+      const burstX = x + randomBetween(-8, 8);
+      const burstY = y + randomBetween(-8, 8);
+      const frames = progressStops.map((progress, index) => {
+        const angle = phase + direction * progress * Math.PI * 2.25;
+        const px = index === 0 ? burstX : centerX + radiusX[index] * Math.cos(angle);
+        const py = index === 0 ? burstY : centerY + radiusY[index] * Math.sin(angle);
+        return {
+          left: px + 'px',
+          top: py + 'px',
+          opacity: index === 0 ? 1 : (index === progressStops.length - 1 ? 0 : 1),
+          transform: 'translate(-50%,-50%) rotate(' + (progress * direction * 720) + 'deg) scale(' + (1 - progress * 0.82) + ')',
+          offset: progress
+        };
+      });
+      impact.appendChild(shard);
+      const animation = shard.animate(frames, { duration: randomBetween(1180, 1480), easing: 'linear', fill: 'forwards' });
+      particles.push(animation.finished.catch(() => {}));
+    }
+    Promise.all(particles).then(() => impact.remove());
+  }
+
+  function launchPlanet() {
+    const bounds = singularityStage.getBoundingClientRect();
+    const width = bounds.width;
+    const height = bounds.height;
+    const centerX = width / 2;
+    const centerY = height / 2;
+    const angle = randomBetween(0, Math.PI * 2);
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    const edgeX = (width / 2 + 24) / Math.max(Math.abs(cos), 0.001);
+    const edgeY = (height / 2 + 24) / Math.max(Math.abs(sin), 0.001);
+    const distance = Math.min(edgeX, edgeY);
+    const startX = centerX + cos * distance;
+    const startY = centerY + sin * distance;
+    const impactAngle = angle + randomBetween(-0.16, 0.16);
+    const impactX = centerX + Math.cos(impactAngle) * 51;
+    const impactY = centerY + Math.sin(impactAngle) * 33;
+    const sideBend = randomBetween(-22, 22);
+    const middleX = (startX + impactX) / 2 - sin * sideBend;
+    const middleY = (startY + impactY) / 2 + cos * sideBend;
+    const palette = planetPalettes[Math.floor(Math.random() * planetPalettes.length)];
+    const flyby = document.createElement('div');
+    flyby.className = 'singularity-flyby';
+    const planet = document.createElement('span');
+    planet.className = 'singularity-planet ' + palette.name;
+    planet.style.setProperty('--planet-size', randomBetween(13, 21) + 'px');
+    flyby.appendChild(planet);
+    singularityLayer.appendChild(flyby);
+
+    const flight = planet.animate([
+      { left: startX + 'px', top: startY + 'px', opacity: 0, transform: 'translate(-50%,-50%) scale(.48) rotate(-35deg)' },
+      { left: middleX + 'px', top: middleY + 'px', opacity: 1, transform: 'translate(-50%,-50%) scale(1) rotate(110deg)', offset: 0.58 },
+      { left: impactX + 'px', top: impactY + 'px', opacity: 1, transform: 'translate(-50%,-50%) scale(1.08) rotate(210deg)' }
+    ], { duration: randomBetween(900, 1250), easing: 'cubic-bezier(.42,.02,.62,.98)', fill: 'forwards' });
+
+    flight.onfinish = () => {
+      flyby.remove();
+      shatterPlanet(impactX, impactY, impactAngle, palette);
+    };
+  }
+
+  function scheduleCapture(delay) {
+    if (!singularityHovered) return;
+    nextCaptureTimer = window.setTimeout(() => {
+      if (!singularityHovered) return;
+      launchPlanet();
+      scheduleCapture(randomBetween(2100, 3900));
+    }, delay);
+  }
+
+  singularityCard.addEventListener('pointerenter', () => {
+    if (singularityHovered) return;
+    singularityHovered = true;
+    scheduleCapture(randomBetween(500, 1100));
+  });
+  singularityCard.addEventListener('pointerleave', () => {
+    singularityHovered = false;
+    window.clearTimeout(nextCaptureTimer);
+  });
+}
