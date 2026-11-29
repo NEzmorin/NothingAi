@@ -1,8 +1,13 @@
 // Nothing AI — small interactions that make the universe feel alive.
 
-// Switch between the untouched original experience and the independently rebuilt site.
-const experienceOriginal = document.querySelector('#experience-original');
-const experienceRebuilt = document.querySelector('#experience-rebuilt');
+// Five isolated design experiences. Only one view is visible at a time.
+const experienceViews = {
+  '1': document.querySelector('#experience-original'),
+  '2': document.querySelector('#experience-rebuilt'),
+  '3': document.querySelector('#experience-orbit'),
+  '4': document.querySelector('#experience-objects'),
+  '5': document.querySelector('#experience-monolith')
+};
 const experienceTabs = [...document.querySelectorAll('[data-design-target]')];
 let preferredExperience = '1';
 try {
@@ -11,11 +16,12 @@ try {
   // The tabs remain usable when browser storage is restricted.
 }
 function setExperienceMode(mode, remember = true, resetScroll = false) {
-  const activeMode = mode === '2' ? '2' : '1';
+  const activeMode = Object.prototype.hasOwnProperty.call(experienceViews, mode) ? mode : '1';
   document.documentElement.setAttribute('data-design-mode', activeMode);
-  if (experienceOriginal) experienceOriginal.hidden = activeMode !== '1';
-  if (experienceRebuilt) experienceRebuilt.hidden = activeMode !== '2';
-  document.body.classList.toggle('is-rebuilt-experience', activeMode === '2');
+  Object.entries(experienceViews).forEach(([key, view]) => {
+    if (view) view.hidden = key !== activeMode;
+  });
+  document.body.dataset.designMode = activeMode;
   experienceTabs.forEach(tab => {
     const active = tab.getAttribute('data-design-target') === activeMode;
     tab.classList.toggle('is-active', active);
@@ -85,7 +91,7 @@ if (!reduceMotion && 'IntersectionObserver' in window) {
 }
 
 // Letter orbit: pointer-reactive letters with explicit word gaps.
-const orbitSelector = '.hero h1, .intro h2, .plans h2, .manifesto-big, .final-cta h2, .nav-links a, .nav-cta, .button, .plan-link, .arrow-link, .text-link, .rebuilt-hero-title, .rebuilt-section-title, .rebuilt-manifesto-title, .rebuilt-nav a, .rebuilt-action, .rebuilt-tier-link';
+const orbitSelector = '.hero h1, .intro h2, .plans h2, .manifesto-big, .final-cta h2, .nav-links a, .nav-cta, .button, .plan-link, .arrow-link, .text-link, .rebuilt-hero-title, .rebuilt-section-title, .rebuilt-manifesto-title, .rebuilt-nav a, .rebuilt-action, .rebuilt-tier-link, .orbit-hero-title, .orbit-section-head h2, .orbit-story h2, .orbit-final h2, .orbit-header nav a, .orbit-button, .orbit-plan-cta, .objects-hero-title, .object-intro h2, .object-products-head h2, .object-statement h2, .object-header nav a, .object-hero-cta, .objects-plan>a, .monolith-hero-title, .monolith-range-intro h2, .monolith-principle h2, .monolith-end h2, .monolith-header nav a, .monolith-hero-cta, .monolith-buy a';
 const hasFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 if (!reduceMotion && hasFinePointer) {
   document.querySelectorAll(orbitSelector).forEach(el => {
@@ -220,6 +226,33 @@ demoCloseButtons.forEach(button => button.addEventListener('click', closeDemo));
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && demoModal?.classList.contains('is-open')) closeDemo();
 });
+
+// Pointer tilt for the larger product displays in designs 03–05.
+if (!reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  document.querySelectorAll('.orbit-plan, .objects-plan, .monolith-plan').forEach(card => {
+    let returnTimer = null;
+    card.addEventListener('pointerenter', () => {
+      window.clearTimeout(returnTimer);
+      card.classList.remove('is-returning');
+      card.classList.add('is-tilting');
+    });
+    card.addEventListener('pointermove', event => {
+      const rect = card.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+      const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
+      card.style.setProperty('--card-pointer-x', (x * 100) + '%');
+      card.style.setProperty('--card-pointer-y', (y * 100) + '%');
+      card.style.transform = 'perspective(1300px) rotateX(' + ((0.5 - y) * 4.5) + 'deg) rotateY(' + ((x - 0.5) * 5.5) + 'deg) translateY(-5px)';
+    });
+    card.addEventListener('pointerleave', () => {
+      card.classList.remove('is-tilting');
+      card.classList.add('is-returning');
+      card.style.transform = '';
+      returnTimer = window.setTimeout(() => card.classList.remove('is-returning'), 360);
+    });
+  });
+}
 
 /* Planetary shatter: the planet keeps its orbital momentum; every fragment inherits that path. */
 const singularityCard = document.querySelector('.black-card');
