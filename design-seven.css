@@ -239,3 +239,56 @@
 @media(max-width:640px){
   .convergence-site .convergence-product-stage .convergence-legacy-art .art-caption{font-size:6px!important}
 }
+
+
+/* CONVERGENCE: enlarge the four original cosmic scenes without touching card geometry. */
+.convergence-site .convergence-product-stage .planet-explosion{
+  transform:scale(1.32);
+  transform-origin:center;
+}
+.convergence-site .convergence-product-stage .giant-system{
+  transform:scale(1.32);
+  transform-origin:center;
+}
+.convergence-site .convergence-product-stage .nova-system{
+  transform:scale(1.3);
+  transform-origin:center;
+}
+/* Give the singularity a genuinely larger coordinate space so its JS-driven
+   incoming planets, orbiting shards and particle paths remain correctly aligned. */
+.convergence-site .convergence-product-stage .singularity-system{
+  width:238px!important;
+  height:194px!important;
+}
+.convergence-site .convergence-product-stage .singularity-grid{
+  inset:-30px -25px;
+}
+.convergence-site .convergence-product-stage .singularity-core{
+  width:56px;
+  height:56px;
+}
+.convergence-site .convergence-product-stage .singularity-core span{
+  width:9px;
+  height:9px;
+}
+.convergence-site .convergence-product-stage .black-card:hover .singularity-core,
+.convergence-site .convergence-product-stage.black-card:hover .singularity-core{
+  width:74px;
+  height:74px;
+}
+.convergence-site .convergence-product-stage .black-card:hover .singularity-core span,
+.convergence-site .convergence-product-stage.black-card:hover .singularity-core span{
+  width:12px;
+  height:12px;
+}
+@media(max-width:640px){
+  .convergence-site .convergence-product-stage .planet-explosion,
+  .convergence-site .convergence-product-stage .giant-system,
+  .convergence-site .convergence-product-stage .nova-system{
+    transform:scale(1.22);
+  }
+  .convergence-site .convergence-product-stage .singularity-system{
+    width:226px!important;
+    height:184px!important;
+  }
+}
