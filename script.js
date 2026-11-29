@@ -474,7 +474,7 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
 });
 
 
-/* Convergence Gas Giant — fixed ellipse orbit + visible core + sphere reformation. */
+/* Convergence Gas Giant — staggered surface ejection, gradual dissolve, capture and reformation. */
 (() => {
   const card = document.querySelector('#experience-convergence .convergence-plan-giant');
   const system = card?.querySelector('.giant-system');
@@ -488,12 +488,13 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
   const PLANET_RADIUS = 55;
   const ORBIT_RX = 96;
   const ORBIT_RY = 68;
-  const OUTER_FACTOR = 1.34;
+  const OUTER_FACTOR = 1.42;
   const ORBIT_TILT = -17 * Math.PI / 180;
-  const OMEGA = Math.PI * 2 / 4.6;
-  const LAUNCH_DURATION = 0.86;
-  const RETURN_TO_ORBIT_DURATION = 0.58;
-  const REFORM_DURATION = 0.9;
+  const ORBIT_SPEED = Math.PI * 2 / 4.8;
+  const LAUNCH_DURATION = 1.12;
+  const CAPTURE_DURATION = .48;
+  const REFORM_DURATION = .9;
+  const DISSOLVE_DURATION = 1.2;
   const palettes = [
     ['#f4dfc1','#c99a72','#805746','#dfb38b'],
     ['#e9c9a7','#b9815d','#68483e','#c9956f'],
@@ -507,6 +508,7 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
   const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
   const smooth = t => t*t*(3-2*t);
   const easeOut = t => 1-Math.pow(1-t,3);
+  const easeInOut = t => t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
 
   let mode = 'sphere';
   let active = false;
@@ -514,7 +516,6 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
   let phaseStarted = 0;
   let records = [];
 
-  // Fixed local particle plane centered on the gas giant's actual artwork parent.
   Object.assign(field.style,{
     position:'absolute',width:'300px',height:'280px',inset:'auto',
     overflow:'visible',pointerEvents:'none',opacity:'0',zIndex:'8'
@@ -538,26 +539,46 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
   function transformAt(x,y,rotation=0,scale=1){
     return 'translate(-50%,-50%) translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) rotate('+rotation.toFixed(1)+'deg) scale('+scale.toFixed(3)+')';
   }
-  function writeParticle(record,x,y,opacity,rotation){
-    const p=localPoint(x,y);
-    record.x=p.x;record.y=p.y;
-    record.angle=rotation*Math.PI/180;
-    record.el.style.setProperty('transform',transformAt(p.x,p.y,rotation,1),'important');
+  function writeParticle(record,rawX,rawY,opacity,rotation,scale=1){
+    const p=localPoint(rawX,rawY);
+    record.rawX=rawX;
+    record.rawY=rawY;
+    record.x=p.x;
+    record.y=p.y;
+    record.el.style.setProperty('transform',transformAt(p.x,p.y,rotation,scale),'important');
     record.el.style.setProperty('opacity',String(opacity),'important');
   }
-  function homePosition(i){
-    const angle=i*GOLDEN+.17;
-    const radius=PLANET_RADIUS*Math.sqrt((i+.5)/COUNT);
-    const p=localPoint(Math.cos(angle)*radius,Math.sin(angle)*radius);
-    return {x:p.x,y:p.y,angle};
+  function ellipsePoint(angle,rx=ORBIT_RX,ry=ORBIT_RY){
+    return {x:Math.cos(angle)*rx,y:Math.sin(angle)*ry};
+  }
+  function makeSpawn(i){
+    // Randomized points across the visible gas surface, biased toward the outer atmosphere
+    // so the flakes look like they are being thrown off the edge rather than popping at center.
+    const angle=(i*GOLDEN)+(rand(i,1)-.5)*.88;
+    const radius=PLANET_RADIUS*(.56+rand(i,2)*.4);
+    const home={x:Math.cos(angle)*radius,y:Math.sin(angle)*radius,angle};
+    const tangentJitter=(rand(i,3)-.5)*.74;
+    const launchAngle=angle+tangentJitter;
+    const orbitAngle=launchAngle+(rand(i,4)-.5)*.62;
+    const side= (rand(i,5)-.5)*32;
+    const direction=1;
+    return {home,launchAngle,orbitAngle,side,direction};
   }
   function setFlakeLook(record){
-    const i=record.i, sz=rand(i,1), color=palettes[Math.floor(rand(i,2)*palettes.length)];
-    record.home=homePosition(i);
-    record.alpha=.7+rand(i,3)*.26;
-    record.tilt=rand(i,4)*140-70;
-    record.el.style.width=(7+sz*12).toFixed(1)+'px';
-    record.el.style.height=(5+rand(i,5)*8).toFixed(1)+'px';
+    const i=record.i, sz=rand(i,6), color=palettes[Math.floor(rand(i,7)*palettes.length)];
+    const spawn=makeSpawn(i);
+    record.home=spawn.home;
+    record.launchAngle=spawn.launchAngle;
+    record.orbitAngle=spawn.orbitAngle;
+    record.side=spawn.side;
+    record.direction=spawn.direction;
+    record.alpha=.68+rand(i,8)*.29;
+    record.tilt=rand(i,9)*150-75;
+    record.delay=rand(i,10)*.58;
+    record.speed=.88+rand(i,11)*.25;
+    record.rotationSpeed=210+rand(i,12)*280;
+    record.el.style.width=(7+sz*13).toFixed(1)+'px';
+    record.el.style.height=(5+rand(i,13)*9).toFixed(1)+'px';
     record.el.style.borderRadius=[
       '58% 42% 62% 38% / 42% 58% 39% 61%',
       '38% 62% 48% 52% / 59% 34% 66% 41%',
@@ -578,46 +599,85 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
     record.el.style.setProperty('transition','none','important');
     record.el.style.setProperty('transform-origin','center');
     record.el.style.willChange='transform,opacity';
-    writeParticle(record,record.home.x,record.home.y,0,record.tilt);
+    writeParticle(record,record.home.x,record.home.y,0,record.tilt,.3);
   }
 
-  records=flakes.map((el,i)=>({el,i,home:null,x:0,y:0,alpha:.82,tilt:0,angle:0,delay:0,launchAngle:0,startRadius:0,returnX:0,returnY:0,returnAngle:0}));
+  records=flakes.map((el,i)=>({
+    el,i,home:null,launchAngle:0,orbitAngle:0,side:0,direction:1,
+    alpha:.8,tilt:0,delay:0,speed:1,rotationSpeed:260,
+    rawX:0,rawY:0,x:0,y:0,returnX:0,returnY:0,returnAngle:0
+  }));
   records.forEach(setFlakeLook);
 
-  // The visible ring and the particle orbit share these exact radii and tilt.
+  function setOrbitGeometry(){
+    field.style.setProperty('--gas-orbit-w',(ORBIT_RX*2).toFixed(1)+'px');
+    field.style.setProperty('--gas-orbit-h',(ORBIT_RY*2).toFixed(1)+'px');
+  }
+  setOrbitGeometry();
+
+  function dissolveShell(){
+    atmosphere.style.setProperty('visibility','visible','important');
+    atmosphere.style.setProperty('transition',
+      'opacity '+DISSOLVE_DURATION+'s cubic-bezier(.22,.62,.34,1), filter '+DISSOLVE_DURATION+'s ease, transform '+DISSOLVE_DURATION+'s ease',
+      'important');
+    atmosphere.style.setProperty('opacity','0','important');
+    atmosphere.style.setProperty('filter','blur(11px) brightness(1.22) saturate(.72)','important');
+    atmosphere.style.setProperty('transform','scale(1.09) rotate(13deg)','important');
+  }
+  function restoreShell(){
+    atmosphere.style.setProperty('visibility','visible','important');
+    atmosphere.style.setProperty('transition','opacity .62s cubic-bezier(.18,.72,.22,1),filter .58s ease,transform .62s ease','important');
+    atmosphere.style.setProperty('opacity','1','important');
+    atmosphere.style.setProperty('filter','none','important');
+    atmosphere.style.setProperty('transform','none','important');
+  }
+
   function setVisualState(dispersing){
     if(dispersing){
       system.classList.add('is-dispersing');
       field.classList.add('is-active');
       field.style.setProperty('opacity','1','important');
       field.style.setProperty('z-index','8','important');
-      atmosphere.style.setProperty('visibility','hidden','important');
-      atmosphere.style.setProperty('opacity','0','important');
-      atmosphere.style.setProperty('transform','none','important');
-      atmosphere.style.setProperty('filter','none','important');
       core.style.setProperty('visibility','visible','important');
-      core.style.setProperty('opacity','1','important');
+      core.style.setProperty('opacity','0','important');
+      core.style.setProperty('transition','opacity .42s ease .58s,transform .5s ease .58s','important');
       core.style.setProperty('z-index','6','important');
-      core.style.setProperty('transform','translate(-50%,-50%) scale(1.08)','important');
+      core.style.setProperty('transform','translate(-50%,-50%) scale(.72)','important');
       core.style.setProperty('box-shadow','inset -9px -7px 14px #26152d99,0 0 28px 10px #ffd28caa,0 0 58px 22px #e78e5c88','important');
+      dissolveShell();
     }else{
       system.classList.remove('is-dispersing');
       field.classList.remove('is-active');
       field.style.setProperty('opacity','0','important');
-      atmosphere.style.setProperty('visibility','visible','important');
-      atmosphere.style.setProperty('opacity','1','important');
-      atmosphere.style.setProperty('transform','none','important');
-      atmosphere.style.setProperty('filter','none','important');
-      core.style.setProperty('visibility','hidden','important');
+      core.style.setProperty('transition','opacity .25s ease,transform .28s ease','important');
       core.style.setProperty('opacity','0','important');
-      core.style.setProperty('transform','translate(-50%,-50%) scale(.65)','important');
+      core.style.setProperty('visibility','hidden','important');
+      restoreShell();
     }
   }
 
-  function orbitPosition(angle,factor=1){
-    const x=Math.cos(angle)*ORBIT_RX*factor;
-    const y=Math.sin(angle)*ORBIT_RY*factor;
-    return localPoint(x,y);
+  function flightPosition(record,age){
+    const p=clamp(age/LAUNCH_DURATION,0,1);
+    const start=record.home;
+    const angle=record.launchAngle + record.direction*(.22*p + .13*Math.sin(p*Math.PI));
+    const orbitTarget=ellipsePoint(record.orbitAngle,ORBIT_RX*OUTER_FACTOR,ORBIT_RY*OUTER_FACTOR);
+    const targetAngle=record.orbitAngle;
+    const target={
+      x:Math.cos(targetAngle)*ORBIT_RX*OUTER_FACTOR,
+      y:Math.sin(targetAngle)*ORBIT_RY*OUTER_FACTOR
+    };
+    // A personal outward thrust vector plus a side-sweep creates uneven, organic streams.
+    const pE=easeOut(p);
+    const normalX=Math.cos(record.launchAngle), normalY=Math.sin(record.launchAngle);
+    const tangentX=-normalY, tangentY=normalX;
+    const bulge=record.side*Math.sin(Math.PI*p);
+    let x=start.x+(target.x-start.x)*pE+tangentX*bulge;
+    let y=start.y+(target.y-start.y)*pE+tangentY*bulge;
+    // Keep an extra angular drift while the gas is expanding out of the atmosphere.
+    const drift=.10*Math.sin(Math.PI*p);
+    x+=-Math.sin(angle)*record.side*drift;
+    y+= Math.cos(angle)*record.side*drift;
+    return {x,y,angle:record.tilt+record.rotationSpeed*age};
   }
 
   function renderLaunch(now){
@@ -626,29 +686,31 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
     records.forEach(record=>{
       const age=elapsed-record.delay;
       if(age<0){
-        writeParticle(record,record.home.x,record.home.y,record.alpha,record.tilt);
+        writeParticle(record,record.home.x,record.home.y,0,record.tilt,.24);
         allOrbiting=false;
         return;
       }
-      const initialRadius=Math.hypot(record.home.x,record.home.y);
-      const initialAngle=record.home.angle;
-      const angle=initialAngle+OMEGA*age*(1+rand(record.i,7)*.035);
-      let factor;
+      const reveal=clamp(age/.22,0,1);
+      const alpha=record.alpha*easeOut(reveal);
+      let pos,rotation;
       if(age<LAUNCH_DURATION){
-        const p=easeOut(age/LAUNCH_DURATION);
-        const outer=ORBIT_RX*OUTER_FACTOR;
-        const startFactor=initialRadius/PLANET_RADIUS;
-        factor=(PLANET_RADIUS*startFactor+(outer-PLANET_RADIUS*startFactor)*p)/ORBIT_RX;
+        pos=flightPosition(record,age);
+        rotation=pos.angle;
         allOrbiting=false;
-      }else if(age<LAUNCH_DURATION+RETURN_TO_ORBIT_DURATION){
-        const p=smooth((age-LAUNCH_DURATION)/RETURN_TO_ORBIT_DURATION);
-        factor=OUTER_FACTOR+(1-OUTER_FACTOR)*p;
+      }else if(age<LAUNCH_DURATION+CAPTURE_DURATION){
+        const p=smooth((age-LAUNCH_DURATION)/CAPTURE_DURATION);
+        const outer=ellipsePoint(record.orbitAngle,ORBIT_RX*OUTER_FACTOR,ORBIT_RY*OUTER_FACTOR);
+        const target=ellipsePoint(record.orbitAngle,ORBIT_RX,ORBIT_RY);
+        pos={x:outer.x+(target.x-outer.x)*p,y:outer.y+(target.y-outer.y)*p};
+        rotation=record.tilt+record.rotationSpeed*age;
         allOrbiting=false;
       }else{
-        factor=1;
+        const orbitAge=age-LAUNCH_DURATION-CAPTURE_DURATION;
+        const angle=record.orbitAngle+ORBIT_SPEED*record.speed*orbitAge;
+        pos=ellipsePoint(angle);
+        rotation=record.tilt+record.rotationSpeed*age;
       }
-      const pos=orbitPosition(angle,factor);
-      writeParticle(record,pos.x,pos.y,record.alpha,record.tilt+angle*180/Math.PI);
+      writeParticle(record,pos.x,pos.y,alpha,rotation,0.88+reveal*.12);
     });
     if(active){
       mode=allOrbiting?'orbit':'launch';
@@ -663,34 +725,54 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
     phaseStarted=performance.now();
     setVisualState(true);
     records.forEach(record=>{
-      record.delay=record.i*.004;
-      record.startRadius=Math.hypot(record.x,record.y);
-      record.startAngle=record.home.angle;
+      writeParticle(record,record.home.x,record.home.y,0,record.tilt,.22);
       record.el.style.setProperty('visibility','visible','important');
-      writeParticle(record,record.home.x,record.home.y,record.alpha,record.tilt);
+    });
+    // The surface fades only as the first flakes begin to peel away.
+    requestAnimationFrame(()=>{
+      if(!active)return;
+      core.style.setProperty('opacity','1','important');
     });
     if(raf)cancelAnimationFrame(raf);
     raf=requestAnimationFrame(renderLaunch);
   }
 
+  function returnPosition(record,t){
+    const p=easeInOut(t);
+    const start={x:record.returnX,y:record.returnY};
+    const end=record.home;
+    const startAngle=Math.atan2(start.y,start.x);
+    const endAngle=Math.atan2(end.y,end.x);
+    let delta=endAngle-startAngle;
+    while(delta>Math.PI)delta-=Math.PI*2;
+    while(delta<-Math.PI)delta+=Math.PI*2;
+    const radius=Math.hypot(start.x,start.y)+(Math.hypot(end.x,end.y)-Math.hypot(start.x,start.y))*p;
+    const angle=startAngle+delta*p+(record.direction*.35*Math.sin(Math.PI*p));
+    return {x:Math.cos(angle)*radius,y:Math.sin(angle)*radius};
+  }
+
   function renderReturn(now){
     const elapsed=(now-phaseStarted)/1000;
-    const maxDelay=(COUNT-1)*.0018;
+    const maxDelay=.12;
     records.forEach(record=>{
       const t=clamp((elapsed-record.delay)/REFORM_DURATION,0,1);
-      const startRadius=Math.hypot(record.returnX,record.returnY);
-      const startAngle=record.returnAngle;
-      const targetRadius=Math.hypot(record.home.x,record.home.y);
-      const radius=startRadius+(targetRadius-startRadius)*smooth(t);
-      const angle=startAngle+Math.PI*1.2*smooth(t);
-      const pos=localPoint(Math.cos(angle)*radius,Math.sin(angle)*radius);
-      const opacity=record.alpha*(1-.18*t);
-      writeParticle(record,pos.x,pos.y,opacity,record.tilt+angle*180/Math.PI);
+      const pos=returnPosition(record,t);
+      const alpha=record.alpha*(1-.18*t);
+      writeParticle(record,pos.x,pos.y,alpha,record.tilt+record.rotationSpeed*elapsed,1);
     });
-    if(elapsed<REFORM_DURATION+maxDelay+.03){
+    const restoreAt=REFORM_DURATION*.66;
+    if(elapsed>=restoreAt && mode!=='closing'){
+      mode='closing';
+      restoreShell();
+      core.style.setProperty('opacity','0','important');
+    }
+    if(elapsed<REFORM_DURATION+maxDelay){
       raf=requestAnimationFrame(renderReturn);
     }else{
-      records.forEach(record=>writeParticle(record,record.home.x,record.home.y,0,record.tilt));
+      records.forEach(record=>{
+        writeParticle(record,record.home.x,record.home.y,0,record.tilt,.2);
+        record.el.style.setProperty('visibility','hidden','important');
+      });
       setVisualState(false);
       mode='sphere';
       raf=0;
@@ -704,10 +786,9 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
     if(raf)cancelAnimationFrame(raf);
     phaseStarted=performance.now();
     records.forEach(record=>{
-      record.returnX=record.x;
-      record.returnY=record.y;
-      record.returnAngle=Math.atan2(record.y,record.x);
-      record.delay=record.i*.0018;
+      record.returnX=record.rawX;
+      record.returnY=record.rawY;
+      record.delay=rand(record.i,20)*.12;
     });
     raf=requestAnimationFrame(renderReturn);
   }
