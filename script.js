@@ -474,426 +474,268 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
 });
 
 
-/* Convergence Gas Giant motion: sphere → launch → orbit → sphere. */
+/* Convergence Gas Giant — fixed-center particle motion, isolated from legacy card CSS. */
 (() => {
   const card = document.querySelector('#experience-convergence .convergence-plan-giant');
-  const field = card?.querySelector('.giant-system .gas-particle-field');
   const system = card?.querySelector('.giant-system');
+  const field = system?.querySelector('.gas-particle-field');
   const atmosphere = system?.querySelector('.gas-one');
   const core = system?.querySelector('.giant-core');
-  if (!card || !field || !system || !atmosphere) return;
+  if (!card || !system || !field || !atmosphere) return;
 
-  const PARTICLE_COUNT = 72;
-  const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
-  const ORBIT_RX_BASE = 110;
-  const ORBIT_RY_BASE = 74;
-  const OUTER_RX_BASE = 150;
-  const OUTER_RY_BASE = 103;
-  const SPHERE_RADIUS_BASE = 54;
-  const records = [];
-  let active = false;
-  let phase = 'sphere';
-  let token = 0;
-  let revealTimer = 0;
-  let fieldFadeTimer = 0;
-
-  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
-  const smooth = t => t * t * (3 - 2 * t);
-  const easeOut = t => 1 - Math.pow(1 - t, 3);
-  const fract = x => x - Math.floor(x);
-  const random01 = (i, salt) => fract(Math.sin((i + 1) * 127.1 + salt * 78.233) * 43758.5453);
+  const COUNT = 72;
+  const GOLDEN = Math.PI * (3 - Math.sqrt(5));
   const palettes = [
-    ['#f3d9b8','#c9956f','#805746','#dfb38b'],
+    ['#f4dfc1','#c99a72','#805746','#dfb38b'],
     ['#e9c9a7','#b9815d','#68483e','#c9956f'],
     ['#f6e1c4','#d0a47d','#8b614b','#e2bb91'],
     ['#dfb58f','#a96f52','#583c38','#bd8b63'],
-    ['#f0d2a8','#bd8b63','#744d43','#d8aa7b']
+    ['#f0d2a8','#bd8b63','#744d43','#d8aa7b'],
+    ['#e7d0b4','#ad8062','#60473f','#d3a17b']
   ];
+  const fract = x => x - Math.floor(x);
+  const rand = (i,s) => fract(Math.sin((i+1)*127.1+s*78.233)*43758.5453);
+  const smooth = t => t*t*(3-2*t);
+  const easeOut = t => 1-Math.pow(1-t,3);
 
-  while (field.querySelectorAll('.gas-particle').length < PARTICLE_COUNT) {
-    const flake = document.createElement('span');
-    flake.className = 'gas-particle';
-    flake.setAttribute('aria-hidden','true');
-    field.appendChild(flake);
+  let active = false;
+  let phase = 'sphere';
+  let token = 0;
+  let records = [];
+
+  Object.assign(field.style,{
+    position:'absolute',width:'300px',height:'280px',inset:'auto',
+    overflow:'visible',pointerEvents:'none',opacity:'0',zIndex:'8'
+  });
+  field.style.setProperty('left','50%','important');
+  field.style.setProperty('top','50%','important');
+  field.style.setProperty('transform','translate(-50%,-50%)','important');
+
+  while (field.querySelectorAll('.gas-particle').length < COUNT) {
+    const node=document.createElement('span');
+    node.className='gas-particle';
+    node.setAttribute('aria-hidden','true');
+    field.appendChild(node);
   }
-  const flakes = [...field.querySelectorAll('.gas-particle')].slice(0,PARTICLE_COUNT);
+  const flakes=[...field.querySelectorAll('.gas-particle')].slice(0,COUNT);
 
-  function geometry() {
-    // Measure the real gas sphere and map its center/radius into the particle-field
-    // coordinate system. This avoids centering the whole effect on the card/stage.
-    const fieldWidth = field.offsetWidth || 300;
-    const fieldHeight = field.offsetHeight || 280;
-    const fieldRect = field.getBoundingClientRect();
-    const sphereRect = atmosphere.getBoundingClientRect();
-    const scaleX = fieldRect.width > 0 ? fieldRect.width / fieldWidth : 1;
-    const scaleY = fieldRect.height > 0 ? fieldRect.height / fieldHeight : 1;
-    const visibleSphere = sphereRect.width > 0 && sphereRect.height > 0;
-    const centerX = visibleSphere
-      ? ((sphereRect.left + sphereRect.width / 2) - fieldRect.left) / scaleX
-      : fieldWidth / 2;
-    const centerY = visibleSphere
-      ? ((sphereRect.top + sphereRect.height / 2) - fieldRect.top) / scaleY
-      : fieldHeight / 2;
-    const sphereRadiusX = visibleSphere ? (sphereRect.width / scaleX) / 2 : 58;
-    const sphereRadiusY = visibleSphere ? (sphereRect.height / scaleY) / 2 : 58;
-
-    // The orbit is deliberately outside the gas planet's silhouette, not around
-    // the tiny decorative core. Outbound fragments overshoot this orbit, then return.
-    const orbitRX = sphereRadiusX * 1.48;
-    const orbitRY = sphereRadiusY * 1.42;
+  function measure() {
+    const w=field.offsetWidth||300, h=field.offsetHeight||280;
+    const fieldRect=field.getBoundingClientRect();
+    const planetRect=atmosphere.getBoundingClientRect();
+    const sx=fieldRect.width>0 ? fieldRect.width/w : 1;
+    const sy=fieldRect.height>0 ? fieldRect.height/h : 1;
+    const dx=planetRect.width>0 ? ((planetRect.left+planetRect.width/2)-(fieldRect.left+fieldRect.width/2))/sx : 0;
+    const dy=planetRect.height>0 ? ((planetRect.top+planetRect.height/2)-(fieldRect.top+fieldRect.height/2))/sy : 0;
+    const rx=planetRect.width>0 ? planetRect.width/sx/2 : 58;
+    const ry=planetRect.height>0 ? planetRect.height/sy/2 : 58;
     return {
-      centerX, centerY, scale:Math.min(scaleX,scaleY),
-      sphereRadiusX:sphereRadiusX * 0.97,
-      sphereRadiusY:sphereRadiusY * 0.97,
-      orbitRX, orbitRY,
-      outerRX:orbitRX * 1.52,
-      outerRY:orbitRY * 1.52,
-      fieldWidth, fieldHeight,
-      centerShiftX:centerX - fieldWidth / 2,
-      centerShiftY:centerY - fieldHeight / 2
+      w,h,sx,sy,dx,dy,
+      planetRX:rx*.96,planetRY:ry*.96,
+      orbitRX:rx*1.62,orbitRY:ry*1.48
     };
   }
 
-  function ellipsePoint(angle, rx, ry) {
-    return { x: Math.cos(angle) * rx, y: Math.sin(angle) * ry };
+  function homePoint(i,g) {
+    const a=i*GOLDEN+.17, r=Math.sqrt((i+.5)/COUNT);
+    return {x:Math.cos(a)*g.planetRX*r,y:Math.sin(a)*g.planetRY*r,a};
   }
 
-  function setPosition(el, x, y, g) {
-    el.style.left = (g.centerX + x) + 'px';
-    el.style.top = (g.centerY + y) + 'px';
+  function setAnchor(el) {
+    el.style.setProperty('left','50%','important');
+    el.style.setProperty('top','50%','important');
+    el.style.setProperty('animation','none','important');
+    el.style.setProperty('transform-origin','center');
+    el.style.willChange='transform,opacity';
   }
 
-  function currentPosition(record, g) {
-    const style = window.getComputedStyle(record.el);
-    const left = parseFloat(style.left);
-    const top = parseFloat(style.top);
+  function cssPoint(x,y,g,rotation,scale) {
+    return 'translate(-50%,-50%) translate3d('+(g.dx+x).toFixed(2)+'px,'+(g.dy+y).toFixed(2)+'px,0) rotate('+
+      rotation.toFixed(1)+'deg) scale('+scale.toFixed(3)+')';
+  }
+
+  function currentPoint(record,g) {
+    const er=record.el.getBoundingClientRect(), fr=field.getBoundingClientRect();
     return {
-      x: (Number.isFinite(left) ? left : g.centerX) - g.centerX,
-      y: (Number.isFinite(top) ? top : g.centerY) - g.centerY
+      x:(er.left+er.width/2-(fr.left+fr.width/2))/g.sx-g.dx,
+      y:(er.top+er.height/2-(fr.top+fr.height/2))/g.sy-g.dy
     };
   }
 
-  function cancelMotions(record) {
-    if (record.flight) { try { record.flight.cancel(); } catch (_) {} }
-    if (record.orbit) { try { record.orbit.cancel(); } catch (_) {} }
-    if (record.returning) { try { record.returning.cancel(); } catch (_) {} }
-    record.flight = null;
-    record.orbit = null;
-    record.returning = null;
+  function stop(record) {
+    if(record.motion){try{record.motion.cancel();}catch(_){}}
+    record.motion=null;
   }
 
-  function makeSpherePoint(index, g) {
-    // Fill the complete visible disk of the gas giant (not the small central core).
-    const angle = index * GOLDEN_ANGLE + 0.17;
-    const radial = Math.sqrt((index + 0.5) / PARTICLE_COUNT);
-    return {
-      x: Math.cos(angle) * g.sphereRadiusX * radial,
-      y: Math.sin(angle) * g.sphereRadiusY * radial,
-      angle
-    };
-  }
-
-  function prepareFlake(el, index, g) {
-    const sizeSeed = random01(index, 1);
-    const palette = palettes[Math.floor(random01(index, 2) * palettes.length)];
-    const width = (7 + sizeSeed * 12.5) * g.scale;
-    const height = (5 + random01(index, 3) * 8.5) * g.scale;
-    const tilt = Math.round(random01(index, 4) * 150 - 75);
-    const alpha = 0.62 + random01(index, 5) * 0.3;
-    const shape = [
+  function setFlakeLook(record,g) {
+    const i=record.i, sz=rand(i,1), color=palettes[Math.floor(rand(i,2)*palettes.length)];
+    record.home=homePoint(i,g);
+    record.alpha=.7+rand(i,3)*.26;
+    record.tilt=rand(i,4)*140-70;
+    record.el.style.width=((7+sz*12)*g.sx).toFixed(1)+'px';
+    record.el.style.height=((5+rand(i,5)*8)*g.sy).toFixed(1)+'px';
+    record.el.style.borderRadius=[
       '58% 42% 62% 38% / 42% 58% 39% 61%',
       '38% 62% 48% 52% / 59% 34% 66% 41%',
       '68% 32% 43% 57% / 46% 62% 38% 54%',
       '46% 54% 65% 35% / 35% 64% 42% 58%',
       '61% 39% 36% 64% / 56% 42% 58% 44%'
-    ][index % 5];
-    el.style.setProperty('--flake-w',width.toFixed(1) + 'px');
-    el.style.setProperty('--flake-h',height.toFixed(1) + 'px');
-    el.style.setProperty('--flake-alpha',alpha.toFixed(2));
-    el.style.setProperty('--flake-light',palette[0]);
-    el.style.setProperty('--flake-mid',palette[1]);
-    el.style.setProperty('--flake-dark',palette[2]);
-    el.style.setProperty('--flake-glow',palette[3]);
-    el.style.setProperty('--flake-shape',shape);
-    el.style.setProperty('--flake-tilt',tilt + 'deg');
-    el.style.position = 'absolute';
-    el.style.transform = 'translate(-50%,-50%) rotate(' + tilt + 'deg)';
-    el.style.opacity = '0';
-    const home = makeSpherePoint(index,g);
-    const record = { el,index,home,alpha,tilt,flight:null,orbit:null,returning:null };
-    records.push(record);
+    ][i%5];
+    record.el.style.background=
+      'radial-gradient(ellipse at 28% 22%,rgba(255,239,211,.78),transparent 36%),'+
+      'radial-gradient(ellipse at 70% 76%,rgba(68,39,31,.32),transparent 52%),'+
+      'linear-gradient(145deg,'+color[0]+' 0%,'+color[1]+' 53%,'+color[2]+' 100%)';
+    record.el.style.border='1px solid rgba(255,230,202,.24)';
+    record.el.style.boxShadow='0 0 5px 1px '+color[3]+'77,0 0 13px 3px rgba(173,112,75,.16),inset 1px 1px 3px rgba(255,239,215,.26)';
+    setAnchor(record.el);
+    record.el.style.opacity='0';
+    record.el.style.transform=cssPoint(record.home.x,record.home.y,g,record.tilt,.95);
   }
 
-  function rescaleFlakes(g) {
-    records.forEach(record => {
-      const index = record.index;
-      const sizeSeed = random01(index, 1);
-      const palette = palettes[Math.floor(random01(index, 2) * palettes.length)];
-      const width = (7 + sizeSeed * 12.5) * g.scale;
-      const height = (5 + random01(index, 3) * 8.5) * g.scale;
-      const tilt = Math.round(random01(index, 4) * 150 - 75);
-      const alpha = 0.62 + random01(index, 5) * 0.3;
-      record.home = makeSpherePoint(index,g);
-      record.alpha = alpha;
-      record.tilt = tilt;
-      record.el.style.setProperty('--flake-w',width.toFixed(1) + 'px');
-      record.el.style.setProperty('--flake-h',height.toFixed(1) + 'px');
-      record.el.style.setProperty('--flake-alpha',alpha.toFixed(2));
-      record.el.style.setProperty('--flake-light',palette[0]);
-      record.el.style.setProperty('--flake-mid',palette[1]);
-      record.el.style.setProperty('--flake-dark',palette[2]);
-      record.el.style.setProperty('--flake-glow',palette[3]);
-      record.el.style.setProperty('--flake-tilt',tilt + 'deg');
-      record.el.style.transform = 'translate(-50%,-50%) rotate(' + tilt + 'deg)';
-      setPosition(record.el,record.home.x,record.home.y,g);
-    });
-  }
+  records=flakes.map((el,i)=>({el,i,home:{x:0,y:0,a:0},alpha:.85,tilt:0,motion:null}));
+  const initGeometry=measure();
+  records.forEach(r=>setFlakeLook(r,initGeometry));
 
-  function flightFrames(from, record, g, direction) {
-    const nx = from.x / g.orbitRX;
-    const ny = from.y / g.orbitRY;
-    const startFactor = Math.max(0.08, Math.sqrt(nx * nx + ny * ny));
-    const startAngle = Math.atan2(ny,nx);
-    const turns = 1.42 + random01(record.index, 6) * 0.22;
-    const frames = [];
-    const steps = 64;
-    let endAngle = startAngle + direction * Math.PI * 2 * turns;
-
-    for (let i=0;i<=steps;i++) {
-      const t = i / steps;
-      let factor;
-      if (t <= 0.23) {
-        factor = startFactor + (1.55 - startFactor) * easeOut(t / 0.23);
-      } else if (t <= 0.43) {
-        factor = 1.55;
-      } else if (t <= 0.70) {
-        factor = 1.55 + (1 - 1.55) * smooth((t - 0.43) / 0.27);
-      } else {
-        factor = 1;
-      }
-      const angle = startAngle + direction * Math.PI * 2 * turns * t;
-      const point = i === 0 ? from : ellipsePoint(angle,g.orbitRX * factor,g.orbitRY * factor);
-      frames.push({
-        offset:t,
-        left:(g.centerX + point.x) + 'px',
-        top:(g.centerY + point.y) + 'px',
-        opacity:record.alpha,
-        transform:'translate(-50%,-50%) rotate(' + (record.tilt + direction * 360 * turns * t) + 'deg)'
-      });
-      if (i === steps) endAngle = angle;
+  function flightKeyframes(record,g) {
+    const home=record.home;
+    const startRadius=Math.hypot(home.x,home.y);
+    const startAngle=Math.atan2(home.y,home.x);
+    const direction=(record.i%2===0)?1:-1;
+    const turns=1.05+rand(record.i,6)*.24;
+    const outRadius=g.orbitRX*(1.46+rand(record.i,7)*.16);
+    const frames=[],steps=80;
+    for(let n=0;n<=steps;n++){
+      const t=n/steps;
+      let radius;
+      if(t<.42) radius=startRadius+(outRadius-startRadius)*easeOut(t/.42);
+      else if(t<.57) radius=outRadius;
+      else if(t<.83) radius=outRadius+(g.orbitRX*(1+rand(record.i,7)*.04)-outRadius)*smooth((t-.57)/.26);
+      else radius=g.orbitRX*(1+rand(record.i,7)*.04);
+      const angle=startAngle+direction*Math.PI*2*turns*t;
+      const x=Math.cos(angle)*radius, y=Math.sin(angle)*radius*(g.orbitRY/g.orbitRX);
+      frames.push({offset:t,transform:cssPoint(x,y,g,record.tilt+direction*360*turns*t,1),opacity:record.alpha});
     }
-    return { frames,endAngle };
+    return {frames,lastAngle:startAngle+direction*Math.PI*2*turns,direction};
   }
 
-  function orbitFrames(startAngle, direction, record, g) {
-    const frames = [];
-    const steps = 72;
-    for (let i=0;i<=steps;i++) {
-      const t = i / steps;
-      const point = ellipsePoint(startAngle + direction * Math.PI * 2 * t,g.orbitRX,g.orbitRY);
-      frames.push({
-        offset:t,
-        left:(g.centerX + point.x) + 'px',
-        top:(g.centerY + point.y) + 'px',
-        opacity:record.alpha,
-        transform:'translate(-50%,-50%) rotate(' + (record.tilt + direction * 360 * t) + 'deg)'
-      });
+  function orbitKeyframes(record,angle,direction,g) {
+    const frames=[],steps=96;
+    for(let n=0;n<=steps;n++){
+      const t=n/steps,a=angle+direction*Math.PI*2*t;
+      const x=Math.cos(a)*g.orbitRX,y=Math.sin(a)*g.orbitRY;
+      frames.push({offset:t,transform:cssPoint(x,y,g,record.tilt+direction*360*t,1),opacity:record.alpha});
     }
     return frames;
   }
 
-  function startOrbit(record, angle, direction, g, currentToken) {
-    if (!active || token !== currentToken) return;
-    const point = ellipsePoint(angle,g.orbitRX,g.orbitRY);
-    setPosition(record.el,point.x,point.y,g);
-    if (record.flight) { try { record.flight.cancel(); } catch (_) {} }
-    record.flight = null;
-    record.orbit = record.el.animate(orbitFrames(angle,direction,record,g), {
-      duration:6100 + random01(record.index,7) * 2100,
-      iterations:Infinity,
-      easing:'linear',
-      fill:'both'
+  function startOrbit(record,angle,direction,g,myToken) {
+    if(!active||token!==myToken)return;
+    record.motion=record.el.animate(orbitKeyframes(record,angle,direction,g),{
+      duration:4700+rand(record.i,8)*1800,iterations:Infinity,easing:'linear',fill:'both'
     });
   }
 
-  function startFlight(record, from, g, currentToken) {
-    const direction = 1;
-    const trajectory = flightFrames(from,record,g,direction);
-    record.flight = record.el.animate(trajectory.frames, {
-      duration:1550 + random01(record.index,8) * 280,
-      delay:random01(record.index,9) * 90,
-      easing:'linear',
-      fill:'forwards'
+  function launch(record,from,g,myToken) {
+    const trajectory=flightKeyframes(record,g);
+    if(from)trajectory.frames[0].transform=cssPoint(from.x,from.y,g,record.tilt,1);
+    record.motion=record.el.animate(trajectory.frames,{
+      duration:1500+rand(record.i,9)*320,delay:rand(record.i,10)*70,easing:'linear',fill:'forwards'
     });
-    record.flight.finished.then(() => {
-      if (!active || token !== currentToken) return;
-      startOrbit(record,trajectory.endAngle,direction,g,currentToken);
-    }).catch(() => {});
+    record.motion.finished.then(()=>{
+      if(active&&token===myToken)startOrbit(record,trajectory.lastAngle,trajectory.direction,g,myToken);
+    }).catch(()=>{});
   }
 
-  function returnFrames(from, target, record, g) {
-    const startAngle = Math.atan2(from.y,from.x);
-    const targetAngle = Math.atan2(target.y,target.x);
-    let angleDelta = ((targetAngle - startAngle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
-    if (angleDelta < Math.PI * 0.55) angleDelta += Math.PI * 2;
-    const endAngle = startAngle + angleDelta;
-    const startRadius = Math.max(1,Math.hypot(from.x,from.y));
-    const targetRadius = Math.hypot(target.x,target.y);
-    const frames = [];
-    const steps = 48;
-    for (let i=0;i<=steps;i++) {
-      const t = i / steps;
-      const radius = startRadius + (targetRadius - startRadius) * smooth(t);
-      const angle = startAngle + angleDelta * t;
-      const point = i === steps ? target : { x:Math.cos(angle)*radius, y:Math.sin(angle)*radius };
-      frames.push({
-        offset:t,
-        left:(g.centerX + point.x) + 'px',
-        top:(g.centerY + point.y) + 'px',
-        opacity:record.alpha,
-        transform:'translate(-50%,-50%) rotate(' + (record.tilt + 440 * t) + 'deg)'
-      });
+  function returnKeyframes(from,record,g) {
+    const startAngle=Math.atan2(from.y,from.x);
+    const startRadius=Math.max(1,Math.hypot(from.x,from.y));
+    const endRadius=Math.hypot(record.home.x,record.home.y);
+    const angleDelta=(record.i%2===0?1:-1)*Math.PI*1.35;
+    const frames=[];
+    for(let n=0;n<=64;n++){
+      const t=n/64,a=startAngle+angleDelta*t;
+      const radius=startRadius+(endRadius-startRadius)*smooth(t);
+      const x=n===64?record.home.x:Math.cos(a)*radius;
+      const y=n===64?record.home.y:Math.sin(a)*radius*(g.orbitRY/g.orbitRX);
+      frames.push({offset:t,transform:cssPoint(x,y,g,record.tilt+angleDelta*180/Math.PI*t,1),opacity:record.alpha});
     }
     return frames;
   }
 
-  function enterGas() {
-    if (active) return;
-    const wasSphere = phase === 'sphere';
-    active = true;
-    phase = 'launching';
-    const currentToken = ++token;
-    window.clearTimeout(revealTimer);
-    window.clearTimeout(fieldFadeTimer);
-
-    // Legacy .giant-card:hover rules translate and shrink .gas-one before
-    // pointerenter runs. Neutralize that transform BEFORE measuring the planet,
-    // otherwise every particle/orbit is incorrectly centered on the shifted shell.
+  function enter() {
+    if(active)return;
+    active=true;phase='launching';
+    const myToken=++token;
     atmosphere.style.setProperty('transform','none','important');
     atmosphere.style.setProperty('filter','none','important');
-    const g = geometry();
-    if (wasSphere) rescaleFlakes(g);
-    field.style.setProperty('--gas-orbit-scale',g.scale.toFixed(3));
-    field.style.setProperty('--gas-orbit-w',(g.orbitRX * 2).toFixed(1) + 'px');
-    field.style.setProperty('--gas-orbit-h',(g.orbitRY * 2).toFixed(1) + 'px');
-    field.style.setProperty('--gas-center-shift-x',g.centerShiftX.toFixed(1) + 'px');
-    field.style.setProperty('--gas-center-shift-y',g.centerShiftY.toFixed(1) + 'px');
-    field.style.opacity = '1';
-    field.style.zIndex = '8';
-    field.style.transform = 'translate(-50%,-50%)';
+    const g=measure();
+    field.style.setProperty('--gas-orbit-w',(g.orbitRX*2).toFixed(1)+'px');
+    field.style.setProperty('--gas-orbit-h',(g.orbitRY*2).toFixed(1)+'px');
+    field.style.setProperty('--gas-center-shift-x',g.dx.toFixed(1)+'px');
+    field.style.setProperty('--gas-center-shift-y',g.dy.toFixed(1)+'px');
+    field.style.opacity='1';
+    field.style.zIndex='8';
     field.classList.add('is-active');
-    atmosphere.style.transition = 'opacity 150ms ease,transform 260ms ease,filter 180ms ease';
-    atmosphere.style.zIndex = '4';
-    atmosphere.style.opacity = '0';
-    atmosphere.style.transform = 'scale(.9)';
-    atmosphere.style.filter = 'blur(3px)';
-    if (core) {
-      // Keep the decorative core hidden: the particle disk represents the planet itself.
-      core.style.transition = 'opacity 160ms ease,transform 220ms ease';
-      core.style.opacity = '0';
-      core.style.transform = 'scale(.72)';
-    }
+    system.classList.add('is-dispersing');
 
-    records.forEach(record => {
-      let from = record.home;
-      if (phase !== 'launching' || record.el.style.left) {
-        const pos = currentPosition(record,g);
-        if (Number.isFinite(pos.x) && Number.isFinite(pos.y) && record.el.style.left) from = pos;
-      }
-      cancelMotions(record);
-      setPosition(record.el,from.x,from.y,g);
-      record.el.style.opacity = String(record.alpha);
-      record.el.style.zIndex = '8';
-      record.el.style.transform = 'translate(-50%,-50%) rotate(' + record.tilt + 'deg)';
-      startFlight(record,from,g,currentToken);
+    if(core){
+      core.style.setProperty('opacity','0','important');
+      core.style.setProperty('visibility','hidden','important');
+    }
+    atmosphere.style.setProperty('opacity','0','important');
+    atmosphere.style.setProperty('visibility','hidden','important');
+
+    records.forEach(record=>{
+      stop(record);
+      setFlakeLook(record,g);
+      record.el.style.opacity=String(record.alpha);
+      launch(record,record.home,g,myToken);
     });
   }
 
-  function leaveGas() {
-    if (!active) return;
-    active = false;
-    phase = 'reforming';
-    const currentToken = ++token;
-    const g = geometry();
+  function leave() {
+    if(!active)return;
+    active=false;phase='reforming';
+    const myToken=++token,g=measure();
     field.classList.remove('is-active');
-    field.style.opacity = '1';
-    field.style.zIndex = '8';
-    atmosphere.style.zIndex = '10';
-    atmosphere.style.transition = 'opacity 300ms ease,transform 420ms cubic-bezier(.18,.72,.22,1),filter 260ms ease';
-    atmosphere.style.opacity = '0';
-    atmosphere.style.transform = 'scale(.9)';
-    atmosphere.style.filter = 'blur(3px)';
-    if (core) {
-      core.style.transition = 'opacity 260ms ease,transform 320ms ease';
-      core.style.opacity = '0';
-      core.style.transform = 'scale(.72)';
-    }
-
-    const animations = [];
-    records.forEach(record => {
-      const from = currentPosition(record,g);
-      cancelMotions(record);
-      setPosition(record.el,from.x,from.y,g);
-      record.el.style.opacity = String(record.alpha);
-      const frames = returnFrames(from,record.home,record,g);
-      record.returning = record.el.animate(frames,{
-        duration:920 + random01(record.index,10) * 260,
-        delay:random01(record.index,11) * 45,
-        easing:'linear',
-        fill:'forwards'
+    const tasks=records.map(record=>{
+      const from=currentPoint(record,g);
+      stop(record);
+      record.el.style.opacity=String(record.alpha);
+      record.motion=record.el.animate(returnKeyframes(from,record,g),{
+        duration:900+rand(record.i,11)*260,delay:rand(record.i,12)*30,easing:'linear',fill:'forwards'
       });
-      animations.push(record.returning.finished.catch(() => {}));
+      return record.motion.finished.catch(()=>{});
     });
 
-    // Do not reveal the atmosphere while the flakes are still collecting.
-    // First they form the full-sized gas-planet disk; only then does the shell close over it.
-    Promise.all(animations).then(() => {
-      if (active || token !== currentToken) return;
-      records.forEach(record => {
-        cancelMotions(record);
-        setPosition(record.el,record.home.x,record.home.y,g);
-        record.el.style.transition = 'opacity 180ms ease';
-        record.el.style.opacity = '0';
-        record.el.style.zIndex = '7';
+    Promise.all(tasks).then(()=>{
+      if(active||token!==myToken)return;
+      records.forEach(record=>{
+        stop(record);
+        record.el.style.transform=cssPoint(record.home.x,record.home.y,g,record.tilt,1);
+        record.el.style.opacity='0';
       });
-      atmosphere.style.zIndex = '10';
-      atmosphere.style.transition = 'opacity 260ms ease,transform 300ms cubic-bezier(.18,.72,.22,1),filter 220ms ease';
-      atmosphere.style.opacity = '1';
-      atmosphere.style.transform = 'scale(1)';
-      atmosphere.style.filter = 'none';
-      fieldFadeTimer = window.setTimeout(() => {
-        if (active || token !== currentToken) return;
-        field.style.opacity = '0';
-        atmosphere.style.zIndex = '4';
-        phase = 'sphere';
-      },210);
+      window.setTimeout(()=>{
+        if(active||token!==myToken)return;
+        atmosphere.style.setProperty('visibility','visible','important');
+        atmosphere.style.setProperty('opacity','1','important');
+        atmosphere.style.setProperty('transform','none','important');
+        atmosphere.style.setProperty('filter','none','important');
+        system.classList.remove('is-dispersing');
+        field.style.opacity='0';
+        if(core){
+          core.style.setProperty('visibility','hidden','important');
+          core.style.setProperty('opacity','0','important');
+        }
+        phase='sphere';
+      },190);
     });
   }
 
-  // Size the field before measuring its center; hidden design tabs use the fallback dimensions.
-  field.style.position = 'absolute';
-  field.style.left = '50%';
-  field.style.top = '50%';
-  field.style.width = '300px';
-  field.style.height = '280px';
-  field.style.inset = 'auto';
-  field.style.transform = 'translate(-50%,-50%)';
-  field.style.opacity = '0';
-  field.style.overflow = 'visible';
-  field.style.pointerEvents = 'none';
-  const initialGeometry = geometry();
-  field.style.setProperty('--gas-orbit-scale',initialGeometry.scale.toFixed(3));
-  records.length = 0;
-  flakes.forEach((flake,index) => prepareFlake(flake,index,initialGeometry));
-  records.forEach(record => {
-    setPosition(record.el,record.home.x,record.home.y,initialGeometry);
-    record.el.style.opacity = '0';
-  });
-
-  card.addEventListener('pointerenter',enterGas);
-  card.addEventListener('pointerleave',leaveGas);
-  card.addEventListener('focusin',enterGas);
-  card.addEventListener('focusout',event => {
-    if (!event.relatedTarget || !card.contains(event.relatedTarget)) leaveGas();
+  card.addEventListener('pointerenter',enter);
+  card.addEventListener('pointerleave',leave);
+  card.addEventListener('focusin',enter);
+  card.addEventListener('focusout',event=>{
+    if(!event.relatedTarget||!card.contains(event.relatedTarget))leave();
   });
 })();
