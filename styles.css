@@ -1416,47 +1416,15 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;backgr
 .singularity-particle:nth-child(n+7){animation-play-state:paused;opacity:0}
 .black-card:hover .singularity-particle{animation-play-state:running;animation-duration:1.05s;animation-delay:var(--delay,0s)}
 
-/* RARE PLANET CAPTURE EVENTS — planets cross the scene, shatter, then spiral into the core. */
-.singularity-visitors{position:absolute;inset:-12px;z-index:5;pointer-events:none;overflow:visible;}
-.singularity-visitor{position:absolute;left:50%;top:50%;width:1px;height:1px;opacity:0;}
-.visitor-planet{position:absolute;left:0;top:0;width:19px;height:19px;border-radius:50%;opacity:0;transform:translate(-50%,-50%);box-shadow:inset -5px -4px 8px #0008,0 0 12px var(--planet-glow),0 0 24px var(--planet-glow);background:radial-gradient(circle at 32% 28%,#fff 0 4%,var(--planet-light) 9%,var(--planet-main) 45%,var(--planet-dark) 78%);}
-.visitor-burst{position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;opacity:0;transform:translate(-50%,-50%) scale(.2);background:radial-gradient(circle,#fff 0 5%,var(--planet-light) 13%,transparent 68%);filter:blur(1px);}
-.visitor-shards{position:absolute;left:0;top:0;width:1px;height:1px;}
-.visitor-shards i{position:absolute;left:0;top:0;width:var(--shard-w,5px);height:var(--shard-h,3px);opacity:0;background:linear-gradient(135deg,var(--planet-light),var(--planet-main) 55%,var(--planet-dark));box-shadow:0 0 5px var(--planet-glow);clip-path:polygon(0 0,100% 28%,62% 100%,15% 72%);}
-.visitor-ice{--planet-light:#d9ffff;--planet-main:#51d9ef;--planet-dark:#176bba;--planet-glow:#55dfff;}
-.visitor-ruby{--planet-light:#ffe0e9;--planet-main:#ff527b;--planet-dark:#8c164f;--planet-glow:#ff477f;}
-.visitor-gold{--planet-light:#fff2b0;--planet-main:#ffad35;--planet-dark:#9c4a19;--planet-glow:#ffb13b;}
-.black-card:hover .visitor-ice{animation:visitor-ice-event 13s ease-in-out infinite;}
-.black-card:hover .visitor-ruby{animation:visitor-ruby-event 17s ease-in-out 3.8s infinite;}
-.black-card:hover .visitor-gold{animation:visitor-gold-event 19s ease-in-out 8.5s infinite;}
-.black-card:hover .visitor-planet{animation:visitor-planet-flight 13s cubic-bezier(.45,.02,.65,.95) infinite;}
-.black-card:hover .visitor-ruby .visitor-planet{animation-duration:17s;animation-delay:3.8s;}
-.black-card:hover .visitor-gold .visitor-planet{animation-duration:19s;animation-delay:8.5s;}
-.black-card:hover .visitor-burst{animation:visitor-flash 13s ease-out infinite;}
-.black-card:hover .visitor-ruby .visitor-burst{animation-duration:17s;animation-delay:3.8s;}
-.black-card:hover .visitor-gold .visitor-burst{animation-duration:19s;animation-delay:8.5s;}
-.black-card:hover .visitor-shards i{animation:visitor-shard 13s cubic-bezier(.25,.05,.6,.95) infinite;}
-.black-card:hover .visitor-ruby .visitor-shards i{animation-duration:17s;animation-delay:3.8s;}
-.black-card:hover .visitor-gold .visitor-shards i{animation-duration:19s;animation-delay:8.5s;}
-.visitor-shards i:nth-child(1){--sx:-36px;--sy:-24px;--tx:-7px;--ty:-5px;--spin:-220deg}
-.visitor-shards i:nth-child(2){--sx:-22px;--sy:-39px;--tx:-4px;--ty:-9px;--spin:170deg}
-.visitor-shards i:nth-child(3){--sx:2px;--sy:-43px;--tx:1px;--ty:-10px;--spin:280deg}
-.visitor-shards i:nth-child(4){--sx:27px;--sy:-29px;--tx:6px;--ty:-6px;--spin:-190deg}
-.visitor-shards i:nth-child(5){--sx:42px;--sy:-8px;--tx:9px;--ty:-2px;--spin:240deg}
-.visitor-shards i:nth-child(6){--sx:35px;--sy:19px;--tx:8px;--ty:4px;--spin:-260deg}
-.visitor-shards i:nth-child(7){--sx:16px;--sy:39px;--tx:4px;--ty:9px;--spin:190deg}
-.visitor-shards i:nth-child(8){--sx:-10px;--sy:42px;--tx:-2px;--ty:10px;--spin:-230deg}
-.visitor-shards i:nth-child(9){--sx:-34px;--sy:25px;--tx:-8px;--ty:6px;--spin:210deg}
-.visitor-shards i:nth-child(10){--sx:-45px;--sy:2px;--tx:-10px;--ty:1px;--spin:-170deg}
-.visitor-shards i:nth-child(11){--sx:-13px;--sy:-18px;--tx:-3px;--ty:-4px;--spin:300deg}
-.visitor-shards i:nth-child(12){--sx:20px;--sy:13px;--tx:5px;--ty:3px;--spin:-300deg}
-@keyframes visitor-ice-event{0%,7%{opacity:0}10%,44%{opacity:1}55%,100%{opacity:0}}
-@keyframes visitor-ruby-event{0%,7%{opacity:0}10%,44%{opacity:1}55%,100%{opacity:0}}
-@keyframes visitor-gold-event{0%,7%{opacity:0}10%,44%{opacity:1}55%,100%{opacity:0}}
-@keyframes visitor-planet-flight{0%,7%{opacity:0;transform:translate(-50%,-50%) translate(-116px,-42px) scale(.5)}13%{opacity:1}30%{opacity:1;transform:translate(-50%,-50%) translate(0,0) scale(1.05)}34%{opacity:0;transform:translate(-50%,-50%) scale(1.4)}100%{opacity:0}}
-.visitor-ruby .visitor-planet{--unused:0}
-.visitor-ruby .visitor-planet{background:radial-gradient(circle at 32% 28%,#fff 0 4%,var(--planet-light) 9%,var(--planet-main) 45%,var(--planet-dark) 78%)}
-.visitor-gold .visitor-planet{background:radial-gradient(circle at 32% 28%,#fff 0 4%,var(--planet-light) 9%,var(--planet-main) 45%,var(--planet-dark) 78%)}
-@keyframes visitor-flash{0%,29%,100%{opacity:0;transform:translate(-50%,-50%) scale(.2)}31%{opacity:1;transform:translate(-50%,-50%) scale(1.8)}37%{opacity:0;transform:translate(-50%,-50%) scale(3.2)}}
-@keyframes visitor-shard{0%,28%{opacity:0;transform:translate(0,0) scale(.2) rotate(0)}31%{opacity:1;transform:translate(var(--sx),var(--sy)) scale(1) rotate(var(--spin))}43%{opacity:1;transform:translate(calc(var(--sx)*.68),calc(var(--sy)*.68)) scale(.8) rotate(calc(var(--spin)*1.5))}54%,100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(.12) rotate(calc(var(--spin)*2.1))}}
-@media(prefers-reduced-motion:reduce){.singularity-visitors,.singularity-visitors *{animation:none!important;opacity:0!important}}
+
+/* RANDOM PLANET CAPTURES — random entry vectors and shrinking elliptical orbits. */
+.singularity-visitors{position:absolute;inset:0;z-index:7;overflow:visible;pointer-events:none;}
+.singularity-flyby{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;}
+.singularity-planet{position:absolute;left:0;top:0;width:var(--planet-size,18px);height:var(--planet-size,18px);margin:0;border-radius:50%;background:radial-gradient(circle at 30% 26%,#fff 0 5%,var(--planet-light) 12%,var(--planet-main) 48%,var(--planet-dark) 82%);box-shadow:inset -5px -5px 8px #0009,0 0 11px 3px var(--planet-glow),0 0 25px var(--planet-glow);will-change:left,top,transform,opacity;}
+.singularity-planet.planet-ice{--planet-light:#dcffff;--planet-main:#51d9ef;--planet-dark:#176bba;--planet-glow:#55dfff;}
+.singularity-planet.planet-ruby{--planet-light:#ffe0e9;--planet-main:#ff527b;--planet-dark:#8c164f;--planet-glow:#ff477f;}
+.singularity-planet.planet-gold{--planet-light:#fff2b0;--planet-main:#ffad35;--planet-dark:#9c4a19;--planet-glow:#ffb13b;}
+.singularity-shatter-flash{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:radial-gradient(circle,#fff 0 4%,var(--planet-light) 12%,var(--planet-main) 27%,transparent 72%);filter:blur(.5px);animation:singularity-shatter-flash .42s ease-out forwards;}
+@keyframes singularity-shatter-flash{0%{opacity:0;transform:scale(.18)}24%{opacity:1}100%{opacity:0;transform:scale(2.5)}}
+.singularity-shard{position:absolute;width:var(--shard-size,4px);height:var(--shard-size,4px);margin:0;border-radius:1px;background:linear-gradient(135deg,var(--planet-light),var(--planet-main) 58%,var(--planet-dark));box-shadow:0 0 6px 1px var(--planet-glow);clip-path:polygon(50% 0,100% 34%,72% 100%,8% 72%);will-change:left,top,transform,opacity;}
+@media(prefers-reduced-motion:reduce){.singularity-flyby,.singularity-shatter-flash,.singularity-shard{display:none!important}}
