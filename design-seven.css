@@ -220,3 +220,22 @@
 .experience-switcher::-webkit-scrollbar{display:none}
 .experience-switcher button{flex:0 0 auto}
 @media(max-width:740px){.experience-switcher{right:10px}.experience-switcher-label{display:none}}
+
+/* CONVERGENCE: use the exact animated cosmic scenes from the original subscription cards.
+   The parent card layout stays owned by .convergence-plan; only the artwork viewport is swapped. */
+.convergence-product-stage{position:relative;overflow:visible;isolation:isolate}
+.convergence-site .convergence-product-stage .convergence-legacy-art{
+  position:absolute!important;inset:0!important;left:0!important;top:0!important;
+  width:100%!important;height:100%!important;min-height:0!important;
+  display:grid!important;place-items:center!important;overflow:visible!important;
+  isolation:isolate;pointer-events:none;background:transparent!important;
+}
+.convergence-site .convergence-product-stage .convergence-legacy-art:after{display:none!important}
+.convergence-site .convergence-product-stage .convergence-legacy-art .art-caption{
+  bottom:5px!important;color:#9da6c2!important;font-size:7px!important;letter-spacing:.14em!important
+}
+.convergence-plan:hover .convergence-legacy-art .art-caption{color:var(--c-mint)!important}
+.convergence-site .convergence-product-stage .singularity-system{width:190px;height:155px}
+@media(max-width:640px){
+  .convergence-site .convergence-product-stage .convergence-legacy-art .art-caption{font-size:6px!important}
+}
