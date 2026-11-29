@@ -510,7 +510,8 @@
 
 
 
-/* CONVERGENCE GAS GIANT — explicit particle orbit and visible central core. */
+
+/* CONVERGENCE GAS GIANT — gradual atmospheric dissolve and the same ellipse as particle motion. */
 .convergence-site .convergence-plan-giant .giant-system{
   position:relative;
   overflow:visible;
@@ -576,17 +577,11 @@
   will-change:transform,opacity;
 }
 .convergence-site .convergence-plan-giant .giant-system.is-dispersing .gas-one{
-  opacity:0!important;
-  visibility:hidden!important;
-  transform:none!important;
-  filter:none!important;
+  visibility:visible!important;
+  /* Opacity, blur and expansion are transitioned by the controller; never hide abruptly. */
 }
 .convergence-site .convergence-plan-giant .giant-system.is-dispersing .giant-core{
-  opacity:1!important;
   visibility:visible!important;
-  z-index:6!important;
-  transform:translate(-50%,-50%) scale(1.08)!important;
-  box-shadow:inset -9px -7px 14px #26152d99,0 0 28px 10px #ffd28caa,0 0 58px 22px #e78e5c88!important;
 }
 .convergence-site .convergence-plan-giant .giant-system:not(.is-dispersing) .gas-one{
   opacity:1!important;
@@ -610,8 +605,7 @@
 }
 @media(prefers-reduced-motion:reduce){
   .convergence-site .convergence-plan-giant .giant-system .gas-particle,
-  .convergence-site .convergence-plan-giant .giant-system .gas-particle-field,
-  .convergence-site .convergence-plan-giant .giant-system .gas-one{
+  .convergence-site .convergence-plan-giant .giant-system .gas-particle-field{
     transition:none!important;
   }
 }
