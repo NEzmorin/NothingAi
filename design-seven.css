@@ -506,43 +506,98 @@
 }
 
 
-/* CONVERGENCE / GAS GIANT — atmospheric flakes lift from the dissolving bands
-   at individual surface points, then settle onto an elliptical orbit. */
+
+/* CONVERGENCE / GAS GIANT — the whole atmosphere disperses into a rotating
+   full-surface cloud. The flakes orbit immediately and gather back into the
+   spherical silhouette on pointer leave. */
+
+/* Keep the card and artwork geometry intact; only change the gas artwork state. */
+.convergence-site .convergence-plan-giant .giant-system{
+  position:relative;
+  overflow:visible;
+}
+.convergence-site .convergence-plan-giant .giant-system .gas-one{
+  opacity:1;
+  filter:none;
+  transform:scale(1) rotate(0deg);
+  transition:transform .48s cubic-bezier(.18,.72,.22,1),opacity .38s ease,filter .42s ease;
+}
+.convergence-site .convergence-plan-giant:hover .giant-system .gas-one{
+  opacity:0;
+  filter:blur(9px);
+  transform:scale(.88) rotate(18deg);
+  transition-delay:0s;
+}
+.convergence-site .convergence-plan-giant:not(:hover) .giant-system .gas-one{
+  opacity:1;
+  filter:none;
+  transform:scale(1) rotate(0deg);
+  transition-delay:.12s;
+}
+.convergence-site .convergence-plan-giant .giant-system .giant-core{
+  opacity:0;
+  transform:scale(.72);
+  transition:opacity .24s ease,transform .38s cubic-bezier(.16,.8,.22,1);
+}
+.convergence-site .convergence-plan-giant:hover .giant-system .giant-core{
+  opacity:.86;
+  transform:scale(1.06);
+  transition-delay:.06s;
+}
+
 .convergence-site .convergence-plan-giant .giant-system .gas-particle-field{
-  width:224px!important;
-  height:132px!important;
-  transform:translate(-50%,-50%) rotateX(68deg) rotateZ(-17deg) scale(.72);
+  position:absolute;
+  left:50%;
+  top:50%;
+  inset:auto;
+  width:148px;
+  height:148px;
+  z-index:7;
+  opacity:0;
+  pointer-events:none;
+  overflow:visible;
+  transform:translate(-50%,-50%) scale(.96);
+  transform-origin:center;
+  transform-style:preserve-3d;
+  transition:opacity .34s ease .2s,transform .5s cubic-bezier(.16,.75,.2,1);
+  will-change:transform,opacity;
 }
 .convergence-site .convergence-plan-giant:hover .giant-system .gas-particle-field{
-  animation:gas-ring-orbit 11s linear infinite 2.25s!important;
-  opacity:1!important;
-  transform:translate(-50%,-50%) rotateX(68deg) rotateZ(-17deg) scale(1);
+  opacity:1;
+  animation:convergence-gas-cloud-orbit 7.4s linear infinite;
+  transition:opacity .12s ease,transform .35s ease;
 }
+@keyframes convergence-gas-cloud-orbit{
+  from{transform:translate(-50%,-50%) rotate(0deg) scale(1)}
+  to{transform:translate(-50%,-50%) rotate(360deg) scale(1)}
+}
+
 .convergence-site .convergence-plan-giant .giant-system .gas-particle{
-  position:absolute!important;
-  left:calc(50% + var(--gx))!important;
-  top:calc(50% + var(--gy))!important;
-  width:var(--flake-w)!important;
-  height:var(--flake-h)!important;
-  border-radius:var(--flake-shape)!important;
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:var(--flake-w);
+  height:var(--flake-h);
+  z-index:7;
+  border-radius:var(--flake-shape);
   background:
     radial-gradient(ellipse at 28% 22%,rgba(255,239,211,.76),transparent 36%),
     radial-gradient(ellipse at 70% 76%,rgba(68,39,31,.32),transparent 52%),
-    linear-gradient(145deg,var(--flake-light) 0%,var(--flake-mid) 53%,var(--flake-dark) 100%)!important;
+    linear-gradient(145deg,var(--flake-light) 0%,var(--flake-mid) 53%,var(--flake-dark) 100%);
   border:1px solid rgba(255,229,194,.2);
   box-shadow:
     0 0 5px 1px color-mix(in srgb,var(--flake-glow) 52%,transparent),
     0 0 13px 3px rgba(173,112,75,.16),
-    inset 1px 1px 3px rgba(255,239,215,.26)!important;
+    inset 1px 1px 3px rgba(255,239,215,.26);
   opacity:0;
-  filter:blur(.55px);
-  transform:translate(calc(-50% + var(--sx)),calc(-50% + var(--sy))) scale(.38) rotate(var(--flake-tilt));
-  transform-origin:center!important;
+  filter:blur(.42px);
+  transform:translate(-50%,-50%) translate(var(--home-x),var(--home-y)) scale(.16) rotate(var(--flake-tilt));
+  transform-origin:center;
   transition:
-    transform 1.28s cubic-bezier(.14,.74,.18,1) var(--flake-wait),
-    opacity .58s ease var(--flake-wait),
-    filter .72s ease var(--flake-wait)!important;
-  will-change:transform,opacity;
+    transform .5s cubic-bezier(.16,.78,.2,1),
+    opacity .25s ease .18s,
+    filter .32s ease;
+  will-change:transform,opacity,filter;
 }
 .convergence-site .convergence-plan-giant .giant-system .gas-particle:after{
   content:"";
@@ -554,251 +609,65 @@
 }
 .convergence-site .convergence-plan-giant:hover .giant-system .gas-particle{
   opacity:var(--flake-alpha);
-  filter:blur(.22px);
-  transform:translate(-50%,-50%) scale(1) rotate(calc(var(--flake-tilt) + 35deg));
+  filter:blur(.12px);
+  transform:translate(-50%,-50%) translate(var(--gx),var(--gy)) scale(1) rotate(calc(var(--flake-tilt) + 32deg));
+  transition:transform .52s cubic-bezier(.16,.78,.2,1),opacity .18s ease,filter .28s ease;
 }
 .convergence-site .convergence-plan-giant:not(:hover) .giant-system .gas-particle{
-  transition-delay:0s!important;
+  opacity:0;
+  transform:translate(-50%,-50%) translate(var(--home-x),var(--home-y)) scale(.16) rotate(var(--flake-tilt));
+  transition:transform .48s cubic-bezier(.18,.72,.22,1),opacity .24s ease .18s,filter .28s ease;
 }
+
+.convergence-site .convergence-plan-giant .giant-system .particle-1{--gx:9.3px;--gy:2.7px;--home-x:54.8px;--home-y:15.8px;--flake-w:18px;--flake-h:10px;--flake-alpha:0.74;--flake-light:#f0d2a8;--flake-mid:#bd8b63;--flake-dark:#744d43;--flake-glow:#d8aa7b;--flake-shape:58% 42% 62% 38% / 42% 58% 39% 61%;--flake-tilt:-42deg;}
+.convergence-site .convergence-plan-giant .giant-system .particle-2{--gx:-12.3px;--gy:6.1px;--home-x:-51.0px;--home-y:25.4px;--flake-w:11px;--flake-h:9px;--flake-alpha:0.6;--flake-light:#e8c19a;--flake-mid:#a96f52;--flake-dark:#68433d;--flake-glow:#c28a63;--flake-shape:38% 62% 48% 52% / 59% 34% 66% 41%;--flake-tilt:-5deg;}
+.convergence-site .convergence-plan-giant .giant-system .particle-3{--gx:6.0px;--gy:-15.6px;--home-x:20.5px;--home-y:-53.2px;--flake-w:15px;--flake-h:10px;--flake-alpha:0.82;--flake-light:#f4dfbd;--flake-mid:#c69a72;--flake-dark:#8a624c;--flake-glow:#e2b98b;--flake-shape:68% 32% 43% 57% / 46% 62% 38% 54%;--flake-tilt:32deg;}
+.convergence-site .convergence-plan-giant .giant-system .particle-4{--gx:7.1px;--gy:18.0px;--home-x:20.8px;--home-y:53.1px;--flake-w:8px;--flake-h:6px;--flake-alpha:0.68;--flake-light:#dfb28e;--flake-mid:#9b674f;--flake-dark:#583c38;--flake-glow:#b98260;--flake-shape:46% 54% 65% 35% / 35% 64% 42% 58%;--flake-tilt:-16deg;}
+.convergence-site .convergence-plan-giant .giant-system .particle-5{--gx:-19.4px;--gy:-9.5px;--home-x:-51.2px;--home-y:-25.1px;--flake-w:21px;--flake-h:11px;--flake-alpha:0.55;--flake-light:#f1c99b;--flake-mid:#b77b55;--flake-dark:#74443d;--flake-glow:#d39b6d;--flake-shape:61% 39% 36% 64% / 56% 42% 58% 44%;--flake-tilt:21deg;}
+.convergence-site .convergence-plan-giant .giant-system .particle-6{--gx:22.7px;--gy:-6.7px;--home-x:54.7px;--home-y:-16.1px;--flake-w:13px;--flake-h:8px;--flake-alpha:0.74;--flake-light:#f0d2a8;--flake-mid:#bd8b63;--flake-dark:#744d43;--flake-glow:#d8aa7b;--flake-shape:58% 42% 62% 38% / 42% 58% 39% 61%;--flake-tilt:-27deg;}
+.convergence-site .convergence-plan-giant .giant-system .particle-7{--gx:-13.2px;--gy:21.9px;--home-x:-29.4px;--home-y:48.8px;--flake-w:9px;--flake-h:7px;--flake-alpha:0.6;--flake-light:#e8c19a;--flake-mid:#a96f52;--flake-dark:#68433d;--flake-glow:#c28a63;--flake-shape:38% 62% 48% 52% / 59% 34% 66% 41%;--flake-tilt:10deg;}
+.convergence-site .convergence-plan-giant .giant-system .particle-8{--gx:-5.4px;--gy:-26.8px;--home-x:-11.3px;--home-y:-55.9px;--flake-w:17px;--flake-h:11px;--flake-alpha:0.82;--flake-light:#f4dfbd;--flake-mid:#c69a72;--flake-dark:#8a624c;--flake-glow:#e2b98b;--flake-shape:68% 32% 43% 57% / 46% 62% 38% 54%;--flake-tilt:-38deg;}
+.convergence-site .convergence-plan-giant .giant-system .particle-9{--gx:23.5px;--gy:17.1px;--home-x:46.1px;--home-y:33.6px;--flake-w:12px;--flake-h:9px;--flake-alpha:0.68;--flake-light:#dfb28e;--flake-mid:#9b674f;--flake-dark:#583c38;--flake-glow:#b98260;--flake-shape:46% 54% 65% 35% / 35% 64% 42% 58%;--flake-tilt:-1deg;}
+.convergence-site .convergence-plan-giant .giant-system .particle-10{--gx:-30.4px;--gy:3.4px;--home-x:-56.6px;--home-y:6.3px;--flake-w:19px;--flake-h:10px;--flake-alpha:0.55;--flake-light:#f1c99b;--flake-mid:#b77b55;--flake-dark:#74443d;--flake-glow:#d39b6d;--flake-shape:61% 39% 36% 64% / 56% 42% 58% 44%;--flake-tilt:36deg;}
+.convergence-site .convergence-plan-giant .giant-system .particle-11{--gx:21.1px;--gy:-24.2px;--home-x:37.5px;--home-y:-42.9px;--flake-w:18px;--flake-h:10px;--flake-alpha:0.74;--flake-light:#f0d2a8;--flake-mid:#bd8b63;--flake-dark:#744d43;--flake-glow:#d8aa7b;--flake-shape:58% 42% 62% 38% / 42% 58% 39% 61%;--flake-tilt:-12deg;}
+.convergence-site .convergence-plan-giant .giant-system .particle-12{--gx:0.8px;--gy:33.5px;--home-x:1.4px;--home-y:57.0px;--flake-w:11px;--flake-h:9px;--flake-alpha:0.6;--flake-light:#e8c19a;--flake-mid:#a96f52;--flake-dark:#68433d;--flake-glow:#c28a63;--flake-shape:38% 62% 48% 52% / 59% 34% 66% 41%;--flake-tilt:25deg;}
+.convergence-site .convergence-plan-giant .giant-system .particle-13{--gx:-24.2px;--gy:-25.2px;--home-x:-39.5px;--home-y:-41.1px;--flake-w:15px;--flake-h:10px;--flake-alpha:0.82;--flake-light:#f4dfbd;--flake-mid:#c69a72;--flake-dark:#8a624c;--flake-glow:#e2b98b;--flake-shape:68% 32% 43% 57% / 46% 62% 38% 54%;--flake-tilt:-23deg;}
+.convergence-site .convergence-plan-giant .giant-system .particle-14{--gx:36.1px;--gy:2.3px;--home-x:56.9px;--home-y:3.6px;--flake-w:8px;--flake-h:6px;--flake-alpha:0.68;--flake-light:#dfb28e;--flake-mid:#9b674f;--flake-dark:#583c38;--flake-glow:#b98260;--flake-shape:46% 54% 65% 35% / 35% 64% 42% 58%;--flake-tilt:14deg;}
+.convergence-site .convergence-plan-giant .giant-system .particle-15{--gx:-29.2px;--gy:23.5px;--home-x:-44.4px;--home-y:35.8px;--flake-w:21px;--flake-h:11px;--flake-alpha:0.55;--flake-light:#f1c99b;--flake-mid:#b77b55;--flake-dark:#74443d;--flake-glow:#d39b6d;--flake-shape:61% 39% 36% 64% / 56% 42% 58% 44%;--flake-tilt:-34deg;}
+.convergence-site .convergence-plan-giant .giant-system .particle-16{--gx:5.8px;--gy:-38.3px;--home-x:8.6px;--home-y:-56.4px;--flake-w:13px;--flake-h:8px;--flake-alpha:0.74;--flake-light:#f0d2a8;--flake-mid:#bd8b63;--flake-dark:#744d43;--flake-glow:#d8aa7b;--flake-shape:58% 42% 62% 38% / 42% 58% 39% 61%;--flake-tilt:3deg;}
+.convergence-site .convergence-plan-giant .giant-system .particle-17{--gx:22.2px;--gy:33.1px;--home-x:31.7px;--home-y:47.3px;--flake-w:9px;--flake-h:7px;--flake-alpha:0.6;--flake-light:#e8c19a;--flake-mid:#a96f52;--flake-dark:#68433d;--flake-glow:#c28a63;--flake-shape:38% 62% 48% 52% / 59% 34% 66% 41%;--flake-tilt:40deg;}
+.convergence-site .convergence-plan-giant .giant-system .particle-18{--gx:-39.9px;--gy:-9.7px;--home-x:-55.4px;--home-y:-13.5px;--flake-w:17px;--flake-h:11px;--flake-alpha:0.82;--flake-light:#f4dfbd;--flake-mid:#c69a72;--flake-dark:#8a624c;--flake-glow:#e2b98b;--flake-shape:68% 32% 43% 57% / 46% 62% 38% 54%;--flake-tilt:-8deg;}
+.convergence-site .convergence-plan-giant .giant-system .particle-19{--gx:37.0px;--gy:-20.3px;--home-x:49.9px;--home-y:-27.5px;--flake-w:12px;--flake-h:9px;--flake-alpha:0.68;--flake-light:#dfb28e;--flake-mid:#9b674f;--flake-dark:#583c38;--flake-glow:#b98260;--flake-shape:46% 54% 65% 35% / 35% 64% 42% 58%;--flake-tilt:29deg;}
+.convergence-site .convergence-plan-giant .giant-system .particle-20{--gx:-13.9px;--gy:41.0px;--home-x:-18.3px;--home-y:54.0px;--flake-w:19px;--flake-h:10px;--flake-alpha:0.55;--flake-light:#f1c99b;--flake-mid:#b77b55;--flake-dark:#74443d;--flake-glow:#d39b6d;--flake-shape:61% 39% 36% 64% / 56% 42% 58% 44%;--flake-tilt:-19deg;}
+.convergence-site .convergence-plan-giant .giant-system .particle-21{--gx:-17.9px;--gy:-40.6px;--home-x:-23.0px;--home-y:-52.2px;--flake-w:18px;--flake-h:10px;--flake-alpha:0.74;--flake-light:#f0d2a8;--flake-mid:#bd8b63;--flake-dark:#744d43;--flake-glow:#d8aa7b;--flake-shape:58% 42% 62% 38% / 42% 58% 39% 61%;--flake-tilt:18deg;}
+.convergence-site .convergence-plan-giant .giant-system .particle-22{--gx:41.6px;--gy:18.2px;--home-x:52.2px;--home-y:22.9px;--flake-w:11px;--flake-h:9px;--flake-alpha:0.6;--flake-light:#e8c19a;--flake-mid:#a96f52;--flake-dark:#68433d;--flake-glow:#c28a63;--flake-shape:38% 62% 48% 52% / 59% 34% 66% 41%;--flake-tilt:-30deg;}
+.convergence-site .convergence-plan-giant .giant-system .particle-23{--gx:-43.9px;--gy:14.9px;--home-x:-54.0px;--home-y:18.4px;--flake-w:15px;--flake-h:10px;--flake-alpha:0.82;--flake-light:#f4dfbd;--flake-mid:#c69a72;--flake-dark:#8a624c;--flake-glow:#e2b98b;--flake-shape:68% 32% 43% 57% / 46% 62% 38% 54%;--flake-tilt:7deg;}
+.convergence-site .convergence-plan-giant .giant-system .particle-24{--gx:22.8px;--gy:-41.6px;--home-x:27.4px;--home-y:-50.0px;--flake-w:8px;--flake-h:6px;--flake-alpha:0.68;--flake-light:#dfb28e;--flake-mid:#9b674f;--flake-dark:#583c38;--flake-glow:#b98260;--flake-shape:46% 54% 65% 35% / 35% 64% 42% 58%;--flake-tilt:-41deg;}
+.convergence-site .convergence-plan-giant .giant-system .particle-25{--gx:11.5px;--gy:47.0px;--home-x:13.6px;--home-y:55.4px;--flake-w:21px;--flake-h:11px;--flake-alpha:0.55;--flake-light:#f1c99b;--flake-mid:#b77b55;--flake-dark:#74443d;--flake-glow:#d39b6d;--flake-shape:61% 39% 36% 64% / 56% 42% 58% 44%;--flake-tilt:-4deg;}
+.convergence-site .convergence-plan-giant .giant-system .particle-26{--gx:-41.0px;--gy:-27.4px;--home-x:-47.4px;--home-y:-31.7px;--flake-w:13px;--flake-h:8px;--flake-alpha:0.74;--flake-light:#f0d2a8;--flake-mid:#bd8b63;--flake-dark:#744d43;--flake-glow:#d8aa7b;--flake-shape:58% 42% 62% 38% / 42% 58% 39% 61%;--flake-tilt:33deg;}
+.convergence-site .convergence-plan-giant .giant-system .particle-27{--gx:49.7px;--gy:-7.7px;--home-x:56.3px;--home-y:-8.7px;--flake-w:9px;--flake-h:7px;--flake-alpha:0.6;--flake-light:#e8c19a;--flake-mid:#a96f52;--flake-dark:#68433d;--flake-glow:#c28a63;--flake-shape:38% 62% 48% 52% / 59% 34% 66% 41%;--flake-tilt:-15deg;}
+.convergence-site .convergence-plan-giant .giant-system .particle-28{--gx:-32.1px;--gy:39.9px;--home-x:-35.7px;--home-y:44.5px;--flake-w:17px;--flake-h:11px;--flake-alpha:0.82;--flake-light:#f4dfbd;--flake-mid:#c69a72;--flake-dark:#8a624c;--flake-glow:#e2b98b;--flake-shape:68% 32% 43% 57% / 46% 62% 38% 54%;--flake-tilt:22deg;}
+.convergence-site .convergence-plan-giant .giant-system .particle-29{--gx:-3.4px;--gy:-52.0px;--home-x:-3.7px;--home-y:-56.9px;--flake-w:12px;--flake-h:9px;--flake-alpha:0.68;--flake-light:#dfb28e;--flake-mid:#9b674f;--flake-dark:#583c38;--flake-glow:#b98260;--flake-shape:46% 54% 65% 35% / 35% 64% 42% 58%;--flake-tilt:-26deg;}
+.convergence-site .convergence-plan-giant .giant-system .particle-30{--gx:38.3px;--gy:36.7px;--home-x:41.2px;--home-y:39.4px;--flake-w:19px;--flake-h:10px;--flake-alpha:0.55;--flake-light:#f1c99b;--flake-mid:#b77b55;--flake-dark:#74443d;--flake-glow:#d39b6d;--flake-shape:61% 39% 36% 64% / 56% 42% 58% 44%;--flake-tilt:11deg;}
+
 @media(max-width:640px){
-  .convergence-site .convergence-plan-giant .giant-system .gas-particle{
-    transform:translate(calc(-50% + var(--sx)),calc(-50% + var(--sy))) scale(.34) rotate(var(--flake-tilt));
+  .convergence-site .convergence-plan-giant .giant-system .gas-particle-field{
+    width:140px;
+    height:140px;
   }
 }
 @media(prefers-reduced-motion:reduce){
-  .convergence-site .convergence-plan-giant .giant-system .gas-particle{
+  .convergence-site .convergence-plan-giant:hover .giant-system .gas-particle-field{
+    animation:none;
+    transform:translate(-50%,-50%) scale(1);
+  }
+  .convergence-site .convergence-plan-giant .giant-system .gas-particle,
+  .convergence-site .convergence-plan-giant .giant-system .gas-particle-field,
+  .convergence-site .convergence-plan-giant .giant-system .gas-one,
+  .convergence-site .convergence-plan-giant .giant-system .giant-core{
     transition:none!important;
   }
   .convergence-site .convergence-plan-giant:hover .giant-system .gas-particle{
-    opacity:var(--flake-alpha)!important;
-    transform:translate(-50%,-50%) scale(1)!important;
-  }
-}
-
-.convergence-site .convergence-plan-giant .giant-system .particle-1{--gx:0px;--gy:-48px;--sx:-13px;--sy:9px;--flake-w:18px;--flake-h:10px;--flake-alpha:0.74;--flake-wait:0.035s;--flake-light:#f0d2a8;--flake-mid:#bd8b63;--flake-dark:#744d43;--flake-glow:#d8aa7b;--flake-shape:58% 42% 62% 38% / 42% 58% 39% 61%;--flake-tilt:-42deg;}
-.convergence-site .convergence-plan-giant .giant-system .particle-2{--gx:18px;--gy:-47px;--sx:-9px;--sy:5px;--flake-w:11px;--flake-h:9px;--flake-alpha:0.6;--flake-wait:0.399s;--flake-light:#e8c19a;--flake-mid:#a96f52;--flake-dark:#68433d;--flake-glow:#c28a63;--flake-shape:38% 62% 48% 52% / 59% 34% 66% 41%;--flake-tilt:-5deg;}
-.convergence-site .convergence-plan-giant .giant-system .particle-3{--gx:36px;--gy:-44px;--sx:-5px;--sy:11px;--flake-w:15px;--flake-h:10px;--flake-alpha:0.82;--flake-wait:0.763s;--flake-light:#f4dfbd;--flake-mid:#c69a72;--flake-dark:#8a624c;--flake-glow:#e2b98b;--flake-shape:68% 32% 43% 57% / 46% 62% 38% 54%;--flake-tilt:32deg;}
-.convergence-site .convergence-plan-giant .giant-system .particle-4{--gx:52px;--gy:-39px;--sx:-37px;--sy:0px;--flake-w:8px;--flake-h:6px;--flake-alpha:0.68;--flake-wait:0.243s;--flake-light:#dfb28e;--flake-mid:#9b674f;--flake-dark:#583c38;--flake-glow:#b98260;--flake-shape:46% 54% 65% 35% / 35% 64% 42% 58%;--flake-tilt:-16deg;}
-.convergence-site .convergence-plan-giant .giant-system .particle-5{--gx:65px;--gy:-32px;--sx:-33px;--sy:3px;--flake-w:21px;--flake-h:11px;--flake-alpha:0.55;--flake-wait:0.607s;--flake-light:#f1c99b;--flake-mid:#b77b55;--flake-dark:#74443d;--flake-glow:#d39b6d;--flake-shape:61% 39% 36% 64% / 56% 42% 58% 44%;--flake-tilt:21deg;}
-.convergence-site .convergence-plan-giant .giant-system .particle-6{--gx:76px;--gy:-24px;--sx:-32px;--sy:15px;--flake-w:13px;--flake-h:8px;--flake-alpha:0.74;--flake-wait:0.087s;--flake-light:#f0d2a8;--flake-mid:#bd8b63;--flake-dark:#744d43;--flake-glow:#d8aa7b;--flake-shape:58% 42% 62% 38% / 42% 58% 39% 61%;--flake-tilt:-27deg;}
-.convergence-site .convergence-plan-giant .giant-system .particle-7{--gx:84px;--gy:-15px;--sx:-46px;--sy:-9px;--flake-w:9px;--flake-h:7px;--flake-alpha:0.6;--flake-wait:0.451s;--flake-light:#e8c19a;--flake-mid:#a96f52;--flake-dark:#68433d;--flake-glow:#c28a63;--flake-shape:38% 62% 48% 52% / 59% 34% 66% 41%;--flake-tilt:10deg;}
-.convergence-site .convergence-plan-giant .giant-system .particle-8{--gx:88px;--gy:-5px;--sx:-39px;--sy:1px;--flake-w:17px;--flake-h:11px;--flake-alpha:0.82;--flake-wait:0.815s;--flake-light:#f4dfbd;--flake-mid:#c69a72;--flake-dark:#8a624c;--flake-glow:#e2b98b;--flake-shape:68% 32% 43% 57% / 46% 62% 38% 54%;--flake-tilt:-38deg;}
-.convergence-site .convergence-plan-giant .giant-system .particle-9{--gx:88px;--gy:5px;--sx:-49px;--sy:13px;--flake-w:12px;--flake-h:9px;--flake-alpha:0.68;--flake-wait:0.295s;--flake-light:#dfb28e;--flake-mid:#9b674f;--flake-dark:#583c38;--flake-glow:#b98260;--flake-shape:46% 54% 65% 35% / 35% 64% 42% 58%;--flake-tilt:-1deg;}
-.convergence-site .convergence-plan-giant .giant-system .particle-10{--gx:84px;--gy:15px;--sx:-39px;--sy:-15px;--flake-w:19px;--flake-h:10px;--flake-alpha:0.55;--flake-wait:0.659s;--flake-light:#f1c99b;--flake-mid:#b77b55;--flake-dark:#74443d;--flake-glow:#d39b6d;--flake-shape:61% 39% 36% 64% / 56% 42% 58% 44%;--flake-tilt:36deg;}
-.convergence-site .convergence-plan-giant .giant-system .particle-11{--gx:76px;--gy:24px;--sx:-35px;--sy:-3px;--flake-w:18px;--flake-h:10px;--flake-alpha:0.74;--flake-wait:0.139s;--flake-light:#f0d2a8;--flake-mid:#bd8b63;--flake-dark:#744d43;--flake-glow:#d8aa7b;--flake-shape:58% 42% 62% 38% / 42% 58% 39% 61%;--flake-tilt:-12deg;}
-.convergence-site .convergence-plan-giant .giant-system .particle-12{--gx:65px;--gy:32px;--sx:-40px;--sy:7px;--flake-w:11px;--flake-h:9px;--flake-alpha:0.6;--flake-wait:0.503s;--flake-light:#e8c19a;--flake-mid:#a96f52;--flake-dark:#68433d;--flake-glow:#c28a63;--flake-shape:38% 62% 48% 52% / 59% 34% 66% 41%;--flake-tilt:25deg;}
-.convergence-site .convergence-plan-giant .giant-system .particle-13{--gx:52px;--gy:39px;--sx:-17px;--sy:-15px;--flake-w:15px;--flake-h:10px;--flake-alpha:0.82;--flake-wait:0.867s;--flake-light:#f4dfbd;--flake-mid:#c69a72;--flake-dark:#8a624c;--flake-glow:#e2b98b;--flake-shape:68% 32% 43% 57% / 46% 62% 38% 54%;--flake-tilt:-23deg;}
-.convergence-site .convergence-plan-giant .giant-system .particle-14{--gx:36px;--gy:44px;--sx:-18px;--sy:-5px;--flake-w:8px;--flake-h:6px;--flake-alpha:0.68;--flake-wait:0.347s;--flake-light:#dfb28e;--flake-mid:#9b674f;--flake-dark:#583c38;--flake-glow:#b98260;--flake-shape:46% 54% 65% 35% / 35% 64% 42% 58%;--flake-tilt:14deg;}
-.convergence-site .convergence-plan-giant .giant-system .particle-15{--gx:18px;--gy:47px;--sx:-23px;--sy:-2px;--flake-w:21px;--flake-h:11px;--flake-alpha:0.55;--flake-wait:0.711s;--flake-light:#f1c99b;--flake-mid:#b77b55;--flake-dark:#74443d;--flake-glow:#d39b6d;--flake-shape:61% 39% 36% 64% / 56% 42% 58% 44%;--flake-tilt:-34deg;}
-.convergence-site .convergence-plan-giant .giant-system .particle-16{--gx:0px;--gy:48px;--sx:15px;--sy:-9px;--flake-w:13px;--flake-h:8px;--flake-alpha:0.74;--flake-wait:0.191s;--flake-light:#f0d2a8;--flake-mid:#bd8b63;--flake-dark:#744d43;--flake-glow:#d8aa7b;--flake-shape:58% 42% 62% 38% / 42% 58% 39% 61%;--flake-tilt:3deg;}
-.convergence-site .convergence-plan-giant .giant-system .particle-17{--gx:-18px;--gy:47px;--sx:9px;--sy:-5px;--flake-w:9px;--flake-h:7px;--flake-alpha:0.6;--flake-wait:0.555s;--flake-light:#e8c19a;--flake-mid:#a96f52;--flake-dark:#68433d;--flake-glow:#c28a63;--flake-shape:38% 62% 48% 52% / 59% 34% 66% 41%;--flake-tilt:40deg;}
-.convergence-site .convergence-plan-giant .giant-system .particle-18{--gx:-36px;--gy:44px;--sx:6px;--sy:-11px;--flake-w:17px;--flake-h:11px;--flake-alpha:0.82;--flake-wait:0.035s;--flake-light:#f4dfbd;--flake-mid:#c69a72;--flake-dark:#8a624c;--flake-glow:#e2b98b;--flake-shape:68% 32% 43% 57% / 46% 62% 38% 54%;--flake-tilt:-8deg;}
-.convergence-site .convergence-plan-giant .giant-system .particle-19{--gx:-52px;--gy:39px;--sx:37px;--sy:0px;--flake-w:12px;--flake-h:9px;--flake-alpha:0.68;--flake-wait:0.399s;--flake-light:#dfb28e;--flake-mid:#9b674f;--flake-dark:#583c38;--flake-glow:#b98260;--flake-shape:46% 54% 65% 35% / 35% 64% 42% 58%;--flake-tilt:29deg;}
-.convergence-site .convergence-plan-giant .giant-system .particle-20{--gx:-65px;--gy:32px;--sx:29px;--sy:-3px;--flake-w:19px;--flake-h:10px;--flake-alpha:0.55;--flake-wait:0.763s;--flake-light:#f1c99b;--flake-mid:#b77b55;--flake-dark:#74443d;--flake-glow:#d39b6d;--flake-shape:61% 39% 36% 64% / 56% 42% 58% 44%;--flake-tilt:-19deg;}
-.convergence-site .convergence-plan-giant .giant-system .particle-21{--gx:-76px;--gy:24px;--sx:34px;--sy:-15px;--flake-w:18px;--flake-h:10px;--flake-alpha:0.74;--flake-wait:0.243s;--flake-light:#f0d2a8;--flake-mid:#bd8b63;--flake-dark:#744d43;--flake-glow:#d8aa7b;--flake-shape:58% 42% 62% 38% / 42% 58% 39% 61%;--flake-tilt:18deg;}
-.convergence-site .convergence-plan-giant .giant-system .particle-22{--gx:-84px;--gy:15px;--sx:48px;--sy:9px;--flake-w:11px;--flake-h:9px;--flake-alpha:0.6;--flake-wait:0.607s;--flake-light:#e8c19a;--flake-mid:#a96f52;--flake-dark:#68433d;--flake-glow:#c28a63;--flake-shape:38% 62% 48% 52% / 59% 34% 66% 41%;--flake-tilt:-30deg;}
-.convergence-site .convergence-plan-giant .giant-system .particle-23{--gx:-88px;--gy:5px;--sx:41px;--sy:-1px;--flake-w:15px;--flake-h:10px;--flake-alpha:0.82;--flake-wait:0.087s;--flake-light:#f4dfbd;--flake-mid:#c69a72;--flake-dark:#8a624c;--flake-glow:#e2b98b;--flake-shape:68% 32% 43% 57% / 46% 62% 38% 54%;--flake-tilt:7deg;}
-.convergence-site .convergence-plan-giant .giant-system .particle-24{--gx:-88px;--gy:-5px;--sx:43px;--sy:-13px;--flake-w:8px;--flake-h:6px;--flake-alpha:0.68;--flake-wait:0.451s;--flake-light:#dfb28e;--flake-mid:#9b674f;--flake-dark:#583c38;--flake-glow:#b98260;--flake-shape:46% 54% 65% 35% / 35% 64% 42% 58%;--flake-tilt:-41deg;}
-.convergence-site .convergence-plan-giant .giant-system .particle-25{--gx:-84px;--gy:-15px;--sx:41px;--sy:15px;--flake-w:21px;--flake-h:11px;--flake-alpha:0.55;--flake-wait:0.815s;--flake-light:#f1c99b;--flake-mid:#b77b55;--flake-dark:#74443d;--flake-glow:#d39b6d;--flake-shape:61% 39% 36% 64% / 56% 42% 58% 44%;--flake-tilt:-4deg;}
-.convergence-site .convergence-plan-giant .giant-system .particle-26{--gx:-76px;--gy:-24px;--sx:37px;--sy:2px;--flake-w:13px;--flake-h:8px;--flake-alpha:0.74;--flake-wait:0.295s;--flake-light:#f0d2a8;--flake-mid:#bd8b63;--flake-dark:#744d43;--flake-glow:#d8aa7b;--flake-shape:58% 42% 62% 38% / 42% 58% 39% 61%;--flake-tilt:33deg;}
-.convergence-site .convergence-plan-giant .giant-system .particle-27{--gx:-65px;--gy:-32px;--sx:41px;--sy:-7px;--flake-w:9px;--flake-h:7px;--flake-alpha:0.6;--flake-wait:0.659s;--flake-light:#e8c19a;--flake-mid:#a96f52;--flake-dark:#68433d;--flake-glow:#c28a63;--flake-shape:38% 62% 48% 52% / 59% 34% 66% 41%;--flake-tilt:-15deg;}
-.convergence-site .convergence-plan-giant .giant-system .particle-28{--gx:-52px;--gy:-39px;--sx:12px;--sy:15px;--flake-w:17px;--flake-h:11px;--flake-alpha:0.82;--flake-wait:0.139s;--flake-light:#f4dfbd;--flake-mid:#c69a72;--flake-dark:#8a624c;--flake-glow:#e2b98b;--flake-shape:68% 32% 43% 57% / 46% 62% 38% 54%;--flake-tilt:22deg;}
-.convergence-site .convergence-plan-giant .giant-system .particle-29{--gx:-36px;--gy:-44px;--sx:19px;--sy:5px;--flake-w:12px;--flake-h:9px;--flake-alpha:0.68;--flake-wait:0.503s;--flake-light:#dfb28e;--flake-mid:#9b674f;--flake-dark:#583c38;--flake-glow:#b98260;--flake-shape:46% 54% 65% 35% / 35% 64% 42% 58%;--flake-tilt:-26deg;}
-.convergence-site .convergence-plan-giant .giant-system .particle-30{--gx:-18px;--gy:-47px;--sx:23px;--sy:2px;--flake-w:19px;--flake-h:10px;--flake-alpha:0.55;--flake-wait:0.867s;--flake-light:#f1c99b;--flake-mid:#b77b55;--flake-dark:#74443d;--flake-glow:#d39b6d;--flake-shape:61% 39% 36% 64% / 56% 42% 58% 44%;--flake-tilt:11deg;}
-
-
-/* CONVERGENCE / GAS GIANT — visible launch, overshoot, fast orbital capture.
-   Each flake begins embedded in a different point on the atmosphere, breaks
-   free, shoots beyond the orbital ellipse, snaps back to its own orbit point,
-   and only then joins the rotating ring. */
-.convergence-site .convergence-plan-giant .giant-system .gas-particle-field{
-  transition:opacity .24s ease .04s,transform .6s cubic-bezier(.16,.75,.2,1) .04s!important;
-}
-.convergence-site .convergence-plan-giant:hover .giant-system .gas-particle-field{
-  animation:gas-ring-orbit 11s linear infinite 2.28s!important;
-}
-.convergence-site .convergence-plan-giant .giant-system .gas-particle{
-  opacity:0;
-  transform:translate(calc(-50% + var(--sx)),calc(-50% + var(--sy))) scale(.18) rotate(var(--flake-tilt));
-  transition:none;
-  animation:none;
-  will-change:transform,opacity,filter;
-}
-.convergence-site .convergence-plan-giant:hover .giant-system .gas-particle{
-  animation:convergence-gas-flake-eject-return 1.55s cubic-bezier(.16,.78,.2,1) var(--flake-wait) both!important;
-}
-@keyframes convergence-gas-flake-eject-return{
-  0%{
-    opacity:0;
-    filter:blur(1.2px);
-    transform:translate(calc(-50% + var(--sx)),calc(-50% + var(--sy))) scale(.18) rotate(var(--flake-tilt));
-  }
-  10%{
-    opacity:var(--flake-alpha);
-    filter:blur(.55px);
-    transform:translate(calc(-50% + var(--lift-x)),calc(-50% + var(--lift-y))) scale(.72) rotate(calc(var(--flake-tilt) + 18deg));
-  }
-  31%{
-    opacity:var(--flake-alpha);
-    filter:blur(.05px);
-    transform:translate(calc(-50% + var(--burst-x)),calc(-50% + var(--burst-y))) scale(1.22) rotate(calc(var(--flake-tilt) + 74deg));
-  }
-  39%{
-    opacity:var(--flake-alpha);
-    filter:blur(.12px);
-    transform:translate(calc(-50% + var(--burst-x)),calc(-50% + var(--burst-y))) scale(1.12) rotate(calc(var(--flake-tilt) + 96deg));
-  }
-  58%{
-    opacity:var(--flake-alpha);
-    filter:blur(.2px);
-    transform:translate(-50%,-50%) scale(.92) rotate(calc(var(--flake-tilt) + 35deg));
-  }
-  68%,100%{
-    opacity:var(--flake-alpha);
-    filter:blur(.22px);
-    transform:translate(-50%,-50%) scale(1) rotate(calc(var(--flake-tilt) + 35deg));
-  }
-}
-.convergence-site .convergence-plan-giant:not(:hover) .giant-system .gas-particle{
-  animation:none!important;
-}
-@media(prefers-reduced-motion:reduce){
-  .convergence-site .convergence-plan-giant:hover .giant-system .gas-particle{
-    animation:none!important;
-    opacity:var(--flake-alpha)!important;
-    transform:translate(-50%,-50%) scale(1)!important;
-  }
-  .convergence-site .convergence-plan-giant:hover .giant-system .gas-particle-field{
-    animation:none!important;
-  }
-}
-.convergence-site .convergence-plan-giant .giant-system .particle-1{--lift-x:-15.1px;--lift-y:2.8px;--burst-x:-50.0px;--burst-y:-89.2px;--flake-wait:0.019s;}
-.convergence-site .convergence-plan-giant .giant-system .particle-2{--lift-x:-7.6px;--lift-y:-1.7px;--burst-x:23.1px;--burst-y:-101.7px;--flake-wait:0.219s;}
-.convergence-site .convergence-plan-giant .giant-system .particle-3{--lift-x:-0.0px;--lift-y:5.7px;--burst-x:65.4px;--burst-y:-83.0px;--flake-wait:0.420s;}
-.convergence-site .convergence-plan-giant .giant-system .particle-4{--lift-x:-34.6px;--lift-y:-6.2px;--burst-x:-2.5px;--burst-y:-89.8px;--flake-wait:0.134s;}
-.convergence-site .convergence-plan-giant .giant-system .particle-5{--lift-x:-27.9px;--lift-y:-1.6px;--burst-x:51.9px;--burst-y:-56.4px;--flake-wait:0.334s;}
-.convergence-site .convergence-plan-giant .giant-system .particle-6{--lift-x:-25.0px;--lift-y:13.6px;--burst-x:73.1px;--burst-y:-15.7px;--flake-wait:0.048s;}
-.convergence-site .convergence-plan-giant .giant-system .particle-7{--lift-x:-39.9px;--lift-y:-12.8px;--burst-x:55.1px;--burst-y:-68.1px;--flake-wait:0.248s;}
-.convergence-site .convergence-plan-giant .giant-system .particle-8{--lift-x:-31.2px;--lift-y:0.4px;--burst-x:50.9px;--burst-y:10.7px;--flake-wait:0.448s;}
-.convergence-site .convergence-plan-giant .giant-system .particle-9{--lift-x:-42.8px;--lift-y:15.9px;--burst-x:46.7px;--burst-y:51.6px;--flake-wait:0.162s;}
-.convergence-site .convergence-plan-giant .giant-system .particle-10{--lift-x:-31.8px;--lift-y:-15.0px;--burst-x:70.0px;--burst-y:-7.0px;--flake-wait:0.362s;}
-.convergence-site .convergence-plan-giant .giant-system .particle-11{--lift-x:-28.4px;--lift-y:0.4px;--burst-x:74.6px;--burst-y:37.4px;--flake-wait:0.076s;}
-.convergence-site .convergence-plan-giant .giant-system .particle-12{--lift-x:-36.0px;--lift-y:13.2px;--burst-x:10.3px;--burst-y:83.6px;--flake-wait:0.277s;}
-.convergence-site .convergence-plan-giant .giant-system .particle-13{--lift-x:-11.4px;--lift-y:-11.2px;--burst-x:61.6px;--burst-y:53.5px;--flake-wait:0.477s;}
-.convergence-site .convergence-plan-giant .giant-system .particle-14{--lift-x:-15.1px;--lift-y:1.2px;--burst-x:37.6px;--burst-y:91.6px;--flake-wait:0.191s;}
-.convergence-site .convergence-plan-giant .giant-system .particle-15{--lift-x:-23.8px;--lift-y:5.2px;--burst-x:-38.9px;--burst-y:113.7px;--flake-wait:0.391s;}
-.convergence-site .convergence-plan-giant .giant-system .particle-16{--lift-x:17.4px;--lift-y:-2.8px;--burst-x:34.6px;--burst-y:86.5px;--flake-wait:0.105s;}
-.convergence-site .convergence-plan-giant .giant-system .particle-17{--lift-x:7.6px;--lift-y:1.7px;--burst-x:-6.7px;--burst-y:97.0px;--flake-wait:0.305s;}
-.convergence-site .convergence-plan-giant .giant-system .particle-18{--lift-x:1.2px;--lift-y:-5.7px;--burst-x:-72.8px;--burst-y:65.2px;--flake-wait:0.019s;}
-.convergence-site .convergence-plan-giant .giant-system .particle-19{--lift-x:34.6px;--lift-y:6.2px;--burst-x:7.8px;--burst-y:117.6px;--flake-wait:0.219s;}
-.convergence-site .convergence-plan-giant .giant-system .particle-20{--lift-x:23.2px;--lift-y:1.6px;--burst-x:-41.2px;--burst-y:56.1px;--flake-wait:0.420s;}
-.convergence-site .convergence-plan-giant .giant-system .particle-21{--lift-x:27.3px;--lift-y:-13.6px;--burst-x:-69.1px;--burst-y:-4.2px;--flake-wait:0.134s;}
-.convergence-site .convergence-plan-giant .giant-system .particle-22{--lift-x:42.2px;--lift-y:12.8px;--burst-x:-38.0px;--burst-y:79.6px;--flake-wait:0.334s;}
-.convergence-site .convergence-plan-giant .giant-system .particle-23{--lift-x:33.5px;--lift-y:-0.4px;--burst-x:-73.6px;--burst-y:6.7px;--flake-wait:0.048s;}
-.convergence-site .convergence-plan-giant .giant-system .particle-24{--lift-x:35.8px;--lift-y:-15.9px;--burst-x:-34.6px;--burst-y:-60.2px;--flake-wait:0.248s;}
-.convergence-site .convergence-plan-giant .giant-system .particle-25{--lift-x:34.1px;--lift-y:15.0px;--burst-x:-62.0px;--burst-y:22.0px;--flake-wait:0.448s;}
-.convergence-site .convergence-plan-giant .giant-system .particle-26{--lift-x:30.8px;--lift-y:-1.5px;--burst-x:-55.2px;--burst-y:-56.9px;--flake-wait:0.162s;}
-.convergence-site .convergence-plan-giant .giant-system .particle-27{--lift-x:37.2px;--lift-y:-13.2px;--burst-x:-33.5px;--burst-y:-97.6px;--flake-wait:0.362s;}
-.convergence-site .convergence-plan-giant .giant-system .particle-28{--lift-x:5.6px;--lift-y:11.2px;--burst-x:-67.9px;--burst-y:-29.4px;--flake-wait:0.076s;}
-.convergence-site .convergence-plan-giant .giant-system .particle-29{--lift-x:16.3px;--lift-y:-1.2px;--burst-x:-13.2px;--burst-y:-93.8px;--flake-wait:0.277s;}
-.convergence-site .convergence-plan-giant .giant-system .particle-30{--lift-x:23.8px;--lift-y:-5.2px;--burst-x:23.1px;--burst-y:-107.4px;--flake-wait:0.477s;}
-
-
-/* FIX: CSS animations cannot override !important opacity/transform declarations.
-   Keep the animation itself forced, but let its keyframes control the flakes. */
-.convergence-site .convergence-plan-giant .giant-system .gas-particle{
-  opacity:0;
-  filter:blur(1.2px);
-  transform:translate(calc(-50% + var(--sx)),calc(-50% + var(--sy))) scale(.18) rotate(var(--flake-tilt));
-}
-.convergence-site .convergence-plan-giant:hover .giant-system .gas-particle{
-  opacity:var(--flake-alpha);
-  filter:blur(.08px);
-  transform:translate(-50%,-50%) scale(1) rotate(calc(var(--flake-tilt) + 35deg));
-  animation:convergence-gas-flake-eject-return 1.55s cubic-bezier(.16,.78,.2,1) var(--flake-wait) both!important;
-}
-.convergence-site .convergence-plan-giant:not(:hover) .giant-system .gas-particle{
-  opacity:0;
-  transform:translate(calc(-50% + var(--sx)),calc(-50% + var(--sy))) scale(.18) rotate(var(--flake-tilt));
-}
-@media(prefers-reduced-motion:reduce){
-  .convergence-site .convergence-plan-giant:hover .giant-system .gas-particle{
-    opacity:var(--flake-alpha);
-    transform:translate(-50%,-50%) scale(1);
-  }
-}
-
-
-/* CONVERGENCE / GAS GIANT — each flake now orbits independently.
-   This bypasses the legacy Gas Giant v4 rule which intentionally disables
-   rotation on the shared particle-field container. */
-.convergence-site .convergence-plan-giant .giant-system .gas-particle-field,
-.convergence-site .convergence-plan-giant:hover .giant-system .gas-particle-field{
-  transform:translate(-50%,-50%) rotateX(68deg) rotateZ(-17deg) scale(1)!important;
-  animation:none!important;
-}
-.convergence-site .convergence-plan-giant .giant-system .gas-particle{
-  left:50%!important;
-  top:50%!important;
-  --source-x:calc(var(--gx) + var(--sx));
-  --source-y:calc(var(--gy) + var(--sy));
-  --lift-absolute-x:calc(var(--gx) + var(--lift-x));
-  --lift-absolute-y:calc(var(--gy) + var(--lift-y));
-  --burst-absolute-x:calc(var(--gx) + var(--burst-x));
-  --burst-absolute-y:calc(var(--gy) + var(--burst-y));
-  transform:translate(-50%,-50%) scale(.18);
-  animation:none!important;
-}
-.convergence-site .convergence-plan-giant:hover .giant-system .gas-particle{
-  animation:
-    convergence-gas-flake-eject-return 1.55s cubic-bezier(.16,.78,.2,1) var(--flake-wait) both,
-    convergence-gas-flake-orbit 8s linear calc(var(--flake-wait) + 1.55s) infinite!important;
-}
-@keyframes convergence-gas-flake-eject-return{
-  0%{
-    opacity:0;
-    filter:blur(1.2px);
-    transform:translate(calc(-50% + var(--source-x)),calc(-50% + var(--source-y))) scale(.18) rotate(var(--flake-tilt));
-  }
-  10%{
-    opacity:var(--flake-alpha);
-    filter:blur(.55px);
-    transform:translate(calc(-50% + var(--lift-absolute-x)),calc(-50% + var(--lift-absolute-y))) scale(.72) rotate(calc(var(--flake-tilt) + 18deg));
-  }
-  31%{
-    opacity:var(--flake-alpha);
-    filter:blur(.05px);
-    transform:translate(calc(-50% + var(--burst-absolute-x)),calc(-50% + var(--burst-absolute-y))) scale(1.22) rotate(calc(var(--flake-tilt) + 74deg));
-  }
-  39%{
-    opacity:var(--flake-alpha);
-    filter:blur(.12px);
-    transform:translate(calc(-50% + var(--burst-absolute-x)),calc(-50% + var(--burst-absolute-y))) scale(1.12) rotate(calc(var(--flake-tilt) + 96deg));
-  }
-  58%{
-    opacity:var(--flake-alpha);
-    filter:blur(.2px);
-    transform:translate(-50%,-50%) translate(var(--gx),var(--gy)) scale(.92) rotate(calc(var(--flake-tilt) + 35deg));
-  }
-  68%,100%{
-    opacity:var(--flake-alpha);
-    filter:blur(.22px);
-    transform:translate(-50%,-50%) translate(var(--gx),var(--gy)) scale(1) rotate(calc(var(--flake-tilt) + 35deg));
-  }
-}
-@keyframes convergence-gas-flake-orbit{
-  from{
-    opacity:var(--flake-alpha);
-    transform:translate(-50%,-50%) rotate(0deg) translate(var(--gx),var(--gy)) scale(1) rotate(var(--flake-tilt));
-  }
-  to{
-    opacity:var(--flake-alpha);
-    transform:translate(-50%,-50%) rotate(360deg) translate(var(--gx),var(--gy)) scale(1) rotate(var(--flake-tilt));
-  }
-}
-@media(prefers-reduced-motion:reduce){
-  .convergence-site .convergence-plan-giant:hover .giant-system .gas-particle{
-    animation:none!important;
     opacity:var(--flake-alpha);
     transform:translate(-50%,-50%) translate(var(--gx),var(--gy)) scale(1);
   }
