@@ -509,8 +509,8 @@
 
 
 
-/* CONVERGENCE GAS GIANT — local particle plane. Legacy left/top !important rules
-   are deliberately used only as fixed anchors; every trajectory is a transform. */
+
+/* CONVERGENCE GAS GIANT — explicit particle orbit and visible central core. */
 .convergence-site .convergence-plan-giant .giant-system{
   position:relative;
   overflow:visible;
@@ -541,21 +541,21 @@
   position:absolute;
   left:50%;
   top:50%;
-  width:var(--gas-orbit-w,180px);
-  height:var(--gas-orbit-h,150px);
-  border:1.5px solid rgba(235,197,154,.8);
+  width:192px;
+  height:136px;
+  border:1.6px solid rgba(239,199,155,.9);
   border-radius:50%;
   opacity:0;
-  transform:translate(-50%,-50%) translate(var(--gas-center-shift-x,0px),var(--gas-center-shift-y,0px)) rotate(-17deg);
-  box-shadow:0 0 9px rgba(205,154,111,.26),inset 0 0 8px rgba(205,154,111,.08);
-  transition:opacity .15s linear;
+  transform:translate(-50%,-50%) rotate(-17deg);
+  box-shadow:0 0 10px rgba(225,172,119,.44),inset 0 0 10px rgba(205,154,111,.12);
+  transition:opacity .18s ease;
 }
 .convergence-site .convergence-plan-giant .giant-system .gas-particle-field:after{
-  width:calc(var(--gas-orbit-w,180px) * 1.12);
-  height:calc(var(--gas-orbit-h,150px) * 1.12);
-  border:1px dashed rgba(215,176,139,.4);
-  box-shadow:none;
-  transform:translate(-50%,-50%) translate(var(--gas-center-shift-x,0px),var(--gas-center-shift-y,0px)) rotate(17deg);
+  width:216px;
+  height:154px;
+  border:1px dashed rgba(215,176,139,.48);
+  box-shadow:0 0 8px rgba(205,154,111,.18);
+  transform:translate(-50%,-50%) rotate(17deg);
 }
 .convergence-site .convergence-plan-giant .giant-system .gas-particle-field.is-active:before,
 .convergence-site .convergence-plan-giant .giant-system .gas-particle-field.is-active:after{
@@ -565,9 +565,9 @@
   position:absolute!important;
   left:50%!important;
   top:50%!important;
+  display:block!important;
   width:var(--flake-w,12px);
   height:var(--flake-h,9px);
-  display:block!important;
   opacity:0;
   transform:translate(-50%,-50%);
   transform-origin:center;
@@ -582,8 +582,11 @@
   filter:none!important;
 }
 .convergence-site .convergence-plan-giant .giant-system.is-dispersing .giant-core{
-  opacity:0!important;
-  visibility:hidden!important;
+  opacity:1!important;
+  visibility:visible!important;
+  z-index:6!important;
+  transform:translate(-50%,-50%) scale(1.08)!important;
+  box-shadow:inset -9px -7px 14px #26152d99,0 0 28px 10px #ffd28caa,0 0 58px 22px #e78e5c88!important;
 }
 .convergence-site .convergence-plan-giant .giant-system:not(.is-dispersing) .gas-one{
   opacity:1!important;
@@ -601,8 +604,8 @@
 }
 @media(max-width:640px){
   .convergence-site .convergence-plan-giant .giant-system .gas-particle-field{
-    width:280px!important;
-    height:260px!important;
+    width:300px!important;
+    height:280px!important;
   }
 }
 @media(prefers-reduced-motion:reduce){
