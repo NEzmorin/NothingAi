@@ -363,3 +363,20 @@
     transition:none!important;
   }
 }
+
+
+/* Keep the six geological plates edge-to-edge so they form a true circle. */
+.convergence-site .convergence-product-stage .planet-cutaway .planet-wedge{
+  width:126px;
+  height:126px;
+  margin:-63px 0 0 -63px;
+  clip-path:polygon(
+    50% 50%,
+    50% 0%,
+    67.1% 3%,
+    82.1% 11.7%,
+    93.3% 25%,
+    98.3% 37.1%,
+    100% 50%
+  );
+}
