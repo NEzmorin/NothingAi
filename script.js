@@ -519,19 +519,38 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
   const flakes = [...field.querySelectorAll('.gas-particle')].slice(0,PARTICLE_COUNT);
 
   function geometry() {
-    const width = field.clientWidth || 280;
-    const height = field.clientHeight || 240;
-    const centerX = width / 2;
-    const centerY = height / 2;
-    const available = Math.max(0.7, (card.clientWidth - 38) / (OUTER_RX_BASE * 2 * 1.32));
-    const scale = clamp(available, 0.7, 1);
+    // Measure the real gas sphere and map its center/radius into the particle-field
+    // coordinate system. This avoids centering the whole effect on the card/stage.
+    const fieldWidth = field.offsetWidth || 300;
+    const fieldHeight = field.offsetHeight || 280;
+    const fieldRect = field.getBoundingClientRect();
+    const sphereRect = atmosphere.getBoundingClientRect();
+    const scaleX = fieldRect.width > 0 ? fieldRect.width / fieldWidth : 1;
+    const scaleY = fieldRect.height > 0 ? fieldRect.height / fieldHeight : 1;
+    const visibleSphere = sphereRect.width > 0 && sphereRect.height > 0;
+    const centerX = visibleSphere
+      ? ((sphereRect.left + sphereRect.width / 2) - fieldRect.left) / scaleX
+      : fieldWidth / 2;
+    const centerY = visibleSphere
+      ? ((sphereRect.top + sphereRect.height / 2) - fieldRect.top) / scaleY
+      : fieldHeight / 2;
+    const sphereRadiusX = visibleSphere ? (sphereRect.width / scaleX) / 2 : 58;
+    const sphereRadiusY = visibleSphere ? (sphereRect.height / scaleY) / 2 : 58;
+
+    // The orbit is deliberately outside the gas planet's silhouette, not around
+    // the tiny decorative core. Outbound fragments overshoot this orbit, then return.
+    const orbitRX = sphereRadiusX * 1.48;
+    const orbitRY = sphereRadiusY * 1.42;
     return {
-      centerX, centerY, scale,
-      orbitRX: ORBIT_RX_BASE * scale,
-      orbitRY: ORBIT_RY_BASE * scale,
-      outerRX: OUTER_RX_BASE * scale,
-      outerRY: OUTER_RY_BASE * scale,
-      sphereRadius: SPHERE_RADIUS_BASE * scale
+      centerX, centerY, scale:Math.min(scaleX,scaleY),
+      sphereRadiusX:sphereRadiusX * 0.97,
+      sphereRadiusY:sphereRadiusY * 0.97,
+      orbitRX, orbitRY,
+      outerRX:orbitRX * 1.52,
+      outerRY:orbitRY * 1.52,
+      fieldWidth, fieldHeight,
+      centerShiftX:centerX - fieldWidth / 2,
+      centerShiftY:centerY - fieldHeight / 2
     };
   }
 
@@ -564,9 +583,14 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
   }
 
   function makeSpherePoint(index, g) {
+    // Fill the complete visible disk of the gas giant (not the small central core).
     const angle = index * GOLDEN_ANGLE + 0.17;
-    const radius = g.sphereRadius * Math.sqrt((index + 0.5) / PARTICLE_COUNT);
-    return { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius, angle };
+    const radial = Math.sqrt((index + 0.5) / PARTICLE_COUNT);
+    return {
+      x: Math.cos(angle) * g.sphereRadiusX * radial,
+      y: Math.sin(angle) * g.sphereRadiusY * radial,
+      angle
+    };
   }
 
   function prepareFlake(el, index, g) {
@@ -745,6 +769,10 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
     const g = geometry();
     if (wasSphere) rescaleFlakes(g);
     field.style.setProperty('--gas-orbit-scale',g.scale.toFixed(3));
+    field.style.setProperty('--gas-orbit-w',(g.orbitRX * 2).toFixed(1) + 'px');
+    field.style.setProperty('--gas-orbit-h',(g.orbitRY * 2).toFixed(1) + 'px');
+    field.style.setProperty('--gas-center-shift-x',g.centerShiftX.toFixed(1) + 'px');
+    field.style.setProperty('--gas-center-shift-y',g.centerShiftY.toFixed(1) + 'px');
     field.style.opacity = '1';
     field.style.zIndex = '8';
     field.style.transform = 'translate(-50%,-50%)';
@@ -755,9 +783,10 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
     atmosphere.style.transform = 'scale(.9)';
     atmosphere.style.filter = 'blur(3px)';
     if (core) {
-      core.style.transition = 'opacity 220ms ease,transform 300ms ease';
-      core.style.opacity = '.28';
-      core.style.transform = 'scale(.9)';
+      // Keep the decorative core hidden: the particle disk represents the planet itself.
+      core.style.transition = 'opacity 160ms ease,transform 220ms ease';
+      core.style.opacity = '0';
+      core.style.transform = 'scale(.72)';
     }
 
     records.forEach(record => {
@@ -811,30 +840,28 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
       animations.push(record.returning.finished.catch(() => {}));
     });
 
-    revealTimer = window.setTimeout(() => {
-      if (active || token !== currentToken) return;
-      atmosphere.style.opacity = '1';
-      atmosphere.style.transform = 'scale(1)';
-      atmosphere.style.filter = 'none';
-    },780);
-
+    // Do not reveal the atmosphere while the flakes are still collecting.
+    // First they form the full-sized gas-planet disk; only then does the shell close over it.
     Promise.all(animations).then(() => {
       if (active || token !== currentToken) return;
       records.forEach(record => {
         cancelMotions(record);
         setPosition(record.el,record.home.x,record.home.y,g);
+        record.el.style.transition = 'opacity 180ms ease';
         record.el.style.opacity = '0';
         record.el.style.zIndex = '7';
       });
+      atmosphere.style.zIndex = '10';
+      atmosphere.style.transition = 'opacity 260ms ease,transform 300ms cubic-bezier(.18,.72,.22,1),filter 220ms ease';
+      atmosphere.style.opacity = '1';
+      atmosphere.style.transform = 'scale(1)';
+      atmosphere.style.filter = 'none';
       fieldFadeTimer = window.setTimeout(() => {
         if (active || token !== currentToken) return;
         field.style.opacity = '0';
         atmosphere.style.zIndex = '4';
-        atmosphere.style.opacity = '1';
-        atmosphere.style.transform = 'scale(1)';
-        atmosphere.style.filter = 'none';
         phase = 'sphere';
-      },180);
+      },210);
     });
   }
 
@@ -842,8 +869,8 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
   field.style.position = 'absolute';
   field.style.left = '50%';
   field.style.top = '50%';
-  field.style.width = '280px';
-  field.style.height = '240px';
+  field.style.width = '300px';
+  field.style.height = '280px';
   field.style.inset = 'auto';
   field.style.transform = 'translate(-50%,-50%)';
   field.style.opacity = '0';
