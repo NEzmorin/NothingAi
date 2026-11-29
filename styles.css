@@ -1442,3 +1442,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;backgr
 
 /* Hero headline: real text spaces separate every word; each word stays intact during orbit effects. */
 .hero h1 .hero-token{display:inline-block!important;white-space:nowrap!important;}
+
+/* Explicit, readable gaps between words in pointer-reactive headings and links. */
+.orbit-word{display:inline-block!important;white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important}
+.orbit-space{display:inline-block!important;width:.28em!important;white-space:pre!important;vertical-align:baseline!important}
