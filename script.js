@@ -735,6 +735,7 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
 
   function enterGas() {
     if (active) return;
+    const wasSphere = phase === 'sphere';
     active = true;
     phase = 'launching';
     const currentToken = ++token;
@@ -742,7 +743,7 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
     window.clearTimeout(fieldFadeTimer);
 
     const g = geometry();
-    if (phase === 'sphere') rescaleFlakes(g);
+    if (wasSphere) rescaleFlakes(g);
     field.style.setProperty('--gas-orbit-scale',g.scale.toFixed(3));
     field.style.opacity = '1';
     field.style.zIndex = '8';
