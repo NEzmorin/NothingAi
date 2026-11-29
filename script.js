@@ -1,40 +1,44 @@
 // Nothing AI — small interactions that make the universe feel alive.
 
-// Two visual systems, one shared page. The selected mode is remembered locally.
-const designModeSwitch = document.querySelector('.design-switch');
-const designModeValue = document.querySelector('[data-mode-value]');
-const themeColorMeta = document.querySelector('meta[name="theme-color"]');
-let savedDesignMode = document.documentElement.getAttribute('data-design-mode') || '1';
+// Switch between the untouched original experience and the independently rebuilt site.
+const experienceOriginal = document.querySelector('#experience-original');
+const experienceRebuilt = document.querySelector('#experience-rebuilt');
+const experienceTabs = [...document.querySelectorAll('[data-design-target]')];
+let preferredExperience = '1';
 try {
-  savedDesignMode = window.localStorage.getItem('nothing-ai-design-mode') || savedDesignMode;
+  preferredExperience = window.localStorage.getItem('nothing-ai-design-mode') || '1';
 } catch (error) {
-  // Storage can be unavailable in private or restricted browsing contexts.
+  // The tabs remain usable when browser storage is restricted.
 }
-function applyDesignMode(mode, remember) {
+function setExperienceMode(mode, remember = true, resetScroll = false) {
   const activeMode = mode === '2' ? '2' : '1';
   document.documentElement.setAttribute('data-design-mode', activeMode);
-  if (designModeValue) designModeValue.textContent = activeMode === '2' ? '02' : '01';
-  if (designModeSwitch) {
-    designModeSwitch.setAttribute('aria-pressed', String(activeMode === '2'));
-    designModeSwitch.setAttribute('aria-label', activeMode === '1' ? 'Switch to design mode 2' : 'Switch to design mode 1');
-    designModeSwitch.setAttribute('title', activeMode === '1' ? 'Switch to design mode 2' : 'Switch to design mode 1');
-  }
-  if (themeColorMeta) themeColorMeta.setAttribute('content', activeMode === '2' ? '#f4f0e6' : '#080910');
+  if (experienceOriginal) experienceOriginal.hidden = activeMode !== '1';
+  if (experienceRebuilt) experienceRebuilt.hidden = activeMode !== '2';
+  document.body.classList.toggle('is-rebuilt-experience', activeMode === '2');
+  experienceTabs.forEach(tab => {
+    const active = tab.getAttribute('data-design-target') === activeMode;
+    tab.classList.toggle('is-active', active);
+    tab.setAttribute('aria-pressed', String(active));
+  });
   if (remember) {
     try {
       window.localStorage.setItem('nothing-ai-design-mode', activeMode);
     } catch (error) {
-      // The visual mode still works for the current page when storage is unavailable.
+      // Changing design remains functional for this session.
     }
   }
+  if (resetScroll) window.scrollTo({ top: 0, behavior: 'auto' });
 }
-applyDesignMode(savedDesignMode, false);
-if (designModeSwitch) {
-  designModeSwitch.addEventListener('click', () => {
-    const currentMode = document.documentElement.getAttribute('data-design-mode') || '1';
-    applyDesignMode(currentMode === '1' ? '2' : '1', true);
+setExperienceMode(preferredExperience, false);
+experienceTabs.forEach(tab => {
+  tab.addEventListener('click', () => {
+    const nextMode = tab.getAttribute('data-design-target') || '1';
+    if (nextMode !== document.documentElement.getAttribute('data-design-mode')) {
+      setExperienceMode(nextMode, true, true);
+    }
   });
-}
+});
 
 const toggle = document.querySelector('.menu-toggle');
 const nav = document.querySelector('.nav-links');
@@ -81,7 +85,7 @@ if (!reduceMotion && 'IntersectionObserver' in window) {
 }
 
 // Letter orbit: pointer-reactive letters with explicit word gaps.
-const orbitSelector = '.hero h1, .intro h2, .plans h2, .manifesto-big, .final-cta h2, .nav-links a, .nav-cta, .button, .plan-link, .arrow-link, .text-link';
+const orbitSelector = '.hero h1, .intro h2, .plans h2, .manifesto-big, .final-cta h2, .nav-links a, .nav-cta, .button, .plan-link, .arrow-link, .text-link, .rebuilt-hero-title, .rebuilt-section-title, .rebuilt-manifesto-title, .rebuilt-nav a, .rebuilt-action, .rebuilt-tier-link';
 const hasFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 if (!reduceMotion && hasFinePointer) {
   document.querySelectorAll(orbitSelector).forEach(el => {
