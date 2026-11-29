@@ -532,8 +532,8 @@
   left:50%;
   top:50%;
   inset:auto;
-  width:280px;
-  height:240px;
+  width:300px;
+  height:280px;
   z-index:8;
   opacity:0;
   overflow:visible;
@@ -549,21 +549,21 @@
   position:absolute;
   left:50%;
   top:50%;
-  width:calc(220px * var(--gas-orbit-scale,1));
-  height:calc(148px * var(--gas-orbit-scale,1));
-  border:1.5px solid rgba(220,190,154,.74);
+  width:var(--gas-orbit-w,172px);
+  height:var(--gas-orbit-h,164px);
+  border:1.5px solid rgba(220,190,154,.82);
   border-radius:50%;
-  transform:translate(-50%,-50%) rotate(-17deg);
+  transform:translate(-50%,-50%) translate(var(--gas-center-shift-x,0px),var(--gas-center-shift-y,0px)) rotate(-17deg);
   opacity:0;
   box-shadow:0 0 9px rgba(205,154,111,.26),inset 0 0 8px rgba(205,154,111,.08);
   transition:opacity .26s ease;
 }
 .convergence-site .convergence-plan-giant .giant-system .gas-particle-field:after{
-  width:calc(246px * var(--gas-orbit-scale,1));
-  height:calc(164px * var(--gas-orbit-scale,1));
-  border:1px dashed rgba(215,176,139,.34);
+  width:calc(var(--gas-orbit-w,172px) * 1.12);
+  height:calc(var(--gas-orbit-h,164px) * 1.12);
+  border:1px dashed rgba(215,176,139,.38);
   box-shadow:none;
-  transform:translate(-50%,-50%) rotate(17deg);
+  transform:translate(-50%,-50%) translate(var(--gas-center-shift-x,0px),var(--gas-center-shift-y,0px)) rotate(17deg);
 }
 .convergence-site .convergence-plan-giant .giant-system .gas-particle-field.is-active:before,
 .convergence-site .convergence-plan-giant .giant-system .gas-particle-field.is-active:after{
@@ -602,8 +602,8 @@
 }
 @media(max-width:640px){
   .convergence-site .convergence-plan-giant .giant-system .gas-particle-field{
-    width:260px;
-    height:230px;
+    width:290px;
+    height:270px;
   }
 }
 @media(prefers-reduced-motion:reduce){
