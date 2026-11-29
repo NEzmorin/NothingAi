@@ -10,9 +10,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="rebuilt.css">
   <script src="script.js" defer></script>
 </head>
 <body>
+  <div class="experience-switcher" role="group" aria-label="Choose website design">
+    <span class="experience-switcher-label">VIEW</span>
+    <button type="button" data-design-target="1" aria-pressed="true"><span>01</span><b>ORIGINAL</b></button>
+    <button type="button" data-design-target="2" aria-pressed="false"><span>02</span><b>REBUILT</b></button>
+  </div>
+  <div class="experience-view experience-view-original" id="experience-original">
   <div class="noise" aria-hidden="true"></div>
   <header class="topbar">
     <a class="brand" href="#home" aria-label="Nothing AI home">
@@ -23,11 +30,7 @@
       <a href="#non">Meet Non's</a><a href="#plans">Universe</a><a href="#about">Our vision</a>
     </nav>
     <a class="nav-cta" href="#plans">Explore plans <span>↗</span></a>
-    <button class="design-switch" type="button" aria-label="Switch to design mode 2" aria-pressed="false" title="Switch visual design">
-      <span class="design-switch-name">DESIGN</span>
-      <strong data-mode-value>01</strong>
-      <span class="design-switch-arrow" aria-hidden="true">↗</span>
-    </button>
+
     <button class="menu-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
   </header>
 
@@ -135,5 +138,213 @@
   </div>
 
   <footer class="footer"><a class="brand" href="#home"><span class="brand-mark"><span></span><span></span><span></span></span><span>NOTHING<span class="brand-light"> AI</span></span></a><span>INTELLIGENCE, ELSEWHERE.</span><span>© 2026 NOTHING AI — ALL SYSTEMS NOMINAL.</span><a href="#home" class="back-top">BACK TO TOP ↑</a></footer>
+
+  </div>
+
+  <div class="experience-view rebuilt-site" id="experience-rebuilt" hidden>
+    <header class="rebuilt-header">
+      <a class="rebuilt-brand" href="#rebuilt-home" aria-label="Nothing AI home">
+        <span class="rebuilt-brand-symbol">N<span>✳</span></span>
+        <span class="rebuilt-brand-name">NOTHING AI<small>INDEPENDENT INTELLIGENCE LAB</small></span>
+      </a>
+      <nav class="rebuilt-nav" aria-label="Rebuilt site navigation">
+        <a href="#rebuilt-engine">THE ENGINE</a>
+        <a href="#rebuilt-access">ACCESS</a>
+        <a href="#rebuilt-manifesto">THE IDEA</a>
+      </nav>
+      <a class="rebuilt-header-link" href="mailto:hello@nothingai.example?subject=Nothing%20AI">CONTACT THE LAB <span>↗</span></a>
+    </header>
+
+    <main class="rebuilt-main" id="rebuilt-home">
+      <section class="rebuilt-hero">
+        <div class="rebuilt-hero-overline">
+          <span>INDEPENDENT INTELLIGENCE / 001</span>
+          <span>EST. 20XX — EVERYWHERE</span>
+        </div>
+        <div class="rebuilt-hero-layout">
+          <div class="rebuilt-hero-copy">
+            <div class="rebuilt-live"><i></i> NON'S THINKING SYSTEM <span>ONLINE</span></div>
+            <p class="rebuilt-eyebrow">A DIFFERENT KIND OF INTELLIGENCE.</p>
+            <h1 class="rebuilt-hero-title">THINK<br><em>IN NEW</em><br>DIRECTIONS<span>.</span></h1>
+            <p class="rebuilt-hero-lead">Not another assistant that gives you more of the same. Non's is built to connect the unexpected, challenge the obvious and help your next idea take shape.</p>
+            <div class="rebuilt-hero-actions">
+              <a class="rebuilt-action rebuilt-action-primary" href="#rebuilt-access">FIND YOUR ACCESS <span>↘</span></a>
+              <a class="rebuilt-action rebuilt-action-quiet" href="#rebuilt-engine">MEET THE SYSTEM <span>↗</span></a>
+            </div>
+            <div class="rebuilt-hero-note"><span>01 / START WITH A QUESTION</span><span>NO MAP REQUIRED</span></div>
+          </div>
+
+          <div class="rebuilt-instrument" aria-label="Abstract signal instrument representing Non's intelligence">
+            <div class="rebuilt-instrument-top"><span>FIG. 001 — THOUGHT ENGINE</span><span>LIVE SIGNAL / 88.4</span></div>
+            <div class="rebuilt-signal-field" aria-hidden="true">
+              <div class="rebuilt-signal-grid"></div>
+              <div class="rebuilt-signal-ring rebuilt-signal-ring-a"></div>
+              <div class="rebuilt-signal-ring rebuilt-signal-ring-b"></div>
+              <div class="rebuilt-signal-ring rebuilt-signal-ring-c"></div>
+              <div class="rebuilt-signal-axis"></div>
+              <div class="rebuilt-signal-core"><span>N</span><small>NON'S / CORE</small></div>
+              <i class="rebuilt-signal-point rebuilt-point-a"></i>
+              <i class="rebuilt-signal-point rebuilt-point-b"></i>
+              <i class="rebuilt-signal-point rebuilt-point-c"></i>
+              <span class="rebuilt-signal-coordinate coordinate-a">46° 12′ / 008</span>
+              <span class="rebuilt-signal-coordinate coordinate-b">IDEA → POSSIBILITY</span>
+              <span class="rebuilt-signal-cross">+</span>
+            </div>
+            <div class="rebuilt-instrument-bottom"><span>INPUT: CURIOSITY</span><span>OUTPUT: WHAT'S NEXT</span><b>● SYSTEM ACTIVE</b></div>
+          </div>
+        </div>
+        <div class="rebuilt-hero-bottom"><span>BUILT FOR QUESTIONS WITHOUT OBVIOUS ANSWERS</span><a href="#rebuilt-engine">SCROLL TO EXPLORE ↓</a></div>
+      </section>
+
+      <div class="rebuilt-index-strip" aria-label="Core principles">
+        <span>01 — QUESTION</span><b>✳</b><span>02 — CONNECT</span><b>✳</b><span>03 — CREATE</span><b>✳</b><span>04 — GO FURTHER</span>
+      </div>
+
+      <section class="rebuilt-engine" id="rebuilt-engine">
+        <div class="rebuilt-section-rail">
+          <span>01</span>
+          <span>THE ENGINE</span>
+          <i></i>
+          <span>HOW NON'S THINKS</span>
+        </div>
+        <div class="rebuilt-engine-content">
+          <div class="rebuilt-section-heading">
+            <div>
+              <p class="rebuilt-eyebrow">INTELLIGENCE, WITH ITS OWN POINT OF VIEW</p>
+              <h2 class="rebuilt-section-title">MORE THAN<br>AN <em>ANSWER.</em></h2>
+            </div>
+            <p class="rebuilt-section-intro">The best ideas rarely arrive in a straight line. Non's looks for the connections in between — then helps you turn a spark into something real.</p>
+          </div>
+
+          <div class="rebuilt-capabilities">
+            <article class="rebuilt-capability">
+              <div class="rebuilt-capability-top"><span>01 / NOTICE</span><span class="rebuilt-capability-mark">◎</span></div>
+              <h3>See the pattern.</h3>
+              <p>Bring scattered thoughts, half-formed questions and strange connections. Start somewhere interesting.</p>
+              <div class="rebuilt-capability-rule"><i></i></div>
+            </article>
+            <article class="rebuilt-capability">
+              <div class="rebuilt-capability-top"><span>02 / CONNECT</span><span class="rebuilt-capability-mark">⌁</span></div>
+              <h3>Link the unlikely.</h3>
+              <p>Move between subjects and perspectives. Find the useful idea hiding where two worlds meet.</p>
+              <div class="rebuilt-capability-rule"><i></i></div>
+            </article>
+            <article class="rebuilt-capability">
+              <div class="rebuilt-capability-top"><span>03 / CREATE</span><span class="rebuilt-capability-mark">✳</span></div>
+              <h3>Make it happen.</h3>
+              <p>Shape a possibility into a plan, a point of view, a new direction or a thing you can share.</p>
+              <div class="rebuilt-capability-rule"><i></i></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="rebuilt-lab">
+        <div class="rebuilt-lab-top"><span>02 / THE WAY WE WORK</span><span>NOTHING IS STATIC</span></div>
+        <div class="rebuilt-lab-body">
+          <div class="rebuilt-lab-copy">
+            <p class="rebuilt-eyebrow">CURIOSITY IS THE INTERFACE.</p>
+            <h2>START WITH<br><em>WHAT IF?</em></h2>
+            <p>There is no perfect prompt, no single path and no one-size-fits-all answer. Bring the question. Follow the thread. See where it leads.</p>
+            <a class="rebuilt-lab-link" href="#rebuilt-access">CHOOSE HOW FAR TO GO <span>↗</span></a>
+          </div>
+          <div class="rebuilt-readout" aria-label="A visual representation of a question becoming an idea">
+            <div class="rebuilt-readout-head"><span>PROCESS / 003</span><span>LIVE EXPLORATION</span></div>
+            <div class="rebuilt-readout-flow">
+              <div class="rebuilt-readout-node"><small>INPUT</small><strong>QUESTION</strong><span>01</span></div>
+              <div class="rebuilt-readout-connector"><i></i><b>→</b></div>
+              <div class="rebuilt-readout-node active"><small>PROCESS</small><strong>CONNECTION</strong><span>02</span></div>
+              <div class="rebuilt-readout-connector"><i></i><b>→</b></div>
+              <div class="rebuilt-readout-node"><small>OUTPUT</small><strong>POSSIBILITY</strong><span>03</span></div>
+            </div>
+            <div class="rebuilt-readout-foot"><span>NO ORDINARY ROUTE DETECTED</span><span>STATUS: OPEN</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="rebuilt-access" id="rebuilt-access">
+        <div class="rebuilt-section-rail">
+          <span>03</span>
+          <span>ACCESS LEVELS</span>
+          <i></i>
+          <span>CHOOSE YOUR RANGE</span>
+        </div>
+        <div class="rebuilt-access-content">
+          <div class="rebuilt-access-heading">
+            <div>
+              <p class="rebuilt-eyebrow">FOUR WAYS INTO THE UNKNOWN</p>
+              <h2 class="rebuilt-section-title">PICK YOUR<br><em>RANGE.</em></h2>
+            </div>
+            <p>Start with what you need. Go further whenever you're ready. Every level opens a little more room to think.</p>
+          </div>
+
+          <div class="rebuilt-tier-list">
+            <article class="rebuilt-tier-row">
+              <span class="rebuilt-tier-index">01</span>
+              <div class="rebuilt-tier-name"><h3>PLANET</h3><small>THE STARTING POINT</small></div>
+              <p class="rebuilt-tier-description">Everyday intelligence for ideas worth exploring.</p>
+              <ul><li>Everyday intelligence</li><li>Explore ideas &amp; create</li><li>Personal launchpad</li></ul>
+              <div class="rebuilt-tier-price"><strong>$20</strong><span>/ MONTH</span></div>
+              <a class="rebuilt-tier-link" href="mailto:hello@nothingai.example?subject=Planet%20plan" aria-label="Choose Planet plan">↗</a>
+            </article>
+            <article class="rebuilt-tier-row">
+              <span class="rebuilt-tier-index">02</span>
+              <div class="rebuilt-tier-name"><h3>GAS GIANT</h3><small>MORE ROOM TO THINK</small></div>
+              <p class="rebuilt-tier-description">A bigger atmosphere for deeper creative sessions.</p>
+              <ul><li>Everything in Planet</li><li>Deeper creative sessions</li><li>Bigger questions</li></ul>
+              <div class="rebuilt-tier-price"><strong>$100</strong><span>/ MONTH</span></div>
+              <a class="rebuilt-tier-link" href="mailto:hello@nothingai.example?subject=Gas%20Giant%20plan" aria-label="Choose Gas Giant plan">↗</a>
+            </article>
+            <article class="rebuilt-tier-row rebuilt-tier-featured">
+              <span class="rebuilt-tier-index">03</span>
+              <div class="rebuilt-tier-name"><h3>STAR</h3><small>MOST ILLUMINATING</small></div>
+              <p class="rebuilt-tier-description">Priority space for your brightest, boldest ideas.</p>
+              <ul><li>Everything in Gas Giant</li><li>Priority cosmic bandwidth</li><li>Extra-bright inspiration</li></ul>
+              <div class="rebuilt-tier-price"><strong>$200</strong><span>/ MONTH</span></div>
+              <a class="rebuilt-tier-link" href="mailto:hello@nothingai.example?subject=Star%20plan" aria-label="Choose Star plan">↗</a>
+            </article>
+            <article class="rebuilt-tier-row rebuilt-tier-singularity">
+              <span class="rebuilt-tier-index">04</span>
+              <div class="rebuilt-tier-name"><h3>SINGULARITY</h3><small>BEYOND THE LIMIT</small></div>
+              <p class="rebuilt-tier-description">Maximum exploration mode. No familiar boundaries.</p>
+              <ul><li>Everything in Star</li><li>Maximum exploration mode</li><li>Spacetime distortion access</li></ul>
+              <div class="rebuilt-tier-price"><strong>$500</strong><span>/ MONTH</span></div>
+              <a class="rebuilt-tier-link" href="mailto:hello@nothingai.example?subject=Singularity%20plan" aria-label="Choose Singularity plan">↗</a>
+            </article>
+          </div>
+          <p class="rebuilt-access-note">ALL SYSTEMS OPEN. YOUR NEXT QUESTION STARTS HERE.</p>
+        </div>
+      </section>
+
+      <section class="rebuilt-manifesto" id="rebuilt-manifesto">
+        <div class="rebuilt-manifesto-top"><span>04 / A SIMPLE IDEA</span><span>NOTHING AI PHILOSOPHY</span></div>
+        <div class="rebuilt-manifesto-grid">
+          <h2 class="rebuilt-manifesto-title">NOTHING<br>IS THE <em>END.</em></h2>
+          <div class="rebuilt-manifesto-copy">
+            <span class="rebuilt-quote-mark">“</span>
+            <p>Nothing is where every great idea begins. An empty page. A quiet moment. A question no one has asked yet.</p>
+            <p>We're here to fill that nothing with possibility. That's the Nothing AI way.</p>
+            <span class="rebuilt-signature">THE NOTHING AI TEAM <b>✳</b></span>
+          </div>
+        </div>
+        <div class="rebuilt-manifesto-bottom"><span>MAKE SOMETHING OUT OF NOTHING.</span><span>— END OF TRANSMISSION —</span></div>
+      </section>
+
+      <section class="rebuilt-close">
+        <div class="rebuilt-close-stamp">NON'S / READY WHEN YOU ARE</div>
+        <p class="rebuilt-eyebrow">THE NEXT IDEA ISN'T GOING TO FIND ITSELF.</p>
+        <h2>GO WHERE<br>THE QUESTION<br><em>LEADS.</em></h2>
+        <a class="rebuilt-action rebuilt-action-dark" href="#rebuilt-access">CHOOSE YOUR ACCESS <span>↗</span></a>
+        <span class="rebuilt-close-coordinate">51° 30' 26.4"N / 00° 07' 39.0"W</span>
+      </section>
+    </main>
+
+    <footer class="rebuilt-footer">
+      <a class="rebuilt-brand" href="#rebuilt-home"><span class="rebuilt-brand-symbol">N<span>✳</span></span><span class="rebuilt-brand-name">NOTHING AI<small>INDEPENDENT INTELLIGENCE LAB</small></span></a>
+      <span>INTELLIGENCE, ELSEWHERE.</span>
+      <span>© 2026 NOTHING AI — ALL SYSTEMS NOMINAL.</span>
+      <a href="#rebuilt-home">BACK TO TOP ↑</a>
+    </footer>
+  </div>
 </body>
 </html>
