@@ -702,3 +702,28 @@
 .convergence-site .convergence-plan-giant .giant-system .particle-28{--lift-x:5.6px;--lift-y:11.2px;--burst-x:-67.9px;--burst-y:-29.4px;--flake-wait:0.076s;}
 .convergence-site .convergence-plan-giant .giant-system .particle-29{--lift-x:16.3px;--lift-y:-1.2px;--burst-x:-13.2px;--burst-y:-93.8px;--flake-wait:0.277s;}
 .convergence-site .convergence-plan-giant .giant-system .particle-30{--lift-x:23.8px;--lift-y:-5.2px;--burst-x:23.1px;--burst-y:-107.4px;--flake-wait:0.477s;}
+
+
+/* FIX: CSS animations cannot override !important opacity/transform declarations.
+   Keep the animation itself forced, but let its keyframes control the flakes. */
+.convergence-site .convergence-plan-giant .giant-system .gas-particle{
+  opacity:0;
+  filter:blur(1.2px);
+  transform:translate(calc(-50% + var(--sx)),calc(-50% + var(--sy))) scale(.18) rotate(var(--flake-tilt));
+}
+.convergence-site .convergence-plan-giant:hover .giant-system .gas-particle{
+  opacity:var(--flake-alpha);
+  filter:blur(.08px);
+  transform:translate(-50%,-50%) scale(1) rotate(calc(var(--flake-tilt) + 35deg));
+  animation:convergence-gas-flake-eject-return 1.55s cubic-bezier(.16,.78,.2,1) var(--flake-wait) both!important;
+}
+.convergence-site .convergence-plan-giant:not(:hover) .giant-system .gas-particle{
+  opacity:0;
+  transform:translate(calc(-50% + var(--sx)),calc(-50% + var(--sy))) scale(.18) rotate(var(--flake-tilt));
+}
+@media(prefers-reduced-motion:reduce){
+  .convergence-site .convergence-plan-giant:hover .giant-system .gas-particle{
+    opacity:var(--flake-alpha);
+    transform:translate(-50%,-50%) scale(1);
+  }
+}
