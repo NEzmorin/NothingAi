@@ -1435,3 +1435,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;backgr
 @keyframes singularity-shatter-flash{0%{opacity:0;transform:scale(.15)}22%{opacity:1}100%{opacity:0;transform:scale(2.8)}}
 @keyframes singularity-breakwave{0%{opacity:.9;transform:scale(.25)}100%{opacity:0;transform:scale(4.5)}}
 @media(prefers-reduced-motion:reduce){.singularity-visitors,.singularity-visitors *,.singularity-impact{display:none!important}}
+
+/* Responsive card tracking: no transform lag while the pointer is moving. */
+.plan-card.is-tilting{transition:transform 0s linear,border-color .35s,box-shadow .45s!important;}
+.plan-card.is-returning{transition:transform .2s cubic-bezier(.2,.8,.2,1),border-color .35s,box-shadow .45s!important;}
