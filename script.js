@@ -766,6 +766,11 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
     window.clearTimeout(revealTimer);
     window.clearTimeout(fieldFadeTimer);
 
+    // Legacy .giant-card:hover rules translate and shrink .gas-one before
+    // pointerenter runs. Neutralize that transform BEFORE measuring the planet,
+    // otherwise every particle/orbit is incorrectly centered on the shifted shell.
+    atmosphere.style.setProperty('transform','none','important');
+    atmosphere.style.setProperty('filter','none','important');
     const g = geometry();
     if (wasSphere) rescaleFlakes(g);
     field.style.setProperty('--gas-orbit-scale',g.scale.toFixed(3));
