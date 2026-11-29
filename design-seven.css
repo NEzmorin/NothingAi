@@ -516,7 +516,7 @@
 .convergence-site .convergence-plan-giant:hover .giant-system .gas-particle-field{
   animation:gas-ring-orbit 11s linear infinite 2.25s!important;
   opacity:1!important;
-  transform:translate(-50%,-50%) rotateX(68deg) rotateZ(-17deg) scale(1)!important;
+  transform:translate(-50%,-50%) rotateX(68deg) rotateZ(-17deg) scale(1);
 }
 .convergence-site .convergence-plan-giant .giant-system .gas-particle{
   position:absolute!important;
@@ -534,9 +534,9 @@
     0 0 5px 1px color-mix(in srgb,var(--flake-glow) 52%,transparent),
     0 0 13px 3px rgba(173,112,75,.16),
     inset 1px 1px 3px rgba(255,239,215,.26)!important;
-  opacity:0!important;
-  filter:blur(.55px)!important;
-  transform:translate(calc(-50% + var(--sx)),calc(-50% + var(--sy))) scale(.38) rotate(var(--flake-tilt))!important;
+  opacity:0;
+  filter:blur(.55px);
+  transform:translate(calc(-50% + var(--sx)),calc(-50% + var(--sy))) scale(.38) rotate(var(--flake-tilt));
   transform-origin:center!important;
   transition:
     transform 1.28s cubic-bezier(.14,.74,.18,1) var(--flake-wait),
@@ -553,16 +553,16 @@
   filter:blur(1.2px);
 }
 .convergence-site .convergence-plan-giant:hover .giant-system .gas-particle{
-  opacity:var(--flake-alpha)!important;
-  filter:blur(.22px)!important;
-  transform:translate(-50%,-50%) scale(1) rotate(calc(var(--flake-tilt) + 35deg))!important;
+  opacity:var(--flake-alpha);
+  filter:blur(.22px);
+  transform:translate(-50%,-50%) scale(1) rotate(calc(var(--flake-tilt) + 35deg));
 }
 .convergence-site .convergence-plan-giant:not(:hover) .giant-system .gas-particle{
   transition-delay:0s!important;
 }
 @media(max-width:640px){
   .convergence-site .convergence-plan-giant .giant-system .gas-particle{
-    transform:translate(calc(-50% + var(--sx)),calc(-50% + var(--sy))) scale(.34) rotate(var(--flake-tilt))!important;
+    transform:translate(calc(-50% + var(--sx)),calc(-50% + var(--sy))) scale(.34) rotate(var(--flake-tilt));
   }
 }
 @media(prefers-reduced-motion:reduce){
@@ -618,10 +618,10 @@
   animation:gas-ring-orbit 11s linear infinite 2.28s!important;
 }
 .convergence-site .convergence-plan-giant .giant-system .gas-particle{
-  opacity:0!important;
-  transform:translate(calc(-50% + var(--sx)),calc(-50% + var(--sy))) scale(.18) rotate(var(--flake-tilt))!important;
-  transition:none!important;
-  animation:none!important;
+  opacity:0;
+  transform:translate(calc(-50% + var(--sx)),calc(-50% + var(--sy))) scale(.18) rotate(var(--flake-tilt));
+  transition:none;
+  animation:none;
   will-change:transform,opacity,filter;
 }
 .convergence-site .convergence-plan-giant:hover .giant-system .gas-particle{
