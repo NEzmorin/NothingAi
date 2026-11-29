@@ -727,3 +727,79 @@
     transform:translate(-50%,-50%) scale(1);
   }
 }
+
+
+/* CONVERGENCE / GAS GIANT — each flake now orbits independently.
+   This bypasses the legacy Gas Giant v4 rule which intentionally disables
+   rotation on the shared particle-field container. */
+.convergence-site .convergence-plan-giant .giant-system .gas-particle-field,
+.convergence-site .convergence-plan-giant:hover .giant-system .gas-particle-field{
+  transform:translate(-50%,-50%) rotateX(68deg) rotateZ(-17deg) scale(1)!important;
+  animation:none!important;
+}
+.convergence-site .convergence-plan-giant .giant-system .gas-particle{
+  left:50%!important;
+  top:50%!important;
+  --source-x:calc(var(--gx) + var(--sx));
+  --source-y:calc(var(--gy) + var(--sy));
+  --lift-absolute-x:calc(var(--gx) + var(--lift-x));
+  --lift-absolute-y:calc(var(--gy) + var(--lift-y));
+  --burst-absolute-x:calc(var(--gx) + var(--burst-x));
+  --burst-absolute-y:calc(var(--gy) + var(--burst-y));
+  transform:translate(-50%,-50%) scale(.18);
+  animation:none!important;
+}
+.convergence-site .convergence-plan-giant:hover .giant-system .gas-particle{
+  animation:
+    convergence-gas-flake-eject-return 1.55s cubic-bezier(.16,.78,.2,1) var(--flake-wait) both,
+    convergence-gas-flake-orbit 8s linear calc(var(--flake-wait) + 1.55s) infinite!important;
+}
+@keyframes convergence-gas-flake-eject-return{
+  0%{
+    opacity:0;
+    filter:blur(1.2px);
+    transform:translate(calc(-50% + var(--source-x)),calc(-50% + var(--source-y))) scale(.18) rotate(var(--flake-tilt));
+  }
+  10%{
+    opacity:var(--flake-alpha);
+    filter:blur(.55px);
+    transform:translate(calc(-50% + var(--lift-absolute-x)),calc(-50% + var(--lift-absolute-y))) scale(.72) rotate(calc(var(--flake-tilt) + 18deg));
+  }
+  31%{
+    opacity:var(--flake-alpha);
+    filter:blur(.05px);
+    transform:translate(calc(-50% + var(--burst-absolute-x)),calc(-50% + var(--burst-absolute-y))) scale(1.22) rotate(calc(var(--flake-tilt) + 74deg));
+  }
+  39%{
+    opacity:var(--flake-alpha);
+    filter:blur(.12px);
+    transform:translate(calc(-50% + var(--burst-absolute-x)),calc(-50% + var(--burst-absolute-y))) scale(1.12) rotate(calc(var(--flake-tilt) + 96deg));
+  }
+  58%{
+    opacity:var(--flake-alpha);
+    filter:blur(.2px);
+    transform:translate(-50%,-50%) translate(var(--gx),var(--gy)) scale(.92) rotate(calc(var(--flake-tilt) + 35deg));
+  }
+  68%,100%{
+    opacity:var(--flake-alpha);
+    filter:blur(.22px);
+    transform:translate(-50%,-50%) translate(var(--gx),var(--gy)) scale(1) rotate(calc(var(--flake-tilt) + 35deg));
+  }
+}
+@keyframes convergence-gas-flake-orbit{
+  from{
+    opacity:var(--flake-alpha);
+    transform:translate(-50%,-50%) rotate(0deg) translate(var(--gx),var(--gy)) scale(1) rotate(var(--flake-tilt));
+  }
+  to{
+    opacity:var(--flake-alpha);
+    transform:translate(-50%,-50%) rotate(360deg) translate(var(--gx),var(--gy)) scale(1) rotate(var(--flake-tilt));
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .convergence-site .convergence-plan-giant:hover .giant-system .gas-particle{
+    animation:none!important;
+    opacity:var(--flake-alpha);
+    transform:translate(-50%,-50%) translate(var(--gx),var(--gy)) scale(1);
+  }
+}
