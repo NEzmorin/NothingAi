@@ -614,3 +614,10 @@
     transition:none!important;
   }
 }
+
+/* The legacy giant-card hover animation must not move the measured gas sphere.
+   Its atmosphere dissolve is now controlled by the Convergence particle controller. */
+.convergence-site .convergence-plan-giant:hover .giant-system .gas-one{
+  transform:none!important;
+  filter:none!important;
+}
