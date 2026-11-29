@@ -508,40 +508,32 @@
 
 
 
-/* CONVERGENCE / GAS GIANT — sphere → outward launch → orbit → sphere.
-   The motion itself is driven per flake from script.js; no competing hover keyframes. */
+
+/* CONVERGENCE GAS GIANT — local particle plane. Legacy left/top !important rules
+   are deliberately used only as fixed anchors; every trajectory is a transform. */
 .convergence-site .convergence-plan-giant .giant-system{
   position:relative;
   overflow:visible;
 }
-.convergence-site .convergence-plan-giant .giant-system .gas-one{
-  z-index:4;
-  opacity:1;
-  transform:scale(1);
-  filter:none;
-  transition:opacity .24s ease,transform .4s cubic-bezier(.18,.72,.22,1),filter .3s ease;
-}
-.convergence-site .convergence-plan-giant .giant-system .giant-core{
-  z-index:3;
-  opacity:0;
-  transform:scale(.72);
-  transition:opacity .24s ease,transform .4s cubic-bezier(.16,.8,.22,1);
-}
 .convergence-site .convergence-plan-giant .giant-system .gas-particle-field{
-  position:absolute;
-  left:50%;
-  top:50%;
-  inset:auto;
-  width:300px;
-  height:280px;
-  z-index:8;
+  position:absolute!important;
+  left:50%!important;
+  top:50%!important;
+  right:auto!important;
+  bottom:auto!important;
+  inset:auto!important;
+  width:300px!important;
+  height:280px!important;
+  margin:0!important;
+  z-index:8!important;
   opacity:0;
-  overflow:visible;
-  pointer-events:none;
-  transform:translate(-50%,-50%);
-  transform-origin:center;
+  overflow:visible!important;
+  pointer-events:none!important;
+  transform:translate(-50%,-50%)!important;
+  transform-origin:center!important;
   animation:none!important;
-  transition:opacity .24s ease;
+  transition:opacity .12s linear!important;
+  will-change:opacity;
 }
 .convergence-site .convergence-plan-giant .giant-system .gas-particle-field:before,
 .convergence-site .convergence-plan-giant .giant-system .gas-particle-field:after{
@@ -549,19 +541,19 @@
   position:absolute;
   left:50%;
   top:50%;
-  width:var(--gas-orbit-w,172px);
-  height:var(--gas-orbit-h,164px);
-  border:1.5px solid rgba(220,190,154,.82);
+  width:var(--gas-orbit-w,180px);
+  height:var(--gas-orbit-h,150px);
+  border:1.5px solid rgba(235,197,154,.8);
   border-radius:50%;
-  transform:translate(-50%,-50%) translate(var(--gas-center-shift-x,0px),var(--gas-center-shift-y,0px)) rotate(-17deg);
   opacity:0;
+  transform:translate(-50%,-50%) translate(var(--gas-center-shift-x,0px),var(--gas-center-shift-y,0px)) rotate(-17deg);
   box-shadow:0 0 9px rgba(205,154,111,.26),inset 0 0 8px rgba(205,154,111,.08);
-  transition:opacity .26s ease;
+  transition:opacity .15s linear;
 }
 .convergence-site .convergence-plan-giant .giant-system .gas-particle-field:after{
-  width:calc(var(--gas-orbit-w,172px) * 1.12);
-  height:calc(var(--gas-orbit-h,164px) * 1.12);
-  border:1px dashed rgba(215,176,139,.38);
+  width:calc(var(--gas-orbit-w,180px) * 1.12);
+  height:calc(var(--gas-orbit-h,150px) * 1.12);
+  border:1px dashed rgba(215,176,139,.4);
   box-shadow:none;
   transform:translate(-50%,-50%) translate(var(--gas-center-shift-x,0px),var(--gas-center-shift-y,0px)) rotate(17deg);
 }
@@ -570,54 +562,53 @@
   opacity:1;
 }
 .convergence-site .convergence-plan-giant .giant-system .gas-particle{
-  position:absolute;
-  left:50%;
-  top:50%;
-  display:block;
+  position:absolute!important;
+  left:50%!important;
+  top:50%!important;
   width:var(--flake-w,12px);
   height:var(--flake-h,9px);
-  border:1px solid rgba(255,230,202,.22);
-  border-radius:var(--flake-shape,58% 42% 62% 38% / 42% 58% 39% 61%);
-  background:
-    radial-gradient(ellipse at 28% 22%,rgba(255,239,211,.78),transparent 36%),
-    radial-gradient(ellipse at 70% 76%,rgba(68,39,31,.32),transparent 52%),
-    linear-gradient(145deg,var(--flake-light,#f0d2a8) 0%,var(--flake-mid,#bd8b63) 53%,var(--flake-dark,#744d43) 100%);
-  box-shadow:
-    0 0 5px 1px color-mix(in srgb,var(--flake-glow,#d8aa7b) 52%,transparent),
-    0 0 13px 3px rgba(173,112,75,.16),
-    inset 1px 1px 3px rgba(255,239,215,.26);
+  display:block!important;
   opacity:0;
-  transform:translate(-50%,-50%) rotate(var(--flake-tilt,0deg));
+  transform:translate(-50%,-50%);
   transform-origin:center;
-  will-change:left,top,opacity;
+  animation:none!important;
+  transition:none!important;
+  will-change:transform,opacity;
 }
-.convergence-site .convergence-plan-giant .giant-system .gas-particle:after{
-  content:"";
-  position:absolute;
-  inset:18% 22% 30% 18%;
-  border-radius:inherit;
-  background:linear-gradient(145deg,rgba(255,236,205,.36),rgba(99,58,43,.08));
-  filter:blur(1.2px);
-  pointer-events:none;
+.convergence-site .convergence-plan-giant .giant-system.is-dispersing .gas-one{
+  opacity:0!important;
+  visibility:hidden!important;
+  transform:none!important;
+  filter:none!important;
+}
+.convergence-site .convergence-plan-giant .giant-system.is-dispersing .giant-core{
+  opacity:0!important;
+  visibility:hidden!important;
+}
+.convergence-site .convergence-plan-giant .giant-system:not(.is-dispersing) .gas-one{
+  opacity:1!important;
+  visibility:visible!important;
+  transform:none!important;
+  filter:none!important;
+}
+.convergence-site .convergence-plan-giant .giant-system:not(.is-dispersing) .giant-core{
+  opacity:0!important;
+  visibility:hidden!important;
+}
+.convergence-site .convergence-plan-giant:hover .giant-system .gas-particle-field,
+.convergence-site .convergence-plan-giant:hover .giant-system .gas-particle{
+  animation:none!important;
 }
 @media(max-width:640px){
   .convergence-site .convergence-plan-giant .giant-system .gas-particle-field{
-    width:290px;
-    height:270px;
+    width:280px!important;
+    height:260px!important;
   }
 }
 @media(prefers-reduced-motion:reduce){
   .convergence-site .convergence-plan-giant .giant-system .gas-particle,
   .convergence-site .convergence-plan-giant .giant-system .gas-particle-field,
-  .convergence-site .convergence-plan-giant .giant-system .gas-one,
-  .convergence-site .convergence-plan-giant .giant-system .giant-core{
+  .convergence-site .convergence-plan-giant .giant-system .gas-one{
     transition:none!important;
   }
-}
-
-/* The legacy giant-card hover animation must not move the measured gas sphere.
-   Its atmosphere dissolve is now controlled by the Convergence particle controller. */
-.convergence-site .convergence-plan-giant:hover .giant-system .gas-one{
-  transform:none!important;
-  filter:none!important;
 }
