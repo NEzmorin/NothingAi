@@ -292,3 +292,74 @@
     height:184px!important;
   }
 }
+
+
+/* CONVERGENCE / PLANET: one continuous spherical silhouette with six layered
+   triangular geological plates inside. The plates retain their existing split
+   animation; only their resting geometry and the intact outer shell are refined. */
+.convergence-site .convergence-product-stage .planet-cutaway{
+  position:relative;
+  isolation:isolate;
+}
+.convergence-site .convergence-product-stage .planet-cutaway .planet-sphere-shell{
+  position:absolute;
+  z-index:1;
+  left:50%;
+  top:50%;
+  width:126px;
+  height:126px;
+  margin:-63px 0 0 -63px;
+  border:1px solid rgba(209,239,255,.88);
+  border-radius:50%;
+  background:
+    radial-gradient(circle at 29% 23%,rgba(255,255,255,.92) 0 2%,rgba(220,247,255,.62) 7%,transparent 23%),
+    radial-gradient(circle at 34% 29%,#bfe7ff 0,#79b4df 34%,#3e6e9e 69%,#142a4b 100%);
+  box-shadow:
+    inset -17px -14px 26px rgba(3,13,31,.7),
+    inset 5px 5px 14px rgba(255,255,255,.24),
+    0 0 28px rgba(111,190,255,.32);
+  pointer-events:none;
+  transition:opacity .28s ease,transform .38s cubic-bezier(.2,.8,.2,1),filter .28s ease;
+}
+.convergence-site .convergence-product-stage .planet-cutaway .planet-sphere-shell:after{
+  content:"";
+  position:absolute;
+  inset:4px;
+  border:1px solid rgba(224,246,255,.2);
+  border-radius:inherit;
+  background:linear-gradient(145deg,rgba(255,255,255,.12),transparent 42%,rgba(5,16,39,.2));
+}
+.convergence-site .convergence-product-stage .planet-cutaway .planet-wedge{
+  width:104px;
+  height:104px;
+  margin:-52px 0 0 -52px;
+  clip-path:polygon(50% 50%,50% 0,93.3% 25%);
+  border:1px solid rgba(214,239,255,.9);
+  background:
+    radial-gradient(circle at 31% 25%,rgba(255,255,255,.9),transparent 12%),
+    radial-gradient(circle at 34% 29%,#bfe7ff 0,#79add9 34%,#3b6797 72%,#142a4b 100%);
+  box-shadow:inset -9px -8px 15px rgba(4,16,35,.62),0 0 12px rgba(131,197,255,.22);
+  z-index:2;
+}
+.convergence-site .convergence-product-stage .planet-cutaway .planet-wedge:before{
+  inset:7px;
+  background:radial-gradient(circle at 34% 29%,#ffe8b7 0,#f1a06b 39%,#b45855 76%,#5b3048 100%);
+  border:1px solid rgba(255,211,162,.92);
+  box-shadow:inset -5px -5px 9px rgba(69,29,52,.58);
+}
+.convergence-site .convergence-product-stage .planet-cutaway .planet-wedge:after{
+  inset:16px;
+  background:radial-gradient(circle at 35% 30%,#fff5c8 0,#ffd17c 48%,#e97849 100%);
+  border:1px solid rgba(255,236,184,.98);
+  box-shadow:0 0 12px rgba(255,173,94,.58);
+}
+.convergence-site .convergence-plan-planet:hover .planet-cutaway .planet-sphere-shell{
+  opacity:0;
+  transform:scale(.76);
+  filter:blur(3px);
+}
+@media(prefers-reduced-motion:reduce){
+  .convergence-site .convergence-product-stage .planet-cutaway .planet-sphere-shell{
+    transition:none!important;
+  }
+}
