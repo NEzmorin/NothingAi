@@ -1440,7 +1440,5 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;backgr
 .plan-card.is-tilting{transition:transform 0s linear,border-color .35s,box-shadow .45s!important;}
 .plan-card.is-returning{transition:transform .2s cubic-bezier(.2,.8,.2,1),border-color .35s,box-shadow .45s!important;}
 
-/* Hero headline: preserve clear spaces between semantic words, even with letter-orbit spans. */
+/* Hero headline: real text spaces separate every word; each word stays intact during orbit effects. */
 .hero h1 .hero-token{display:inline-block!important;white-space:nowrap!important;}
-.hero h1 .hero-token + .hero-token{margin-left:.22em;}
-@media(max-width:680px){.hero h1 .hero-token + .hero-token{margin-left:.17em;}}
