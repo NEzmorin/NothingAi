@@ -43,27 +43,41 @@ if (!reduceMotion && 'IntersectionObserver' in window) {
   revealTargets.forEach(el => observer.observe(el));
 }
 
-// Letter orbit: pointer-reactive letters, with each word kept together for clean wrapping.
+// Letter orbit: pointer-reactive letters with explicit word gaps.
 const orbitSelector = '.hero h1, .intro h2, .plans h2, .manifesto-big, .final-cta h2, .nav-links a, .nav-cta, .button, .plan-link, .arrow-link, .text-link';
 const hasFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 if (!reduceMotion && hasFinePointer) {
   document.querySelectorAll(orbitSelector).forEach(el => {
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     const nodes = [];
-    while (walker.nextNode()) if (walker.currentNode.nodeValue.trim()) nodes.push(walker.currentNode);
+    while (walker.nextNode()) {
+      if (walker.currentNode.nodeValue.trim()) nodes.push(walker.currentNode);
+    }
+
     nodes.forEach(node => {
       const fragment = document.createDocumentFragment();
-      node.nodeValue.split(/(\\s+)/).forEach(part => {
-        if (/^\\s+$/.test(part)) { fragment.appendChild(document.createTextNode(part)); return; }
-        const word = document.createElement('span'); word.className = 'orbit-word';
+      node.nodeValue.split(/(\s+)/).forEach(part => {
+        if (/^\s+$/.test(part)) {
+          const space = document.createElement('span');
+          space.className = 'orbit-space';
+          space.textContent = '\u00a0';
+          fragment.appendChild(space);
+          return;
+        }
+
+        const word = document.createElement('span');
+        word.className = 'orbit-word';
         for (const char of part) {
           const letter = document.createElement('span');
-          letter.className = 'char-orbit'; letter.textContent = char; word.appendChild(letter);
+          letter.className = 'char-orbit';
+          letter.textContent = char;
+          word.appendChild(letter);
         }
         fragment.appendChild(word);
       });
       node.parentNode.replaceChild(fragment, node);
     });
+
     const letters = [...el.querySelectorAll('.char-orbit')];
     const isDisplay = el.matches('h1,h2,.manifesto-big');
     el.addEventListener('pointermove', event => {
@@ -73,16 +87,30 @@ if (!reduceMotion && hasFinePointer) {
         const dx = rect.left + rect.width / 2 - event.clientX;
         const dy = rect.top + rect.height / 2 - event.clientY;
         const distance = Math.hypot(dx, dy);
-        if (distance >= radius) { letter.style.transform = ''; letter.classList.remove('is-near'); return; }
-        const strength = 1 - distance / radius, angle = Math.atan2(dy, dx), tangent = angle + Math.PI / 2;
-        const push = strength * (isDisplay ? 15 : 9), radial = strength * 5;
+        if (distance >= radius) {
+          letter.style.transform = '';
+          letter.classList.remove('is-near');
+          return;
+        }
+
+        const strength = 1 - distance / radius;
+        const angle = Math.atan2(dy, dx);
+        const tangent = angle + Math.PI / 2;
+        const push = strength * (isDisplay ? 15 : 9);
+        const radial = strength * 5;
         const x = Math.cos(tangent) * push + Math.cos(angle) * radial;
         const y = Math.sin(tangent) * push + Math.sin(angle) * radial;
-        letter.style.transform = `translate3d(${x}px,${y}px,0) rotate(${strength * 17 * (dx >= 0 ? 1 : -1)}deg) scale(${1 - strength * .16})`;
+        letter.style.transform = \`translate3d(\${x}px,\${y}px,0) rotate(\${strength * 17 * (dx >= 0 ? 1 : -1)}deg) scale(\${1 - strength * .16})\`;
         letter.classList.add('is-near');
       });
     });
-    el.addEventListener('pointerleave', () => letters.forEach(letter => { letter.style.transform = ''; letter.classList.remove('is-near'); }));
+
+    el.addEventListener('pointerleave', () => {
+      letters.forEach(letter => {
+        letter.style.transform = '';
+        letter.classList.remove('is-near');
+      });
+    });
   });
 }
 // Soft cursor aura, deliberately disabled on touch devices.
