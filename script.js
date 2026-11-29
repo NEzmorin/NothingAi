@@ -256,11 +256,11 @@ if (!reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').mat
   });
 }
 
-/* Planetary shatter: the planet keeps its orbital momentum; every fragment inherits that path. */
-const singularityCard = document.querySelector('.black-card');
-const singularityStage = singularityCard?.querySelector('.singularity-system');
-const singularityLayer = singularityStage?.querySelector('.singularity-visitors');
-if (singularityCard && singularityStage && singularityLayer && !reduceMotion && typeof Element.prototype.animate === 'function') {
+/* Planetary shatter: share the original capture animation with each singularity scene. */
+document.querySelectorAll('.black-card').forEach(singularityCard => {
+  const singularityStage = singularityCard.querySelector('.singularity-system');
+  const singularityLayer = singularityStage?.querySelector('.singularity-visitors');
+  if (singularityStage && singularityLayer && !reduceMotion && typeof Element.prototype.animate === 'function') {
   let singularityHovered = false;
   let nextCaptureTimer = null;
   const randomBetween = (min, max) => min + Math.random() * (max - min);
@@ -470,5 +470,5 @@ if (singularityCard && singularityStage && singularityLayer && !reduceMotion && 
   singularityCard.addEventListener('pointerleave', () => {
     singularityHovered = false;
     window.clearTimeout(nextCaptureTimer);
-  });
-}
+  });  }
+});
