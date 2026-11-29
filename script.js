@@ -141,7 +141,7 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && demoModal?.classList.contains('is-open')) closeDemo();
 });
 
-/* Random planetary captures: variable entry sides, shatter, then elliptical spiral-in. */
+/* Planetary shatter: the planet keeps its orbital momentum; every fragment inherits that path. */
 const singularityCard = document.querySelector('.black-card');
 const singularityStage = singularityCard?.querySelector('.singularity-system');
 const singularityLayer = singularityStage?.querySelector('.singularity-visitors');
@@ -149,105 +149,192 @@ if (singularityCard && singularityStage && singularityLayer && !reduceMotion && 
   let singularityHovered = false;
   let nextCaptureTimer = null;
   const randomBetween = (min, max) => min + Math.random() * (max - min);
-  const planetPalettes = [
-    { name: 'planet-ice', light: '#dcffff', main: '#51d9ef', dark: '#176bba', glow: '#55dfff' },
-    { name: 'planet-ruby', light: '#ffe0e9', main: '#ff527b', dark: '#8c164f', glow: '#ff477f' },
-    { name: 'planet-gold', light: '#fff2b0', main: '#ffad35', dark: '#9c4a19', glow: '#ffb13b' }
+  const palettes = [
+    { name: 'ice', light: '#e5ffff', main: '#54dced', dark: '#145d9f', glow: '#5beaff' },
+    { name: 'ruby', light: '#ffe5eb', main: '#f34d79', dark: '#761541', glow: '#ff467d' },
+    { name: 'gold', light: '#fff3bd', main: '#ffad38', dark: '#8b4518', glow: '#ffc05a' }
   ];
+  const sectorCount = 18;
+  const ellipseY = 0.72;
 
-  function shatterPlanet(x, y, approachAngle, palette) {
-    const impact = document.createElement('div');
-    impact.className = 'singularity-impact';
-    impact.style.setProperty('--planet-light', palette.light);
-    impact.style.setProperty('--planet-main', palette.main);
-    impact.style.setProperty('--planet-dark', palette.dark);
-    impact.style.setProperty('--planet-glow', palette.glow);
-    singularityLayer.appendChild(impact);
+  function createCrackedPlanet(palette, size) {
+    const shell = document.createElement('div');
+    shell.className = 'singularity-planet planet-' + palette.name;
+    shell.style.setProperty('--planet-size', size + 'px');
+    const boundaries = [];
+    for (let i = 0; i <= sectorCount; i++) {
+      const angle = (i / sectorCount) * Math.PI * 2 + (i === sectorCount ? 0 : randomBetween(-0.035, 0.035));
+      const radius = size * randomBetween(0.455, 0.5);
+      boundaries.push({ x: size / 2 + Math.cos(angle) * radius, y: size / 2 + Math.sin(angle) * radius });
+    }
+    const fragments = [];
+    for (let i = 0; i < sectorCount; i++) {
+      const inner = { x: size / 2 + randomBetween(-1.3, 1.3), y: size / 2 + randomBetween(-1.3, 1.3) };
+      const a = boundaries[i];
+      const b = boundaries[i + 1];
+      const points = [inner, a, b];
+      const centroid = { x: (inner.x + a.x + b.x) / 3, y: (inner.y + a.y + b.y) / 3 };
+      const toPercent = point => ((point / size) * 100).toFixed(2) + '%';
+      const clip = 'polygon(' + points.map(point => toPercent(point.x) + ' ' + toPercent(point.y)).join(',') + ')';
+      const facet = document.createElement('i');
+      facet.className = 'planet-fracture';
+      facet.style.clipPath = clip;
+      facet.style.setProperty('--facet-light', (i % 3 === 0) ? 'rgba(255,255,255,.34)' : 'rgba(255,255,255,.13)');
+      shell.appendChild(facet);
+      fragments.push({ points, centroid, clip });
+    }
+    const crackLines = document.createElement('span');
+    crackLines.className = 'planet-crack-lines';
+    shell.appendChild(crackLines);
+    return { shell, fragments };
+  }
 
+  function orbitFrames(startX, startY, centerX, centerY, direction, duration) {
+    const dx = startX - centerX;
+    const dy = (startY - centerY) / ellipseY;
+    const startRadius = Math.max(2, Math.hypot(dx, dy));
+    const startAngle = Math.atan2(dy, dx);
+    const frames = [];
+    const steps = 30;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const radius = Math.max(2.5, startRadius * Math.pow(1 - t, 1.12));
+      const angle = startAngle + direction * t * Math.PI * 2.15;
+      const x = centerX + Math.cos(angle) * radius;
+      const y = centerY + Math.sin(angle) * radius * ellipseY;
+      frames.push({
+        left: x + 'px', top: y + 'px',
+        opacity: t < 0.78 ? 1 : Math.max(0, 1 - (t - 0.78) / 0.22),
+        transform: 'translate(-50%,-50%) rotate(' + (direction * t * 760) + 'deg) scale(' + (1 - t * 0.84) + ')',
+        offset: t
+      });
+    }
+    return frames;
+  }
+
+  function makeImpact(x, y, palette) {
+    const effect = document.createElement('div');
+    effect.className = 'singularity-impact';
+    effect.style.left = x + 'px';
+    effect.style.top = y + 'px';
+    effect.style.setProperty('--planet-light', palette.light);
+    effect.style.setProperty('--planet-main', palette.main);
+    effect.style.setProperty('--planet-glow', palette.glow);
     const flash = document.createElement('span');
     flash.className = 'singularity-shatter-flash';
-    flash.style.left = x + 'px';
-    flash.style.top = y + 'px';
-    impact.appendChild(flash);
+    effect.appendChild(flash);
+    const ring = document.createElement('span');
+    ring.className = 'singularity-breakwave';
+    effect.appendChild(ring);
+    singularityLayer.appendChild(effect);
+    window.setTimeout(() => effect.remove(), 650);
+  }
 
-    const stageRect = singularityStage.getBoundingClientRect();
-    const centerX = stageRect.width / 2;
-    const centerY = stageRect.height / 2;
-    const orbitStart = approachAngle + randomBetween(-0.18, 0.18);
-    const direction = Math.random() < 0.5 ? 1 : -1;
-    const progressStops = [0, 0.12, 0.28, 0.46, 0.64, 0.82, 1];
-    const radiusX = [0, 66, 56, 42, 28, 13, 0];
-    const radiusY = [0, 42, 36, 27, 18, 9, 0];
-    const particles = [];
+  function releaseFragments(planetData, impactX, impactY, centerX, centerY, direction, palette, size) {
+    const impact = document.createElement('div');
+    impact.className = 'singularity-debris';
+    singularityLayer.appendChild(impact);
+    const animations = [];
+    const planetTopLeftX = impactX - size / 2;
+    const planetTopLeftY = impactY - size / 2;
 
-    for (let i = 0; i < 10; i++) {
+    planetData.fragments.forEach((piece, index) => {
+      const localX = piece.centroid.x - size / 2;
+      const localY = piece.centroid.y - size / 2;
+      const radialLength = Math.max(1, Math.hypot(localX, localY));
+      const burst = randomBetween(4, 12);
+      const startX = impactX + localX + (localX / radialLength) * burst;
+      const startY = impactY + localY + (localY / radialLength) * burst;
+      const centeredPoints = piece.points.map(point => ({
+        x: point.x - piece.centroid.x + size / 2,
+        y: point.y - piece.centroid.y + size / 2
+      }));
+      const toPercent = value => ((value / size) * 100).toFixed(2) + '%';
+      const clip = 'polygon(' + centeredPoints.map(point => toPercent(point.x) + ' ' + toPercent(point.y)).join(',') + ')';
       const shard = document.createElement('i');
-      shard.className = 'singularity-shard';
+      shard.className = 'singularity-large-shard';
+      shard.style.width = size + 'px';
+      shard.style.height = size + 'px';
+      shard.style.left = startX + 'px';
+      shard.style.top = startY + 'px';
+      shard.style.clipPath = clip;
       shard.style.setProperty('--planet-light', palette.light);
       shard.style.setProperty('--planet-main', palette.main);
       shard.style.setProperty('--planet-dark', palette.dark);
       shard.style.setProperty('--planet-glow', palette.glow);
-      shard.style.setProperty('--shard-size', randomBetween(2.5, 5.2) + 'px');
-      const phase = orbitStart + i * 0.055 + randomBetween(-0.08, 0.08);
-      const burstX = x + randomBetween(-8, 8);
-      const burstY = y + randomBetween(-8, 8);
-      const frames = progressStops.map((progress, index) => {
-        const angle = phase + direction * progress * Math.PI * 2.25;
-        const px = index === 0 ? burstX : centerX + radiusX[index] * Math.cos(angle);
-        const py = index === 0 ? burstY : centerY + radiusY[index] * Math.sin(angle);
-        return {
-          left: px + 'px',
-          top: py + 'px',
-          opacity: index === 0 ? 1 : (index === progressStops.length - 1 ? 0 : 1),
-          transform: 'translate(-50%,-50%) rotate(' + (progress * direction * 720) + 'deg) scale(' + (1 - progress * 0.82) + ')',
-          offset: progress
-        };
-      });
       impact.appendChild(shard);
-      const animation = shard.animate(frames, { duration: randomBetween(1180, 1480), easing: 'linear', fill: 'forwards' });
-      particles.push(animation.finished.catch(() => {}));
+      const frames = orbitFrames(startX, startY, centerX, centerY, direction, 0);
+      const animation = shard.animate(frames, { duration: randomBetween(1550, 1950), delay: randomBetween(0, 90), easing: 'linear', fill: 'forwards' });
+      animations.push(animation.finished.catch(() => {}));
+    });
+
+    // Fine debris is torn from the same surface and follows the exact same orbital direction.
+    for (let i = 0; i < 24; i++) {
+      const angle = randomBetween(0, Math.PI * 2);
+      const localRadius = randomBetween(size * 0.12, size * 0.48);
+      const localX = Math.cos(angle) * localRadius;
+      const localY = Math.sin(angle) * localRadius;
+      const burst = randomBetween(5, 17);
+      const startX = impactX + localX + Math.cos(angle) * burst;
+      const startY = impactY + localY + Math.sin(angle) * burst;
+      const mote = document.createElement('i');
+      mote.className = 'singularity-fine-shard';
+      const moteSize = randomBetween(1.3, 3.2);
+      mote.style.width = moteSize + 'px';
+      mote.style.height = moteSize + 'px';
+      mote.style.left = startX + 'px';
+      mote.style.top = startY + 'px';
+      mote.style.setProperty('--planet-light', palette.light);
+      mote.style.setProperty('--planet-main', palette.main);
+      mote.style.setProperty('--planet-glow', palette.glow);
+      impact.appendChild(mote);
+      const frames = orbitFrames(startX, startY, centerX, centerY, direction, 0);
+      const animation = mote.animate(frames, { duration: randomBetween(1250, 1800), delay: randomBetween(0, 170), easing: 'linear', fill: 'forwards' });
+      animations.push(animation.finished.catch(() => {}));
     }
-    Promise.all(particles).then(() => impact.remove());
+
+    Promise.all(animations).then(() => impact.remove());
+    makeImpact(impactX, impactY, palette);
   }
 
   function launchPlanet() {
     const bounds = singularityStage.getBoundingClientRect();
-    const width = bounds.width;
-    const height = bounds.height;
-    const centerX = width / 2;
-    const centerY = height / 2;
-    const angle = randomBetween(0, Math.PI * 2);
-    const cos = Math.cos(angle);
-    const sin = Math.sin(angle);
-    const edgeX = (width / 2 + 24) / Math.max(Math.abs(cos), 0.001);
-    const edgeY = (height / 2 + 24) / Math.max(Math.abs(sin), 0.001);
-    const distance = Math.min(edgeX, edgeY);
-    const startX = centerX + cos * distance;
-    const startY = centerY + sin * distance;
-    const impactAngle = angle + randomBetween(-0.16, 0.16);
-    const impactX = centerX + Math.cos(impactAngle) * 51;
-    const impactY = centerY + Math.sin(impactAngle) * 33;
-    const sideBend = randomBetween(-22, 22);
-    const middleX = (startX + impactX) / 2 - sin * sideBend;
-    const middleY = (startY + impactY) / 2 + cos * sideBend;
-    const palette = planetPalettes[Math.floor(Math.random() * planetPalettes.length)];
-    const flyby = document.createElement('div');
-    flyby.className = 'singularity-flyby';
-    const planet = document.createElement('span');
-    planet.className = 'singularity-planet ' + palette.name;
-    planet.style.setProperty('--planet-size', randomBetween(13, 21) + 'px');
-    flyby.appendChild(planet);
-    singularityLayer.appendChild(flyby);
+    const centerX = bounds.width / 2;
+    const centerY = bounds.height / 2;
+    const direction = Math.random() < 0.5 ? 1 : -1;
+    const entryAngle = randomBetween(0, Math.PI * 2);
+    const startRadius = Math.max(bounds.width, bounds.height) * 0.78 + randomBetween(38, 72);
+    const fractureRadius = randomBetween(43, 52);
+    const orbitalSweep = direction * randomBetween(0.48, 0.72);
+    const size = randomBetween(22, 29);
+    const palette = palettes[Math.floor(Math.random() * palettes.length)];
+    const planetData = createCrackedPlanet(palette, size);
+    const planet = planetData.shell;
+    singularityLayer.appendChild(planet);
 
-    const flight = planet.animate([
-      { left: startX + 'px', top: startY + 'px', opacity: 0, transform: 'translate(-50%,-50%) scale(.48) rotate(-35deg)' },
-      { left: middleX + 'px', top: middleY + 'px', opacity: 1, transform: 'translate(-50%,-50%) scale(1) rotate(110deg)', offset: 0.58 },
-      { left: impactX + 'px', top: impactY + 'px', opacity: 1, transform: 'translate(-50%,-50%) scale(1.08) rotate(210deg)' }
-    ], { duration: randomBetween(900, 1250), easing: 'cubic-bezier(.42,.02,.62,.98)', fill: 'forwards' });
-
+    const frames = [];
+    const steps = 22;
+    let impactX = centerX;
+    let impactY = centerY;
+    let impactAngle = entryAngle + orbitalSweep;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const radius = startRadius + (fractureRadius - startRadius) * t;
+      const angle = entryAngle + orbitalSweep * t;
+      const x = centerX + Math.cos(angle) * radius;
+      const y = centerY + Math.sin(angle) * radius * ellipseY;
+      if (i === steps) { impactX = x; impactY = y; impactAngle = angle; }
+      frames.push({
+        left: x + 'px', top: y + 'px',
+        opacity: t < 0.06 ? 0 : 1,
+        transform: 'translate(-50%,-50%) rotate(' + (direction * t * 260) + 'deg) scale(' + (0.72 + t * 0.3) + ')',
+        offset: t
+      });
+    }
+    const flight = planet.animate(frames, { duration: randomBetween(1250, 1650), easing: 'linear', fill: 'forwards' });
     flight.onfinish = () => {
-      flyby.remove();
-      shatterPlanet(impactX, impactY, impactAngle, palette);
+      planet.remove();
+      releaseFragments(planetData, impactX, impactY, centerX, centerY, direction, palette, size);
     };
   }
 
@@ -256,14 +343,14 @@ if (singularityCard && singularityStage && singularityLayer && !reduceMotion && 
     nextCaptureTimer = window.setTimeout(() => {
       if (!singularityHovered) return;
       launchPlanet();
-      scheduleCapture(randomBetween(2100, 3900));
+      scheduleCapture(randomBetween(2600, 4600));
     }, delay);
   }
 
   singularityCard.addEventListener('pointerenter', () => {
     if (singularityHovered) return;
     singularityHovered = true;
-    scheduleCapture(randomBetween(500, 1100));
+    scheduleCapture(randomBetween(650, 1400));
   });
   singularityCard.addEventListener('pointerleave', () => {
     singularityHovered = false;
