@@ -7,7 +7,8 @@ const experienceViews = {
   '3': document.querySelector('#experience-orbit'),
   '4': document.querySelector('#experience-objects'),
   '5': document.querySelector('#experience-monolith'),
-  '6': document.querySelector('#experience-aurora')
+  '6': document.querySelector('#experience-aurora'),
+  '7': document.querySelector('#experience-convergence')
 };
 const experienceTabs = [...document.querySelectorAll('[data-design-target]')];
 let preferredExperience = '1';
@@ -92,7 +93,7 @@ if (!reduceMotion && 'IntersectionObserver' in window) {
 }
 
 // Letter orbit: pointer-reactive letters with explicit word gaps.
-const orbitSelector = '.hero h1, .intro h2, .plans h2, .manifesto-big, .final-cta h2, .nav-links a, .nav-cta, .button, .plan-link, .arrow-link, .text-link, .rebuilt-hero-title, .rebuilt-section-title, .rebuilt-manifesto-title, .rebuilt-nav a, .rebuilt-action, .rebuilt-tier-link, .orbit-hero-title, .orbit-section-head h2, .orbit-story h2, .orbit-final h2, .orbit-header nav a, .orbit-button, .orbit-plan-cta, .objects-hero-title, .object-intro h2, .object-products-head h2, .object-statement h2, .object-header nav a, .object-hero-cta, .objects-plan>a, .monolith-hero-title, .monolith-range-intro h2, .monolith-principle h2, .monolith-end h2, .monolith-header nav a, .monolith-hero-cta, .monolith-buy a, .aurora-hero-title, .aurora-membership-heading h2, .aurora-principle h2, .aurora-close h2, .aurora-header nav a, .aurora-header-cta, .aurora-primary-action, .aurora-plan-link';
+const orbitSelector = '.hero h1, .intro h2, .plans h2, .manifesto-big, .final-cta h2, .nav-links a, .nav-cta, .button, .plan-link, .arrow-link, .text-link, .rebuilt-hero-title, .rebuilt-section-title, .rebuilt-manifesto-title, .rebuilt-nav a, .rebuilt-action, .rebuilt-tier-link, .orbit-hero-title, .orbit-section-head h2, .orbit-story h2, .orbit-final h2, .orbit-header nav a, .orbit-button, .orbit-plan-cta, .objects-hero-title, .object-intro h2, .object-products-head h2, .object-statement h2, .object-header nav a, .object-hero-cta, .objects-plan>a, .monolith-hero-title, .monolith-range-intro h2, .monolith-principle h2, .monolith-end h2, .monolith-header nav a, .monolith-hero-cta, .monolith-buy a, .aurora-hero-title, .aurora-membership-heading h2, .aurora-principle h2, .aurora-close h2, .aurora-header nav a, .aurora-header-cta, .aurora-primary-action, .aurora-plan-link, .convergence-title, .convergence-membership-head h2, .convergence-about h2, .convergence-close h2, .convergence-header nav a, .convergence-header-cta, .convergence-primary, .convergence-plan-action';
 const hasFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 if (!reduceMotion && hasFinePointer) {
   document.querySelectorAll(orbitSelector).forEach(el => {
@@ -230,7 +231,7 @@ document.addEventListener('keydown', event => {
 
 // Pointer tilt for the larger product displays in designs 03–05.
 if (!reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-  document.querySelectorAll('.orbit-plan, .objects-plan, .monolith-plan, .aurora-plan').forEach(card => {
+  document.querySelectorAll('.orbit-plan, .objects-plan, .monolith-plan, .aurora-plan, .convergence-plan').forEach(card => {
     let returnTimer = null;
     card.addEventListener('pointerenter', () => {
       window.clearTimeout(returnTimer);
