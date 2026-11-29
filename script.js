@@ -600,6 +600,31 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
     records.push(record);
   }
 
+  function rescaleFlakes(g) {
+    records.forEach(record => {
+      const index = record.index;
+      const sizeSeed = random01(index, 1);
+      const palette = palettes[Math.floor(random01(index, 2) * palettes.length)];
+      const width = (7 + sizeSeed * 12.5) * g.scale;
+      const height = (5 + random01(index, 3) * 8.5) * g.scale;
+      const tilt = Math.round(random01(index, 4) * 150 - 75);
+      const alpha = 0.62 + random01(index, 5) * 0.3;
+      record.home = makeSpherePoint(index,g);
+      record.alpha = alpha;
+      record.tilt = tilt;
+      record.el.style.setProperty('--flake-w',width.toFixed(1) + 'px');
+      record.el.style.setProperty('--flake-h',height.toFixed(1) + 'px');
+      record.el.style.setProperty('--flake-alpha',alpha.toFixed(2));
+      record.el.style.setProperty('--flake-light',palette[0]);
+      record.el.style.setProperty('--flake-mid',palette[1]);
+      record.el.style.setProperty('--flake-dark',palette[2]);
+      record.el.style.setProperty('--flake-glow',palette[3]);
+      record.el.style.setProperty('--flake-tilt',tilt + 'deg');
+      record.el.style.transform = 'translate(-50%,-50%) rotate(' + tilt + 'deg)';
+      setPosition(record.el,record.home.x,record.home.y,g);
+    });
+  }
+
   function flightFrames(from, record, g, direction) {
     const nx = from.x / g.orbitRX;
     const ny = from.y / g.orbitRY;
@@ -717,6 +742,7 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
     window.clearTimeout(fieldFadeTimer);
 
     const g = geometry();
+    if (phase === 'sphere') rescaleFlakes(g);
     field.style.setProperty('--gas-orbit-scale',g.scale.toFixed(3));
     field.style.opacity = '1';
     field.style.zIndex = '8';
@@ -811,8 +837,7 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
     });
   }
 
-  // Set a complete, evenly filled spherical particle surface before the first hover.
-  const initialGeometry = geometry();
+  // Size the field before measuring its center; hidden design tabs use the fallback dimensions.
   field.style.position = 'absolute';
   field.style.left = '50%';
   field.style.top = '50%';
@@ -823,6 +848,8 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
   field.style.opacity = '0';
   field.style.overflow = 'visible';
   field.style.pointerEvents = 'none';
+  const initialGeometry = geometry();
+  field.style.setProperty('--gas-orbit-scale',initialGeometry.scale.toFixed(3));
   records.length = 0;
   flakes.forEach((flake,index) => prepareFlake(flake,index,initialGeometry));
   records.forEach(record => {
