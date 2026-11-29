@@ -472,3 +472,368 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
     window.clearTimeout(nextCaptureTimer);
   });  }
 });
+
+
+/* Convergence Gas Giant motion: sphere → launch → orbit → sphere. */
+(() => {
+  const card = document.querySelector('#experience-convergence .convergence-plan-giant');
+  const field = card?.querySelector('.giant-system .gas-particle-field');
+  const system = card?.querySelector('.giant-system');
+  const atmosphere = system?.querySelector('.gas-one');
+  const core = system?.querySelector('.giant-core');
+  if (!card || !field || !system || !atmosphere) return;
+
+  const PARTICLE_COUNT = 72;
+  const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+  const ORBIT_RX_BASE = 110;
+  const ORBIT_RY_BASE = 74;
+  const OUTER_RX_BASE = 150;
+  const OUTER_RY_BASE = 103;
+  const SPHERE_RADIUS_BASE = 54;
+  const records = [];
+  let active = false;
+  let phase = 'sphere';
+  let token = 0;
+  let revealTimer = 0;
+  let fieldFadeTimer = 0;
+
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+  const smooth = t => t * t * (3 - 2 * t);
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+  const fract = x => x - Math.floor(x);
+  const random01 = (i, salt) => fract(Math.sin((i + 1) * 127.1 + salt * 78.233) * 43758.5453);
+  const palettes = [
+    ['#f3d9b8','#c9956f','#805746','#dfb38b'],
+    ['#e9c9a7','#b9815d','#68483e','#c9956f'],
+    ['#f6e1c4','#d0a47d','#8b614b','#e2bb91'],
+    ['#dfb58f','#a96f52','#583c38','#bd8b63'],
+    ['#f0d2a8','#bd8b63','#744d43','#d8aa7b']
+  ];
+
+  while (field.querySelectorAll('.gas-particle').length < PARTICLE_COUNT) {
+    const flake = document.createElement('span');
+    flake.className = 'gas-particle';
+    flake.setAttribute('aria-hidden','true');
+    field.appendChild(flake);
+  }
+  const flakes = [...field.querySelectorAll('.gas-particle')].slice(0,PARTICLE_COUNT);
+
+  function geometry() {
+    const width = field.clientWidth || 280;
+    const height = field.clientHeight || 240;
+    const centerX = width / 2;
+    const centerY = height / 2;
+    const available = Math.max(0.7, (card.clientWidth - 38) / (OUTER_RX_BASE * 2 * 1.32));
+    const scale = clamp(available, 0.7, 1);
+    return {
+      centerX, centerY, scale,
+      orbitRX: ORBIT_RX_BASE * scale,
+      orbitRY: ORBIT_RY_BASE * scale,
+      outerRX: OUTER_RX_BASE * scale,
+      outerRY: OUTER_RY_BASE * scale,
+      sphereRadius: SPHERE_RADIUS_BASE * scale
+    };
+  }
+
+  function ellipsePoint(angle, rx, ry) {
+    return { x: Math.cos(angle) * rx, y: Math.sin(angle) * ry };
+  }
+
+  function setPosition(el, x, y, g) {
+    el.style.left = (g.centerX + x) + 'px';
+    el.style.top = (g.centerY + y) + 'px';
+  }
+
+  function currentPosition(record, g) {
+    const style = window.getComputedStyle(record.el);
+    const left = parseFloat(style.left);
+    const top = parseFloat(style.top);
+    return {
+      x: (Number.isFinite(left) ? left : g.centerX) - g.centerX,
+      y: (Number.isFinite(top) ? top : g.centerY) - g.centerY
+    };
+  }
+
+  function cancelMotions(record) {
+    if (record.flight) { try { record.flight.cancel(); } catch (_) {} }
+    if (record.orbit) { try { record.orbit.cancel(); } catch (_) {} }
+    if (record.returning) { try { record.returning.cancel(); } catch (_) {} }
+    record.flight = null;
+    record.orbit = null;
+    record.returning = null;
+  }
+
+  function makeSpherePoint(index, g) {
+    const angle = index * GOLDEN_ANGLE + 0.17;
+    const radius = g.sphereRadius * Math.sqrt((index + 0.5) / PARTICLE_COUNT);
+    return { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius, angle };
+  }
+
+  function prepareFlake(el, index, g) {
+    const sizeSeed = random01(index, 1);
+    const palette = palettes[Math.floor(random01(index, 2) * palettes.length)];
+    const width = (7 + sizeSeed * 12.5) * g.scale;
+    const height = (5 + random01(index, 3) * 8.5) * g.scale;
+    const tilt = Math.round(random01(index, 4) * 150 - 75);
+    const alpha = 0.62 + random01(index, 5) * 0.3;
+    const shape = [
+      '58% 42% 62% 38% / 42% 58% 39% 61%',
+      '38% 62% 48% 52% / 59% 34% 66% 41%',
+      '68% 32% 43% 57% / 46% 62% 38% 54%',
+      '46% 54% 65% 35% / 35% 64% 42% 58%',
+      '61% 39% 36% 64% / 56% 42% 58% 44%'
+    ][index % 5];
+    el.style.setProperty('--flake-w',width.toFixed(1) + 'px');
+    el.style.setProperty('--flake-h',height.toFixed(1) + 'px');
+    el.style.setProperty('--flake-alpha',alpha.toFixed(2));
+    el.style.setProperty('--flake-light',palette[0]);
+    el.style.setProperty('--flake-mid',palette[1]);
+    el.style.setProperty('--flake-dark',palette[2]);
+    el.style.setProperty('--flake-glow',palette[3]);
+    el.style.setProperty('--flake-shape',shape);
+    el.style.setProperty('--flake-tilt',tilt + 'deg');
+    el.style.position = 'absolute';
+    el.style.transform = 'translate(-50%,-50%) rotate(' + tilt + 'deg)';
+    el.style.opacity = '0';
+    const home = makeSpherePoint(index,g);
+    const record = { el,index,home,alpha,tilt,flight:null,orbit:null,returning:null };
+    records.push(record);
+  }
+
+  function flightFrames(from, record, g, direction) {
+    const nx = from.x / g.orbitRX;
+    const ny = from.y / g.orbitRY;
+    const startFactor = Math.max(0.08, Math.sqrt(nx * nx + ny * ny));
+    const startAngle = Math.atan2(ny,nx);
+    const turns = 1.42 + random01(record.index, 6) * 0.22;
+    const frames = [];
+    const steps = 64;
+    let endAngle = startAngle + direction * Math.PI * 2 * turns;
+
+    for (let i=0;i<=steps;i++) {
+      const t = i / steps;
+      let factor;
+      if (t <= 0.23) {
+        factor = startFactor + (1.55 - startFactor) * easeOut(t / 0.23);
+      } else if (t <= 0.43) {
+        factor = 1.55;
+      } else if (t <= 0.70) {
+        factor = 1.55 + (1 - 1.55) * smooth((t - 0.43) / 0.27);
+      } else {
+        factor = 1;
+      }
+      const angle = startAngle + direction * Math.PI * 2 * turns * t;
+      const point = i === 0 ? from : ellipsePoint(angle,g.orbitRX * factor,g.orbitRY * factor);
+      frames.push({
+        offset:t,
+        left:(g.centerX + point.x) + 'px',
+        top:(g.centerY + point.y) + 'px',
+        opacity:record.alpha,
+        transform:'translate(-50%,-50%) rotate(' + (record.tilt + direction * 360 * turns * t) + 'deg)'
+      });
+      if (i === steps) endAngle = angle;
+    }
+    return { frames,endAngle };
+  }
+
+  function orbitFrames(startAngle, direction, record, g) {
+    const frames = [];
+    const steps = 72;
+    for (let i=0;i<=steps;i++) {
+      const t = i / steps;
+      const point = ellipsePoint(startAngle + direction * Math.PI * 2 * t,g.orbitRX,g.orbitRY);
+      frames.push({
+        offset:t,
+        left:(g.centerX + point.x) + 'px',
+        top:(g.centerY + point.y) + 'px',
+        opacity:record.alpha,
+        transform:'translate(-50%,-50%) rotate(' + (record.tilt + direction * 360 * t) + 'deg)'
+      });
+    }
+    return frames;
+  }
+
+  function startOrbit(record, angle, direction, g, currentToken) {
+    if (!active || token !== currentToken) return;
+    const point = ellipsePoint(angle,g.orbitRX,g.orbitRY);
+    setPosition(record.el,point.x,point.y,g);
+    if (record.flight) { try { record.flight.cancel(); } catch (_) {} }
+    record.flight = null;
+    record.orbit = record.el.animate(orbitFrames(angle,direction,record,g), {
+      duration:6100 + random01(record.index,7) * 2100,
+      iterations:Infinity,
+      easing:'linear',
+      fill:'both'
+    });
+  }
+
+  function startFlight(record, from, g, currentToken) {
+    const direction = 1;
+    const trajectory = flightFrames(from,record,g,direction);
+    record.flight = record.el.animate(trajectory.frames, {
+      duration:1550 + random01(record.index,8) * 280,
+      delay:random01(record.index,9) * 90,
+      easing:'linear',
+      fill:'forwards'
+    });
+    record.flight.finished.then(() => {
+      if (!active || token !== currentToken) return;
+      startOrbit(record,trajectory.endAngle,direction,g,currentToken);
+    }).catch(() => {});
+  }
+
+  function returnFrames(from, target, record, g) {
+    const startAngle = Math.atan2(from.y,from.x);
+    const targetAngle = Math.atan2(target.y,target.x);
+    let angleDelta = ((targetAngle - startAngle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+    if (angleDelta < Math.PI * 0.55) angleDelta += Math.PI * 2;
+    const endAngle = startAngle + angleDelta;
+    const startRadius = Math.max(1,Math.hypot(from.x,from.y));
+    const targetRadius = Math.hypot(target.x,target.y);
+    const frames = [];
+    const steps = 48;
+    for (let i=0;i<=steps;i++) {
+      const t = i / steps;
+      const radius = startRadius + (targetRadius - startRadius) * smooth(t);
+      const angle = startAngle + angleDelta * t;
+      const point = i === steps ? target : { x:Math.cos(angle)*radius, y:Math.sin(angle)*radius };
+      frames.push({
+        offset:t,
+        left:(g.centerX + point.x) + 'px',
+        top:(g.centerY + point.y) + 'px',
+        opacity:record.alpha,
+        transform:'translate(-50%,-50%) rotate(' + (record.tilt + 440 * t) + 'deg)'
+      });
+    }
+    return frames;
+  }
+
+  function enterGas() {
+    if (active) return;
+    active = true;
+    phase = 'launching';
+    const currentToken = ++token;
+    window.clearTimeout(revealTimer);
+    window.clearTimeout(fieldFadeTimer);
+
+    const g = geometry();
+    field.style.setProperty('--gas-orbit-scale',g.scale.toFixed(3));
+    field.style.opacity = '1';
+    field.style.zIndex = '8';
+    field.style.transform = 'translate(-50%,-50%)';
+    field.classList.add('is-active');
+    atmosphere.style.transition = 'opacity 150ms ease,transform 260ms ease,filter 180ms ease';
+    atmosphere.style.zIndex = '4';
+    atmosphere.style.opacity = '0';
+    atmosphere.style.transform = 'scale(.9)';
+    atmosphere.style.filter = 'blur(3px)';
+    if (core) {
+      core.style.transition = 'opacity 220ms ease,transform 300ms ease';
+      core.style.opacity = '.28';
+      core.style.transform = 'scale(.9)';
+    }
+
+    records.forEach(record => {
+      let from = record.home;
+      if (phase !== 'launching' || record.el.style.left) {
+        const pos = currentPosition(record,g);
+        if (Number.isFinite(pos.x) && Number.isFinite(pos.y) && record.el.style.left) from = pos;
+      }
+      cancelMotions(record);
+      setPosition(record.el,from.x,from.y,g);
+      record.el.style.opacity = String(record.alpha);
+      record.el.style.zIndex = '8';
+      record.el.style.transform = 'translate(-50%,-50%) rotate(' + record.tilt + 'deg)';
+      startFlight(record,from,g,currentToken);
+    });
+  }
+
+  function leaveGas() {
+    if (!active) return;
+    active = false;
+    phase = 'reforming';
+    const currentToken = ++token;
+    const g = geometry();
+    field.classList.remove('is-active');
+    field.style.opacity = '1';
+    field.style.zIndex = '8';
+    atmosphere.style.zIndex = '10';
+    atmosphere.style.transition = 'opacity 300ms ease,transform 420ms cubic-bezier(.18,.72,.22,1),filter 260ms ease';
+    atmosphere.style.opacity = '0';
+    atmosphere.style.transform = 'scale(.9)';
+    atmosphere.style.filter = 'blur(3px)';
+    if (core) {
+      core.style.transition = 'opacity 260ms ease,transform 320ms ease';
+      core.style.opacity = '0';
+      core.style.transform = 'scale(.72)';
+    }
+
+    const animations = [];
+    records.forEach(record => {
+      const from = currentPosition(record,g);
+      cancelMotions(record);
+      setPosition(record.el,from.x,from.y,g);
+      record.el.style.opacity = String(record.alpha);
+      const frames = returnFrames(from,record.home,record,g);
+      record.returning = record.el.animate(frames,{
+        duration:920 + random01(record.index,10) * 260,
+        delay:random01(record.index,11) * 45,
+        easing:'linear',
+        fill:'forwards'
+      });
+      animations.push(record.returning.finished.catch(() => {}));
+    });
+
+    revealTimer = window.setTimeout(() => {
+      if (active || token !== currentToken) return;
+      atmosphere.style.opacity = '1';
+      atmosphere.style.transform = 'scale(1)';
+      atmosphere.style.filter = 'none';
+    },780);
+
+    Promise.all(animations).then(() => {
+      if (active || token !== currentToken) return;
+      records.forEach(record => {
+        cancelMotions(record);
+        setPosition(record.el,record.home.x,record.home.y,g);
+        record.el.style.opacity = '0';
+        record.el.style.zIndex = '7';
+      });
+      fieldFadeTimer = window.setTimeout(() => {
+        if (active || token !== currentToken) return;
+        field.style.opacity = '0';
+        atmosphere.style.zIndex = '4';
+        atmosphere.style.opacity = '1';
+        atmosphere.style.transform = 'scale(1)';
+        atmosphere.style.filter = 'none';
+        phase = 'sphere';
+      },180);
+    });
+  }
+
+  // Set a complete, evenly filled spherical particle surface before the first hover.
+  const initialGeometry = geometry();
+  field.style.position = 'absolute';
+  field.style.left = '50%';
+  field.style.top = '50%';
+  field.style.width = '280px';
+  field.style.height = '240px';
+  field.style.inset = 'auto';
+  field.style.transform = 'translate(-50%,-50%)';
+  field.style.opacity = '0';
+  field.style.overflow = 'visible';
+  field.style.pointerEvents = 'none';
+  records.length = 0;
+  flakes.forEach((flake,index) => prepareFlake(flake,index,initialGeometry));
+  records.forEach(record => {
+    setPosition(record.el,record.home.x,record.home.y,initialGeometry);
+    record.el.style.opacity = '0';
+  });
+
+  card.addEventListener('pointerenter',enterGas);
+  card.addEventListener('pointerleave',leaveGas);
+  card.addEventListener('focusin',enterGas);
+  card.addEventListener('focusout',event => {
+    if (!event.relatedTarget || !card.contains(event.relatedTarget)) leaveGas();
+  });
+})();
