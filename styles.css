@@ -1411,3 +1411,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;backgr
 .black-card:not(:hover) .singularity-core{animation:singularity-idle 4.5s ease-in-out infinite;}
 @keyframes singularity-idle{0%,100%{filter:brightness(1);box-shadow:0 0 10px 3px #d5c2ffcc,0 0 28px 10px #9c70ff99,0 0 58px 19px #7446ce66}50%{filter:brightness(1.18);box-shadow:0 0 13px 4px #e6dcff,0 0 34px 13px #a987ffbb,0 0 66px 22px #7446ce88}}
 @media(prefers-reduced-motion:reduce){.singularity-core,.singularity-particle{animation:none!important}.black-card:hover .singularity-core{transform:none!important}}
+
+/* Idle state stays quiet: only a few grains drift in; hover releases the full stream. */
+.singularity-particle:nth-child(n+7){animation-play-state:paused;opacity:0}
+.black-card:hover .singularity-particle{animation-play-state:running;animation-duration:1.05s;animation-delay:var(--delay,0s)}
