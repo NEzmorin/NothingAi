@@ -1,4 +1,41 @@
 // Nothing AI — small interactions that make the universe feel alive.
+
+// Two visual systems, one shared page. The selected mode is remembered locally.
+const designModeSwitch = document.querySelector('.design-switch');
+const designModeValue = document.querySelector('[data-mode-value]');
+const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+let savedDesignMode = document.documentElement.getAttribute('data-design-mode') || '1';
+try {
+  savedDesignMode = window.localStorage.getItem('nothing-ai-design-mode') || savedDesignMode;
+} catch (error) {
+  // Storage can be unavailable in private or restricted browsing contexts.
+}
+function applyDesignMode(mode, remember) {
+  const activeMode = mode === '2' ? '2' : '1';
+  document.documentElement.setAttribute('data-design-mode', activeMode);
+  if (designModeValue) designModeValue.textContent = activeMode === '2' ? '02' : '01';
+  if (designModeSwitch) {
+    designModeSwitch.setAttribute('aria-pressed', String(activeMode === '2'));
+    designModeSwitch.setAttribute('aria-label', activeMode === '1' ? 'Switch to design mode 2' : 'Switch to design mode 1');
+    designModeSwitch.setAttribute('title', activeMode === '1' ? 'Switch to design mode 2' : 'Switch to design mode 1');
+  }
+  if (themeColorMeta) themeColorMeta.setAttribute('content', activeMode === '2' ? '#f4f0e6' : '#080910');
+  if (remember) {
+    try {
+      window.localStorage.setItem('nothing-ai-design-mode', activeMode);
+    } catch (error) {
+      // The visual mode still works for the current page when storage is unavailable.
+    }
+  }
+}
+applyDesignMode(savedDesignMode, false);
+if (designModeSwitch) {
+  designModeSwitch.addEventListener('click', () => {
+    const currentMode = document.documentElement.getAttribute('data-design-mode') || '1';
+    applyDesignMode(currentMode === '1' ? '2' : '1', true);
+  });
+}
+
 const toggle = document.querySelector('.menu-toggle');
 const nav = document.querySelector('.nav-links');
 if (toggle && nav) {
