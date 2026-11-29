@@ -476,3 +476,31 @@
 @media(prefers-reduced-motion:reduce){
   .convergence-site .convergence-plan-planet .planet-cutaway .planet-wedge{transition:none!important}
 }
+
+
+/* CONVERGENCE / PLANET — keep the orbital ring in front of the sphere,
+   not buried underneath the planet's isolated artwork layer. */
+.convergence-site .convergence-plan-planet .mini-orbit{
+  z-index:4!important;
+  width:202px!important;
+  height:72px!important;
+  border:1.5px solid rgba(139,240,208,.92)!important;
+  border-radius:50%!important;
+  opacity:1!important;
+  box-shadow:
+    0 0 5px rgba(139,240,208,.72),
+    0 0 15px rgba(139,240,208,.34),
+    inset 0 0 8px rgba(139,240,208,.12)!important;
+  filter:drop-shadow(0 0 5px rgba(139,240,208,.38));
+  pointer-events:none;
+  transition:transform 1s ease,border-color .35s ease,box-shadow .35s ease!important;
+}
+.convergence-site .convergence-plan-planet:hover .mini-orbit{
+  z-index:4!important;
+  border-color:rgba(255,190,135,.98)!important;
+  box-shadow:
+    0 0 7px rgba(255,190,135,.82),
+    0 0 19px rgba(139,240,208,.42),
+    inset 0 0 9px rgba(255,190,135,.18)!important;
+  filter:drop-shadow(0 0 7px rgba(255,190,135,.5));
+}
