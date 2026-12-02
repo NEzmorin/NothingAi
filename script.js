@@ -24,6 +24,7 @@ function setExperienceMode(mode, remember = true, resetScroll = false) {
     if (view) view.hidden = key !== activeMode;
   });
   document.body.dataset.designMode = activeMode;
+  window.dispatchEvent(new Event('nothing:design-change'));
   experienceTabs.forEach(tab => {
     const active = tab.getAttribute('data-design-target') === activeMode;
     tab.classList.toggle('is-active', active);
@@ -104,51 +105,7 @@ function syncDeviceMode() {
 syncDeviceMode();
 mobileModeQuery.addEventListener?.('change', syncDeviceMode);
 
-// On touch screens, tap a product card to reveal its scene; tap another card
-// (or tap the active card again) to switch/close it. Buy/navigation links stay native.
-if (mobileModeQuery.matches) {
-  const touchSceneSelector = [
-    '.planet-card', '.giant-card', '.star-card', '.black-card',
-    '.orbit-plan', '.objects-plan', '.monolith-plan', '.aurora-plan',
-    '.convergence-plan:not(.convergence-plan-asteroids)', '.convergence-plan-asteroids'
-  ].join(',');
-  const touchCards = [...new Set(document.querySelectorAll(touchSceneSelector))];
-  function clearTouchScenes(except = null) {
-    touchCards.forEach(item => {
-      if (item === except) return;
-      if (item.classList.contains('is-touch-active')) {
-        item.dispatchEvent(new Event('nothing:scene-close'));
-        item.classList.add('is-touch-dismissed');
-      }
-      item.classList.remove('is-touch-active');
-      item.setAttribute('aria-expanded', 'false');
-    });
-  }
-  touchCards.forEach(card => {
-    card.tabIndex = card.tabIndex < 0 ? 0 : card.tabIndex;
-    card.setAttribute('aria-expanded', 'false');
-    card.addEventListener('click', event => {
-      if (event.target.closest('a,button,input,select,textarea')) return;
-      const shouldOpen = !card.classList.contains('is-touch-active');
-      clearTouchScenes(card);
-      card.classList.toggle('is-touch-active', shouldOpen);
-      card.classList.toggle('is-touch-dismissed', !shouldOpen);
-      card.setAttribute('aria-expanded', String(shouldOpen));
-    });
-    card.addEventListener('keydown', event => {
-      if ((event.key === 'Enter' || event.key === ' ') && !event.target.closest('a,button')) {
-        event.preventDefault();
-        const shouldOpen = !card.classList.contains('is-touch-active');
-        clearTouchScenes(card);
-        card.classList.toggle('is-touch-active', shouldOpen);
-        card.setAttribute('aria-expanded', String(shouldOpen));
-      }
-    });
-  });
-  document.addEventListener('click', event => {
-    if (!event.target.closest(touchSceneSelector)) clearTouchScenes();
-  });
-}
+// Design 07 mobile scenes are activated automatically by stage visibility (see bottom of file).
 if (!reduceMotion && hasFinePointer) {
   document.querySelectorAll(orbitSelector).forEach(el => {
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
@@ -323,7 +280,8 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
     { name: 'ruby', light: '#ffe5eb', main: '#f34d79', dark: '#761541', glow: '#ff467d' },
     { name: 'gold', light: '#fff3bd', main: '#ffad38', dark: '#8b4518', glow: '#ffc05a' }
   ];
-  const sectorCount = 18;
+  const mobileScene = mobileModeQuery.matches && singularityCard.closest('#experience-convergence');
+  const sectorCount = mobileScene ? 9 : 18;
   const ellipseY = 0.72;
 
   function createCrackedPlanet(palette, size) {
@@ -364,7 +322,7 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
     const startRadius = Math.max(2, Math.hypot(dx, dy));
     const startAngle = Math.atan2(dy, dx);
     const frames = [];
-    const steps = 30;
+    const steps = mobileScene ? 15 : 30;
     for (let i = 0; i <= steps; i++) {
       const t = i / steps;
       const radius = Math.max(2.5, startRadius * Math.pow(1 - t, 1.12));
@@ -438,7 +396,7 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
     });
 
     // Fine debris is torn from the same surface and follows the exact same orbital direction.
-    for (let i = 0; i < 24; i++) {
+    for (let i = 0; i < (mobileScene ? 8 : 24); i++) {
       const angle = randomBetween(0, Math.PI * 2);
       const localRadius = randomBetween(size * 0.12, size * 0.48);
       const localX = Math.cos(angle) * localRadius;
@@ -482,7 +440,7 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
     singularityLayer.appendChild(planet);
 
     const frames = [];
-    const steps = 22;
+    const steps = mobileScene ? 12 : 22;
     let impactX = centerX;
     let impactY = centerY;
     let impactAngle = entryAngle + orbitalSweep;
@@ -500,7 +458,7 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
         offset: t
       });
     }
-    const flight = planet.animate(frames, { duration: randomBetween(1250, 1650), easing: 'linear', fill: 'forwards' });
+    const flight = planet.animate(frames, { duration: mobileScene ? randomBetween(950, 1250) : randomBetween(1250, 1650), easing: 'linear', fill: 'forwards' });
     flight.onfinish = () => {
       planet.remove();
       releaseFragments(planetData, impactX, impactY, centerX, centerY, direction, palette, size);
@@ -512,35 +470,30 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
     nextCaptureTimer = window.setTimeout(() => {
       if (!singularityHovered) return;
       launchPlanet();
-      scheduleCapture(randomBetween(2600, 4600));
+      scheduleCapture(randomBetween(mobileScene ? 3900 : 2600, mobileScene ? 5400 : 4600));
     }, delay);
   }
 
   function startSingularityScene() {
     if (singularityHovered) return;
     singularityHovered = true;
-    singularityCard.classList.add('is-touch-active');
-    scheduleCapture(randomBetween(420, 850));
+    if (mobileScene) singularityCard.classList.add('is-mobile-playing');
+    scheduleCapture(randomBetween(mobileScene ? 1100 : 420, mobileScene ? 1700 : 850));
   }
   function stopSingularityScene() {
     singularityHovered = false;
-    singularityCard.classList.remove('is-touch-active');
+    if (mobileScene) singularityCard.classList.remove('is-mobile-playing');
     window.clearTimeout(nextCaptureTimer);
+    if (mobileScene) {
+      singularityLayer.querySelectorAll('*').forEach(node => node.getAnimations?.().forEach(animation => animation.cancel()));
+      singularityLayer.getAnimations?.().forEach(animation => animation.cancel());
+      singularityLayer.replaceChildren();
+    }
   }
-  if (mobileModeQuery.matches) {
-    singularityCard.addEventListener('click', event => {
-      if (event.target.closest('a,button')) return;
-      if (singularityHovered) stopSingularityScene();
-      else startSingularityScene();
-    });
-    singularityCard.addEventListener('keydown', event => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        if (singularityHovered) stopSingularityScene();
-        else startSingularityScene();
-      }
-    });
-    singularityCard.addEventListener('nothing:scene-close', stopSingularityScene);
-  } else {
+  if (mobileScene) {
+    singularityCard.addEventListener('nothing:scene-play', startSingularityScene);
+    singularityCard.addEventListener('nothing:scene-pause', stopSingularityScene);
+  } else if (!mobileModeQuery.matches) {
     singularityCard.addEventListener('pointerenter', startSingularityScene);
     singularityCard.addEventListener('pointerleave', stopSingularityScene);
   }  }
@@ -556,7 +509,8 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
   const core = system?.querySelector('.giant-core');
   if (!card || !system || !field || !atmosphere || !core) return;
 
-  const COUNT = 72;
+  const mobileScene = mobileModeQuery.matches;
+  const COUNT = mobileScene ? 26 : 72;
   const GOLDEN = Math.PI * (3 - Math.sqrt(5));
   const PLANET_RADIUS = 55;
   const ORBIT_RX = 96;
@@ -588,6 +542,8 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
   let raf = 0;
   let phaseStarted = 0;
   let records = [];
+  let lastMobilePaint = 0;
+  const mobileFrameInterval = 1000 / 24;
 
   Object.assign(field.style,{
     position:'absolute',width:'300px',height:'280px',inset:'auto',
@@ -754,6 +710,8 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
   }
 
   function renderLaunch(now){
+    if(mobileScene && now-lastMobilePaint<mobileFrameInterval){raf=requestAnimationFrame(renderLaunch);return;}
+    lastMobilePaint=now;
     const elapsed=(now-phaseStarted)/1000;
     let allOrbiting=true;
     records.forEach(record=>{
@@ -825,6 +783,8 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
   }
 
   function renderReturn(now){
+    if(mobileScene && now-lastMobilePaint<mobileFrameInterval){raf=requestAnimationFrame(renderReturn);return;}
+    lastMobilePaint=now;
     const elapsed=(now-phaseStarted)/1000;
     const maxDelay=.12;
     records.forEach(record=>{
@@ -866,18 +826,9 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
     raf=requestAnimationFrame(renderReturn);
   }
 
-  if (mobileModeQuery.matches) {
-    card.addEventListener('click',event=>{
-      if(event.target.closest('a,button'))return;
-      if(active)leave();else enter();
-    });
-    card.addEventListener('keydown',event=>{
-      if(event.key==='Enter'||event.key===' '){
-        event.preventDefault();
-        if(active)leave();else enter();
-      }
-    });
-    card.addEventListener('nothing:scene-close',leave);
+  if (mobileScene) {
+    card.addEventListener('nothing:scene-play',enter);
+    card.addEventListener('nothing:scene-pause',leave);
   } else {
     card.addEventListener('pointerenter',enter);
     card.addEventListener('pointerleave',leave);
@@ -902,8 +853,9 @@ document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEac
   const lightMode = coarsePointer || smallScreen;
   const center = { x: 150, y: 110 };
   const moonOrbit = { rx: 103, ry: 73 };
-  const maxDebris = lightMode ? 16 : 28;
-  const frameInterval = lightMode ? 1000 / 30 : 0;
+  const mobileScene = mobileModeQuery.matches;
+  const maxDebris = lightMode ? 8 : 28;
+  const frameInterval = lightMode ? 1000 / 24 : 0;
   const returnDuration = lightMode ? 520 : 620;
   const specs = [
     { a: .05, rx: 113, ry: 70, speed: .24, size: 1.0 },
@@ -1015,7 +967,7 @@ document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEac
     );
     world.style.setProperty(
       'filter',
-      'drop-shadow(0 7px 9px rgba(0,0,0,.52)) drop-shadow(0 0 ' + (10 + scale * 13) + 'px rgba(255,77,48,.38)) brightness(' + (1.08 + Math.max(0, .2 - collisions * .025)) + ')',
+      lightMode ? 'brightness(1.08)' : ('drop-shadow(0 7px 9px rgba(0,0,0,.52)) drop-shadow(0 0 ' + (10 + scale * 13) + 'px rgba(255,77,48,.38)) brightness(' + (1.08 + Math.max(0, .2 - collisions * .025)) + ')'),
       'important'
     );
     worldRadius = 9 + scale * 25;
@@ -1062,7 +1014,7 @@ document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEac
     node.style.height = (size * (.58 + rnd(index, collisions + 4) * .62)).toFixed(1) + 'px';
     node.style.clipPath = shardShapes[Math.floor(rnd(index, collisions + 5) * shardShapes.length)];
     node.style.background = 'linear-gradient(135deg,' + color[1] + ',' + color[0] + ' 45%,' + color[2] + ')';
-    node.style.boxShadow = '0 0 ' + (2 + size * .4) + 'px ' + color[0] + '77';
+    node.style.boxShadow = lightMode ? 'none' : ('0 0 ' + (2 + size * .4) + 'px ' + color[0] + '77');
     debrisLayer.appendChild(node);
 
     const theta = Math.atan2(y - center.y, (x - center.x) / .72);
@@ -1096,7 +1048,7 @@ document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEac
     addImpactFlash(x, y, clamp(bodyRadius / 17, .7, 1.25));
 
     const count = lightMode
-      ? 3 + Math.floor(rnd(collisions, 1) * 2)
+      ? 2 + Math.floor(rnd(collisions, 1) * 2)
       : 4 + Math.floor(rnd(collisions, 1) * 3);
     for (let k = 0; k < count && debris.length < maxDebris; k++) {
       const angle = rnd(collisions * 23 + k, 2) * Math.PI * 2;
@@ -1169,7 +1121,7 @@ document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEac
     moon.style.setProperty('opacity', '1', 'important');
     moon.style.setProperty('visibility', 'visible', 'important');
     moon.style.setProperty('transform', 'translate(-50%,-50%) rotate(' + (state.rotation + 29) + 'deg) scale(1)', 'important');
-    moon.style.setProperty('filter', 'drop-shadow(0 0 ' + (7 + state.mass * 1.5) + 'px rgba(255,103,61,.58))', 'important');
+    moon.style.setProperty('filter', lightMode ? 'none' : ('drop-shadow(0 0 ' + (7 + state.mass * 1.5) + 'px rgba(255,103,61,.58))'), 'important');
   }
 
   function updateBodies(dt, elapsed) {
@@ -1293,7 +1245,7 @@ document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEac
       raf = requestAnimationFrame(frame);
       return;
     }
-    const dt = clamp((now - lastFrame) / 1000, 0, .04);
+    const dt = clamp((now - lastFrame) / 1000, 0, lightMode ? .06 : .04);
     lastFrame = now;
     try {
       const elapsed = (now - hoverStarted) / 1000;
@@ -1430,23 +1382,19 @@ document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEac
   }
 
   if (!reduceMotion) {
-    idleRaf = requestAnimationFrame(idleFrame);
-    if (coarsePointer) {
+    if (mobileScene) {
+      card.addEventListener('nothing:scene-play', enter);
+      card.addEventListener('nothing:scene-pause', leave);
+    } else if (coarsePointer) {
       card.setAttribute('tabindex', '0');
-      card.setAttribute('aria-label', 'Asteroid simulation. Tap to start or stop the formation animation.');
+      card.setAttribute('aria-label', 'Asteroid simulation');
       card.addEventListener('nothing:scene-close', leave);
       card.addEventListener('click', () => {
         if (active || returning) leave();
         else enter();
       });
-      card.addEventListener('keydown', event => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          if (active || returning) leave();
-          else enter();
-        }
-      });
     } else {
+      idleRaf = requestAnimationFrame(idleFrame);
       card.addEventListener('pointerenter', enter);
       card.addEventListener('pointerleave', leave);
       card.addEventListener('focusin', enter);
@@ -1461,3 +1409,59 @@ document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEac
     });
   }
 });
+
+/* CONVERGENCE PHONE MODE — autoplay only the illustration whose stage is actually on screen.
+   One active scene at a time; leaving the viewport pauses/resets its simulation. */
+(() => {
+  if (!mobileModeQuery.matches || reduceMotion || !('IntersectionObserver' in window)) return;
+  const stages=[...document.querySelectorAll('#experience-convergence .convergence-product-stage')];
+  if(!stages.length)return;
+  const ratios=new Map(stages.map(stage=>[stage,0]));
+  let activeCard=null;
+  function pauseActive(){
+    if(!activeCard)return;
+    activeCard.classList.remove('is-mobile-playing');
+    activeCard.dispatchEvent(new Event('nothing:scene-pause'));
+    activeCard=null;
+  }
+  function updateActive(){
+    if(document.documentElement.getAttribute('data-design-mode')!=='7'){
+      pauseActive();
+      return;
+    }
+    const viewportHeight=window.innerHeight||800;
+    let best=null,bestScore=0;
+    stages.forEach(stage=>{
+      const ratio=ratios.get(stage)||0;
+      if(ratio<.18)return;
+      const rect=stage.getBoundingClientRect();
+      const centerDistance=Math.abs((rect.top+rect.height/2)-viewportHeight*.53)/viewportHeight;
+      const score=ratio-centerDistance*.22;
+      if(score>bestScore){bestScore=score;best=stage.closest('.convergence-plan');}
+    });
+    if(activeCard===best)return;
+    if(activeCard){
+      const currentStage=activeCard.querySelector('.convergence-product-stage');
+      const currentRatio=ratios.get(currentStage)||0;
+      if(currentRatio>.16 && bestScore<(currentRatio-.14))return;
+    }
+    pauseActive();
+    if(best && bestScore>.13){
+      activeCard=best;
+      activeCard.classList.add('is-mobile-playing');
+      activeCard.dispatchEvent(new Event('nothing:scene-play'));
+    }
+  }
+  const observer=new IntersectionObserver(entries=>{
+    entries.forEach(entry=>ratios.set(entry.target,entry.isIntersecting?entry.intersectionRatio:0));
+    updateActive();
+  },{root:null,rootMargin:'-10% 0px -12% 0px',threshold:[0,.18,.3,.45,.6,.75,.9,1]});
+  stages.forEach(stage=>observer.observe(stage));
+  let resizeTimer=0;
+  window.addEventListener('resize',()=>{window.clearTimeout(resizeTimer);resizeTimer=window.setTimeout(updateActive,120);},{passive:true});
+  window.addEventListener('scroll',updateActive,{passive:true});
+  window.addEventListener('nothing:design-change',updateActive);
+  window.addEventListener('pagehide',pauseActive);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseActive();else updateActive();});
+  updateActive();
+})();
