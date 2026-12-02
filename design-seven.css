@@ -939,3 +939,102 @@
     display:none!important;
   }
 }
+
+/* NOTHINGSTORE / ASTEROIDS PHONE STORYBOARD
+   Eight pre-rendered rocks use CSS-only transforms. No mobile physics loop or debris nodes. */
+@media(max-width:760px),(pointer:coarse),(hover:none){
+  .convergence-site .asteroid-system{
+    width:300px!important;height:220px!important;max-width:100%;
+    transform:none!important;overflow:visible;contain:layout style;
+  }
+  .convergence-site .asteroid-trails{opacity:.42}
+  .convergence-site .asteroid-rock{
+    left:50%!important;top:50%!important;
+    opacity:1;
+    filter:none!important;
+    will-change:auto!important;
+    animation:ns-asteroid-orbit 7.5s ease-in-out infinite;
+  }
+  .convergence-site .asteroid-rock:nth-of-type(1){--ns-x:113px;--ns-y:3px;--ns-r:0deg;animation-delay:-.2s}
+  .convergence-site .asteroid-rock:nth-of-type(2){--ns-x:71px;--ns-y:57px;--ns-r:24deg;animation-delay:-1.1s}
+  .convergence-site .asteroid-rock:nth-of-type(3){--ns-x:1px;--ns-y:61px;--ns-r:61deg;animation-delay:-2.3s}
+  .convergence-site .asteroid-rock:nth-of-type(4){--ns-x:-68px;--ns-y:55px;--ns-r:-42deg;animation-delay:-3.2s}
+  .convergence-site .asteroid-rock:nth-of-type(5){--ns-x:-115px;--ns-y:7px;--ns-r:15deg;animation-delay:-4.1s}
+  .convergence-site .asteroid-rock:nth-of-type(6){--ns-x:-82px;--ns-y:-47px;--ns-r:-30deg;animation-delay:-5s}
+  .convergence-site .asteroid-rock:nth-of-type(7){--ns-x:-20px;--ns-y:-71px;--ns-r:52deg;animation-delay:-5.7s}
+  .convergence-site .asteroid-rock:nth-of-type(8){--ns-x:67px;--ns-y:-51px;--ns-r:-65deg;animation-delay:-6.5s}
+  @keyframes ns-asteroid-orbit{
+    0%,100%{transform:translate(-50%,-50%) translate(var(--ns-x),var(--ns-y)) rotate(var(--ns-r))}
+    50%{transform:translate(-50%,-50%) translate(calc(var(--ns-x) * .96),calc(var(--ns-y) * 1.04)) rotate(calc(var(--ns-r) + 10deg))}
+  }
+  .convergence-site .asteroid-system.is-mobile-sim .asteroid-rock{
+    animation:ns-asteroid-collision 5.8s cubic-bezier(.2,.68,.18,1) infinite;
+    animation-delay:calc(var(--ns-delay,0s));
+  }
+  .convergence-site .asteroid-system.is-mobile-sim .rock-01{--ns-delay:0s}
+  .convergence-site .asteroid-system.is-mobile-sim .rock-02{--ns-delay:.08s}
+  .convergence-site .asteroid-system.is-mobile-sim .rock-03{--ns-delay:.16s}
+  .convergence-site .asteroid-system.is-mobile-sim .rock-04{--ns-delay:.24s}
+  .convergence-site .asteroid-system.is-mobile-sim .rock-05{--ns-delay:.32s}
+  .convergence-site .asteroid-system.is-mobile-sim .rock-06{--ns-delay:.40s}
+  .convergence-site .asteroid-system.is-mobile-sim .rock-07{--ns-delay:.48s}
+  .convergence-site .asteroid-system.is-mobile-sim .rock-08{--ns-delay:.56s}
+  @keyframes ns-asteroid-collision{
+    0%,8%{opacity:1;transform:translate(-50%,-50%) translate(var(--ns-x),var(--ns-y)) rotate(var(--ns-r)) scale(1)}
+    33%{opacity:1;transform:translate(-50%,-50%) translate(calc(var(--ns-x) * .52),calc(var(--ns-y) * .52)) rotate(calc(var(--ns-r) + 55deg)) scale(.9)}
+    48%{opacity:.72;transform:translate(-50%,-50%) translate(0,0) rotate(calc(var(--ns-r) + 110deg)) scale(.58)}
+    55%,78%{opacity:0;transform:translate(-50%,-50%) scale(.08)}
+    94%{opacity:.78;transform:translate(-50%,-50%) translate(calc(var(--ns-x) * .9),calc(var(--ns-y) * .9)) rotate(calc(var(--ns-r) - 20deg)) scale(.92)}
+    100%{opacity:1;transform:translate(-50%,-50%) translate(var(--ns-x),var(--ns-y)) rotate(var(--ns-r)) scale(1)}
+  }
+  .convergence-site .asteroid-system.is-mobile-sim:before{
+    content:"";position:absolute;left:50%;top:50%;z-index:7;width:18px;height:18px;border-radius:50%;
+    opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.1);
+    background:radial-gradient(circle,#fff9d7 0 9%,#ffd18c 30%,#ff7549 58%,transparent 76%);
+    animation:ns-asteroid-impact 5.8s ease-out infinite;
+  }
+  @keyframes ns-asteroid-impact{
+    0%,42%{opacity:0;transform:translate(-50%,-50%) scale(.1)}
+    48%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}
+    56%{opacity:.8;transform:translate(-50%,-50%) scale(5.2)}
+    67%,100%{opacity:0;transform:translate(-50%,-50%) scale(6)}
+  }
+  .convergence-site .asteroid-system.is-mobile-sim .asteroid-protoplanet{
+    visibility:visible!important;
+    animation:ns-protoplanet-form 5.8s ease-in-out infinite;
+    filter:none!important;
+  }
+  @keyframes ns-protoplanet-form{
+    0%,45%{opacity:0;transform:translate(-50%,-50%) scale(.08) rotate(-24deg)}
+    55%{opacity:1;transform:translate(-50%,-50%) scale(1.08) rotate(8deg)}
+    62%,76%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}
+    88%{opacity:.88;transform:translate(-50%,-50%) scale(.82) rotate(8deg)}
+    100%{opacity:0;transform:translate(-50%,-50%) scale(.08) rotate(28deg)}
+  }
+  .convergence-site .asteroid-system.is-mobile-sim .asteroid-satellite{
+    left:50%!important;top:50%!important;visibility:visible!important;
+    filter:none!important;animation:ns-moon-orbit 5.8s linear infinite;
+  }
+  @keyframes ns-moon-orbit{
+    0%,52%{opacity:0;transform:translate(-50%,-50%) scale(.2)}
+    60%{opacity:1;transform:translate(42px,-42px) scale(.72) rotate(22deg)}
+    70%{opacity:1;transform:translate(56px,12px) scale(.72) rotate(100deg)}
+    80%{opacity:1;transform:translate(4px,48px) scale(.72) rotate(180deg)}
+    90%{opacity:1;transform:translate(-48px,4px) scale(.72) rotate(260deg)}
+    100%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(360deg)}
+  }
+  .convergence-site .asteroid-system.is-mobile-sim .asteroid-sparks,
+  .convergence-site .asteroid-system.is-mobile-sim .asteroid-impact-flare,
+  .convergence-site .asteroid-system.is-mobile-sim .asteroid-debris-layer,
+  .convergence-site .asteroid-system.is-mobile-sim .asteroid-impact-pop{display:none!important}
+  .convergence-site .asteroid-system.is-mobile-sim:after{opacity:.48}
+}
+@media(prefers-reduced-motion:reduce){
+  .convergence-site .asteroid-system .asteroid-rock{animation:none!important}
+  .convergence-site .asteroid-system.is-mobile-sim .asteroid-rock{opacity:1!important}
+  .convergence-site .asteroid-system.is-mobile-sim .asteroid-protoplanet{opacity:1!important;transform:translate(-50%,-50%) scale(1)!important}
+  .convergence-site .asteroid-system.is-mobile-sim .asteroid-satellite{opacity:1!important}
+}
+
+/* NothingStore name badge and support affordances for the Convergence identity. */
+.convergence-site .convergence-brand small{color:var(--c-mint)}
