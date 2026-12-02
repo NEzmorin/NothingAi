@@ -7,14 +7,15 @@ const experienceViews = {
 };
 const experienceTabs = [...document.querySelectorAll('[data-design-target]')];
 const mobileModeQuery = window.matchMedia('(max-width: 760px), (pointer: coarse), (hover: none)');
-let preferredExperience = '1';
+let preferredExperience = '7';
 try {
-  preferredExperience = mobileModeQuery.matches ? '7' : (window.localStorage.getItem('nothing-ai-design-mode') || '1');
+  const savedExperience = window.localStorage.getItem('nothing-ai-design-mode');
+  preferredExperience = mobileModeQuery.matches ? '7' : (savedExperience === '1' || savedExperience === '7' ? savedExperience : '7');
 } catch (error) {
-  // The tabs remain usable when browser storage is restricted.
+  // The final Convergence design remains the default when browser storage is restricted.
 }
 function setExperienceMode(mode, remember = true, resetScroll = false) {
-  const activeMode = Object.prototype.hasOwnProperty.call(experienceViews, mode) ? mode : '1';
+  const activeMode = mode === '1' || mode === '7' ? mode : '7';
   document.documentElement.setAttribute('data-design-mode', activeMode);
   Object.entries(experienceViews).forEach(([key, view]) => {
     if (view) view.hidden = key !== activeMode;
