@@ -859,8 +859,9 @@ document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEac
   const center = { x: 150, y: 110 };
   const moonOrbit = { rx: 103, ry: 73 };
   const mobileScene = mobileModeQuery.matches;
-  const maxDebris = lightMode ? 8 : 28;
-  const frameInterval = lightMode ? 1000 / 24 : 0;
+  // Mobile keeps the same collision sequence, but with fewer live nodes and a 20fps simulation.
+  const maxDebris = lightMode ? 4 : 28;
+  const frameInterval = lightMode ? 1000 / 20 : 0;
   const returnDuration = lightMode ? 520 : 620;
   const specs = [
     { a: .05, rx: 113, ry: 70, speed: .24, size: 1.0 },
@@ -887,6 +888,7 @@ document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEac
   const wrapAngle = a => Math.atan2(Math.sin(a), Math.cos(a));
 
   let raf = 0;
+  let frameTimer = 0;
   let idleRaf = 0;
   let active = false;
   let returning = false;
@@ -919,9 +921,30 @@ document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEac
   }
 
   function paintRock(rock, x, y, rotation, scale = 1) {
-    rock.style.left = x + 'px';
-    rock.style.top = y + 'px';
-    rock.style.transform = 'translate(-50%,-50%) rotate(' + rotation + 'deg) scale(' + scale + ')';
+    // Keep each rock anchored at the system centre and move it with transforms only.
+    // This avoids per-frame left/top layout and lets the compositor do the work.
+    rock.style.transform = 'translate3d(' +
+      (x - center.x).toFixed(1) + 'px,' +
+      (y - center.y).toFixed(1) + 'px,0) rotate(' +
+      rotation.toFixed(1) + 'deg) scale(' + scale.toFixed(3) + ')';
+  }
+
+  function scheduleFrame(callback) {
+    if (lightMode) {
+      frameTimer = window.setTimeout(() => {
+        frameTimer = 0;
+        raf = requestAnimationFrame(callback);
+      }, frameInterval);
+    } else {
+      raf = requestAnimationFrame(callback);
+    }
+  }
+
+  function cancelFrameLoop() {
+    if (raf) cancelAnimationFrame(raf);
+    if (frameTimer) window.clearTimeout(frameTimer);
+    raf = 0;
+    frameTimer = 0;
   }
 
   function resetWorld() {
@@ -933,7 +956,7 @@ document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEac
     moon.style.setProperty('visibility', 'hidden', 'important');
     moon.style.setProperty('width', '44px', 'important');
     moon.style.setProperty('height', '44px', 'important');
-    moon.style.setProperty('filter', 'drop-shadow(0 0 8px rgba(255,94,61,.3))', 'important');
+    moon.style.setProperty('filter', lightMode ? 'none' : 'drop-shadow(0 0 8px rgba(255,94,61,.3))', 'important');
     moon.style.left = '50%';
     moon.style.top = '50%';
     moon.style.transform = 'translate(-50%,-50%) scale(.2)';
@@ -947,6 +970,12 @@ document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEac
   }
 
   function addImpactFlash(x, y, power = 1) {
+    if (lightMode) {
+      // Reuse the existing system pulse on phones instead of creating animated DOM nodes.
+      system.classList.add('impact-pulse');
+      window.setTimeout(() => system.classList.remove('impact-pulse'), 260);
+      return;
+    }
     const flash = document.createElement('span');
     flash.className = 'asteroid-impact-pop';
     flash.style.left = x + 'px';
@@ -995,10 +1024,10 @@ document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEac
     moon.style.setProperty('opacity', '1', 'important');
     moon.style.setProperty('width', (44 * moonState.scale).toFixed(1) + 'px', 'important');
     moon.style.setProperty('height', (44 * moonState.scale).toFixed(1) + 'px', 'important');
-    moon.style.setProperty('filter', 'drop-shadow(0 0 8px rgba(255,108,65,.48))', 'important');
-    moon.style.left = x + 'px';
-    moon.style.top = y + 'px';
-    moon.style.transform = 'translate(-50%,-50%) rotate(19deg) scale(1)';
+    moon.style.setProperty('filter', lightMode ? 'none' : 'drop-shadow(0 0 8px rgba(255,108,65,.48))', 'important');
+    moon.style.left = '50%';
+    moon.style.top = '50%';
+    moon.style.transform = 'translate3d(' + (x-center.x) + 'px,' + (y-center.y) + 'px,0) rotate(19deg) scale(1)';
   }
 
   const shardShapes = [
@@ -1053,7 +1082,7 @@ document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEac
     addImpactFlash(x, y, clamp(bodyRadius / 17, .7, 1.25));
 
     const count = lightMode
-      ? 2 + Math.floor(rnd(collisions, 1) * 2)
+      ? 1 + Math.floor(rnd(collisions, 1) * 2)
       : 4 + Math.floor(rnd(collisions, 1) * 3);
     for (let k = 0; k < count && debris.length < maxDebris; k++) {
       const angle = rnd(collisions * 23 + k, 2) * Math.PI * 2;
@@ -1117,16 +1146,11 @@ document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEac
     state.x = center.x + Math.cos(state.angle) * state.orbitRadius;
     state.y = center.y + Math.sin(state.angle) * moonOrbit.ry;
     state.rotation += dt * 32;
-    state.scale = clamp(.46 + Math.sqrt(state.mass) * .075 - .075, .46, .64);
-    const moonSize = 44 * state.scale;
-    moon.style.left = state.x + 'px';
-    moon.style.top = state.y + 'px';
-    moon.style.setProperty('width', moonSize.toFixed(1) + 'px', 'important');
-    moon.style.setProperty('height', moonSize.toFixed(1) + 'px', 'important');
-    moon.style.setProperty('opacity', '1', 'important');
-    moon.style.setProperty('visibility', 'visible', 'important');
-    moon.style.setProperty('transform', 'translate(-50%,-50%) rotate(' + (state.rotation + 29) + 'deg) scale(1)', 'important');
-    moon.style.setProperty('filter', lightMode ? 'none' : ('drop-shadow(0 0 ' + (7 + state.mass * 1.5) + 'px rgba(255,103,61,.58))'), 'important');
+    // Size changes only when debris is absorbed; per-frame work is transform-only.
+    moon.style.setProperty('transform',
+      'translate3d(' + (state.x-center.x).toFixed(1) + 'px,' +
+      (state.y-center.y).toFixed(1) + 'px,0) rotate(' + (state.rotation + 29).toFixed(1) + 'deg) scale(1)',
+      'important');
   }
 
   function updateBodies(dt, elapsed) {
@@ -1147,13 +1171,12 @@ document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEac
       paintRock(body.rock, body.x, body.y, body.rotation, 1);
     });
 
-    const consumed = new Set();
     for (let i = 0; i < bodies.length; i++) {
       const a = bodies[i];
-      if (!a.alive || consumed.has(i)) continue;
+      if (!a.alive) continue;
       for (let j = i + 1; j < bodies.length; j++) {
         const b = bodies[j];
-        if (!b.alive || consumed.has(j)) continue;
+        if (!b.alive) continue;
         const distance = Math.hypot(b.x - a.x, b.y - a.y);
         if (distance < (a.radius + b.radius) * .76) {
           const totalMass = a.mass + b.mass;
@@ -1164,8 +1187,6 @@ document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEac
           createCollisionDebris(x, y, vx, vy, totalMass, a.radius + b.radius);
           a.alive = false;
           b.alive = false;
-          consumed.add(i);
-          consumed.add(j);
           a.rock.style.opacity = '0';
           b.rock.style.opacity = '0';
           break;
@@ -1236,21 +1257,22 @@ document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEac
       }
 
       const spin = piece.age * piece.orbitSpeed * 110;
-      piece.el.style.left = piece.x + 'px';
-      piece.el.style.top = piece.y + 'px';
-      piece.el.style.transform = 'translate(-50%,-50%) rotate(' + spin + 'deg)';
-      piece.el.style.opacity = piece.age < .12 ? String(piece.age / .12) : '1';
+      piece.el.style.transform = 'translate3d(' +
+        (piece.x-center.x).toFixed(1) + 'px,' +
+        (piece.y-center.y).toFixed(1) + 'px,0) rotate(' + spin.toFixed(1) + 'deg)';
+      if (piece.age < .12) {
+        piece.el.style.opacity = String(piece.age / .12);
+      } else if (!piece.fadedIn) {
+        piece.el.style.opacity = '1';
+        piece.fadedIn = true;
+      }
       return true;
     });
   }
 
   function frame(now) {
     if (!active) return;
-    if (frameInterval && now - lastFrame < frameInterval) {
-      raf = requestAnimationFrame(frame);
-      return;
-    }
-    const dt = clamp((now - lastFrame) / 1000, 0, lightMode ? .06 : .04);
+    const dt = clamp((now - lastFrame) / 1000, 0, lightMode ? .085 : .04);
     lastFrame = now;
     try {
       const elapsed = (now - hoverStarted) / 1000;
@@ -1265,13 +1287,12 @@ document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEac
       leave();
       return;
     }
-    raf = requestAnimationFrame(frame);
+    scheduleFrame(frame);
   }
 
   function enter() {
     if (reduceMotion || active) return;
-    if (raf) cancelAnimationFrame(raf);
-    raf = 0;
+    cancelFrameLoop();
     returning = false;
     resetWorld();
     active = true;
@@ -1282,9 +1303,13 @@ document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEac
     initBodies(hoverStarted);
     bodies.forEach(body => {
       body.rock.style.opacity = '1';
+      if (lightMode) {
+        body.rock.style.willChange = 'transform,opacity';
+        body.rock.style.filter = 'none';
+      }
       paintRock(body.rock, body.x, body.y, body.rotation, 1);
     });
-    raf = requestAnimationFrame(frame);
+    scheduleFrame(frame);
   }
 
   function finishReturn() {
@@ -1302,9 +1327,23 @@ document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEac
 
   function leave() {
     if (!active || returning) return;
-    if (raf) cancelAnimationFrame(raf);
-    raf = 0;
+    cancelFrameLoop();
     active = false;
+    if (mobileScene) {
+      returning = false;
+      system.classList.remove('is-live','is-returning','all-accreted','impact-pulse');
+      resetWorld();
+      const seconds = (performance.now() - startedAt) / 1000;
+      rocks.forEach((rock,i) => {
+        const position = idlePosition(i,seconds);
+        rock.style.opacity = '1';
+        rock.style.willChange = 'auto';
+        rock.style.filter = 'none';
+        paintRock(rock,position.x,position.y,seconds*specs[i].speed*42+i*37,specs[i].size);
+      });
+      bodies=[];
+      return;
+    }
     returning = true;
     system.classList.remove('is-live', 'all-accreted', 'impact-pulse');
     system.classList.add('is-returning');
@@ -1364,13 +1403,13 @@ document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEac
       });
 
       if (progress < 1) {
-        raf = requestAnimationFrame(returnFrame);
+        scheduleFrame(returnFrame);
       } else {
         finishReturn();
       }
     }
 
-    raf = requestAnimationFrame(returnFrame);
+    scheduleFrame(returnFrame);
   }
 
   let lastIdlePaint = 0;
@@ -1417,8 +1456,15 @@ document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEac
     const initialSeconds = 0;
     rocks.forEach((rock, i) => {
       const position = idlePosition(i, initialSeconds);
+      rock.style.left = '50%';
+      rock.style.top = '50%';
+      rock.style.willChange = 'auto';
+      rock.style.filter = 'none';
       paintRock(rock, position.x, position.y, i * 37, specs[i].size);
     });
+    // Debris and the satellite share the same centre anchor; only transforms move them.
+    moon.style.left = '50%';
+    moon.style.top = '50%';
   }
 });
 
