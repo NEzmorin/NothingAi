@@ -977,7 +977,42 @@ document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEac
     worldRadius = 7;
     collisions = 0;
     moonState = null;
-    system.classList.remove('is-live', 'is-returning', 'is-impact', 'all-accreted', 'impact-pulse');
+    system.classList.remove('is-live', 'is-returning', 'is-impact', 'all-accreted', 'impact-pulse', 'is-mobile-sim');
+  }
+
+  // Phone ASTEROIDS use only the CSS storyboard. No gravity, collision checks,
+  // DOM debris creation or animation-frame physics is started on touch devices.
+  if (mobileScene && !reduceMotion) {
+    rocks.forEach((rock, i) => {
+      rock.style.left = '50%';
+      rock.style.top = '50%';
+      rock.style.removeProperty('transform');
+      rock.style.removeProperty('filter');
+      rock.style.removeProperty('will-change');
+      rock.style.opacity = '1';
+      rock.style.setProperty('--mobile-rock-index', String(i));
+    });
+    const playMobileStory = () => {
+      resetWorld();
+      system.classList.add('is-mobile-sim');
+      active = true;
+    };
+    const pauseMobileStory = () => {
+      active = false;
+      system.classList.remove('is-mobile-sim');
+      resetWorld();
+      rocks.forEach(rock => {
+        rock.style.opacity = '1';
+        rock.style.left = '50%';
+        rock.style.top = '50%';
+        rock.style.removeProperty('transform');
+        rock.style.removeProperty('will-change');
+      });
+    };
+    card.addEventListener('nothing:scene-play', playMobileStory);
+    card.addEventListener('nothing:scene-pause', pauseMobileStory);
+    card.addEventListener('nothing:scene-reset', pauseMobileStory);
+    return;
   }
 
   function addImpactFlash(x, y, power = 1) {
