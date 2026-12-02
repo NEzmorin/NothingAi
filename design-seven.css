@@ -82,13 +82,13 @@
 }
 .convergence-plan:before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:radial-gradient(400px circle at var(--card-pointer-x,50%) var(--card-pointer-y,35%),rgba(139,240,208,.16),transparent 65%)}
 .convergence-plan:after{content:"";position:absolute;z-index:-1;right:-24%;top:-23%;width:78%;aspect-ratio:1;border:1px solid rgba(169,148,255,.15);border-radius:50%;box-shadow:0 0 0 30px rgba(169,148,255,.025),0 0 0 60px rgba(139,240,208,.02)}
-.convergence-plan:is(:hover,.is-touch-active){border-color:rgba(139,240,208,.56);box-shadow:0 35px 82px rgba(0,0,0,.37),0 0 38px rgba(139,240,208,.08)}
+.convergence-plan:not(.is-touch-dismissed):is(:hover,.is-touch-active){border-color:rgba(139,240,208,.56);box-shadow:0 35px 82px rgba(0,0,0,.37),0 0 38px rgba(139,240,208,.08)}
 .convergence-plan-meta{position:relative;z-index:3;display:flex;justify-content:space-between;gap:10px;font:8px 'DM Mono',monospace;letter-spacing:.13em;color:#aeb4d1}
 .convergence-product-stage{position:relative;display:grid;place-items:center;height:320px;perspective:1000px}
 .convergence-product-aura{position:absolute;width:61%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(139,240,208,.2),rgba(169,148,255,.12) 48%,transparent 72%);filter:blur(12px);transition:transform .5s,opacity .5s}
 .convergence-product{position:relative;z-index:2;width:205px;height:205px;border-radius:50%;transform-style:preserve-3d;filter:drop-shadow(0 25px 20px rgba(0,0,0,.28));transition:transform .6s cubic-bezier(.2,.8,.2,1)}
-.convergence-plan:is(:hover,.is-touch-active) .convergence-product{transform:translateY(-12px) rotateY(15deg) rotateX(-8deg)}
-.convergence-plan:is(:hover,.is-touch-active) .convergence-product-aura{transform:scale(1.3);opacity:1}
+.convergence-plan:not(.is-touch-dismissed):is(:hover,.is-touch-active) .convergence-product{transform:translateY(-12px) rotateY(15deg) rotateX(-8deg)}
+.convergence-plan:not(.is-touch-dismissed):is(:hover,.is-touch-active) .convergence-product-aura{transform:scale(1.3);opacity:1}
 .convergence-product-world{background:radial-gradient(circle at 28% 22%,#fff 0 3%,#e8fff7 8%,#a8eddb 20%,#6559b9 48%,#232d66 78%,#071426 100%);box-shadow:inset -28px -24px 38px #09132d,0 0 42px rgba(139,240,208,.35)}
 .convergence-product-world:before{content:"";position:absolute;inset:16% -18%;border:13px solid #d5f8e9;border-left-color:#7c72c7;border-bottom-color:#1a3352;border-radius:50%;transform:rotate(-25deg) rotateX(63deg)}
 .convergence-product-world i{position:absolute;left:15%;top:21%;width:24%;height:13%;border-radius:50%;background:#fff;filter:blur(14px)}
@@ -105,7 +105,7 @@
 .convergence-product-void:before{content:"";position:absolute;inset:-28% -14%;border:16px solid #c8c0ff;border-left-color:#6f79a9;border-bottom-color:#fff0;border-radius:50%;transform:rotate(-25deg) rotateX(65deg);filter:drop-shadow(0 0 13px rgba(139,240,208,.42))}
 .convergence-product-void:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#000 0 22%,transparent 27%)}
 .convergence-product-orbit{position:absolute;width:84%;height:25%;border:1px solid rgba(169,148,255,.58);border-radius:50%;transform:rotate(-24deg) rotateX(70deg);transition:width .5s,height .5s}
-.convergence-plan:is(:hover,.is-touch-active) .convergence-product-orbit{width:96%;height:29%}
+.convergence-plan:not(.is-touch-dismissed):is(:hover,.is-touch-active) .convergence-product-orbit{width:96%;height:29%}
 .orbit-2{border-color:rgba(255,152,126,.54);transform:rotate(28deg) rotateX(68deg)}
 .orbit-3{border-color:rgba(139,240,208,.6);transform:rotate(-38deg) rotateX(68deg)}
 .orbit-4{border-color:rgba(169,148,255,.78);border-style:dashed;transform:rotate(54deg) rotateX(68deg)}
@@ -234,7 +234,7 @@
 .convergence-site .convergence-product-stage .convergence-legacy-art .art-caption{
   bottom:5px!important;color:#9da6c2!important;font-size:7px!important;letter-spacing:.14em!important
 }
-.convergence-plan:is(:hover,.is-touch-active) .convergence-legacy-art .art-caption{color:var(--c-mint)!important}
+.convergence-plan:not(.is-touch-dismissed):is(:hover,.is-touch-active) .convergence-legacy-art .art-caption{color:var(--c-mint)!important}
 .convergence-site .convergence-product-stage .singularity-system{width:190px;height:155px}
 @media(max-width:640px){
   .convergence-site .convergence-product-stage .convergence-legacy-art .art-caption{font-size:6px!important}
@@ -353,7 +353,7 @@
   border:1px solid rgba(255,236,184,.98);
   box-shadow:0 0 12px rgba(255,173,94,.58);
 }
-.convergence-site .convergence-plan-planet:is(:hover,.is-touch-active) .planet-cutaway .planet-sphere-shell{
+.convergence-site .convergence-plan-planet:not(.is-touch-dismissed):is(:hover,.is-touch-active) .planet-cutaway .planet-sphere-shell{
   opacity:0;
   transform:scale(.76);
   filter:blur(3px);
@@ -464,7 +464,7 @@
   border-radius:50%!important;
   background:linear-gradient(145deg,rgba(255,255,255,.16),transparent 43%,rgba(4,16,39,.2))!important;
 }
-.convergence-site .convergence-plan-planet:is(:hover,.is-touch-active) .planet-cutaway .planet-sphere-shell,
+.convergence-site .convergence-plan-planet:not(.is-touch-dismissed):is(:hover,.is-touch-active) .planet-cutaway .planet-sphere-shell,
 .convergence-site .convergence-plan-planet:focus-within .planet-cutaway .planet-sphere-shell{
   display:none!important;
   opacity:0!important;
@@ -495,7 +495,7 @@
   pointer-events:none;
   transition:transform 1s ease,border-color .35s ease,box-shadow .35s ease!important;
 }
-.convergence-site .convergence-plan-planet:is(:hover,.is-touch-active) .mini-orbit{
+.convergence-site .convergence-plan-planet:not(.is-touch-dismissed):is(:hover,.is-touch-active) .mini-orbit{
   z-index:4!important;
   border-color:rgba(255,190,135,.98)!important;
   box-shadow:
@@ -593,8 +593,8 @@
   opacity:0!important;
   visibility:hidden!important;
 }
-.convergence-site .convergence-plan-giant:is(:hover,.is-touch-active) .giant-system .gas-particle-field,
-.convergence-site .convergence-plan-giant:is(:hover,.is-touch-active) .giant-system .gas-particle{
+.convergence-site .convergence-plan-giant:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .gas-particle-field,
+.convergence-site .convergence-plan-giant:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .gas-particle{
   animation:none!important;
 }
 @media(max-width:640px){
@@ -613,7 +613,7 @@
 
 /* CONVERGENCE ASTEROIDS — irregular faceted rocks, accretion and a molten collision remnant. */
 .convergence-site .convergence-plan-asteroids{background:linear-gradient(145deg,#30202a,#171725 72%,#101421)}
-.convergence-site .convergence-plan-asteroids:is(:hover,.is-touch-active){border-color:rgba(255,126,91,.64);box-shadow:0 35px 82px rgba(0,0,0,.4),0 0 42px rgba(255,91,61,.1)}
+.convergence-site .convergence-plan-asteroids:not(.is-touch-dismissed):is(:hover,.is-touch-active){border-color:rgba(255,126,91,.64);box-shadow:0 35px 82px rgba(0,0,0,.4),0 0 42px rgba(255,91,61,.1)}
 .convergence-site .convergence-plan-asteroids .convergence-plan-details h3{color:#ffe1d0}
 .convergence-site .convergence-plan-asteroids .convergence-plan-details p{color:#c4aeb1}
 .convergence-site .convergence-plan-asteroids .convergence-price strong{color:#ffe7da}
