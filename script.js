@@ -531,6 +531,10 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
       if (singularityHovered) stopSingularityScene();
       else startSingularityScene();
     });
+    singularityCard.addEventListener('focusin', startSingularityScene);
+    singularityCard.addEventListener('focusout', event => {
+      if (!event.relatedTarget || !singularityCard.contains(event.relatedTarget)) stopSingularityScene();
+    });
     singularityCard.addEventListener('nothing:scene-close', stopSingularityScene);
   } else {
     singularityCard.addEventListener('pointerenter', startSingularityScene);
