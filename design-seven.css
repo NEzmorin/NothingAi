@@ -768,3 +768,20 @@
   .convergence-site .asteroid-system.is-live:after{display:none}
   .convergence-site .asteroid-impact-pop{animation:none;opacity:0}
 }
+
+
+/* Asteroid formation reset: short, light burst back into the original rocks. */
+.convergence-site .asteroid-system{touch-action:manipulation}
+.convergence-site .asteroid-system.is-returning .asteroid-rock{
+  z-index:4;will-change:left,top,transform,opacity;transition:none!important;
+}
+.convergence-site .asteroid-system.is-returning .asteroid-protoplanet,
+.convergence-site .asteroid-system.is-returning .asteroid-satellite,
+.convergence-site .asteroid-system.is-returning .asteroid-debris{
+  will-change:left,top,transform,opacity;transition:none!important;
+}
+.convergence-site .asteroid-system.is-returning .asteroid-impact-pop{animation:none!important;opacity:0}
+@media(pointer:coarse){
+  .convergence-site .convergence-plan-asteroids{cursor:pointer}
+  .convergence-site .convergence-plan-asteroids:focus-visible{outline:2px solid rgba(255,166,126,.8);outline-offset:4px}
+}
