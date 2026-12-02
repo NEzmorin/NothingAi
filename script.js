@@ -1026,7 +1026,7 @@ document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEac
     moon.style.setProperty('filter', lightMode ? 'none' : 'drop-shadow(0 0 8px rgba(255,108,65,.48))', 'important');
     moon.style.left = '50%';
     moon.style.top = '50%';
-    moon.style.transform = 'translate(-50%,-50%) translate3d(' + (x-center.x + 'px,' + (y-center.y) + 'px,0) rotate(19deg) scale(1)';
+    moon.style.transform = 'translate(-50%,-50%) translate3d(' + (x-center.x) + 'px,' + (y-center.y) + 'px,0) rotate(19deg) scale(1)';
   }
 
   const shardShapes = [
