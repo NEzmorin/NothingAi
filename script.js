@@ -95,6 +95,55 @@ if (!reduceMotion && 'IntersectionObserver' in window) {
 // Letter orbit: pointer-reactive letters with explicit word gaps.
 const orbitSelector = '.hero h1, .intro h2, .plans h2, .manifesto-big, .final-cta h2, .nav-links a, .nav-cta, .button, .plan-link, .arrow-link, .text-link, .rebuilt-hero-title, .rebuilt-section-title, .rebuilt-manifesto-title, .rebuilt-nav a, .rebuilt-action, .rebuilt-tier-link, .orbit-hero-title, .orbit-section-head h2, .orbit-story h2, .orbit-final h2, .orbit-header nav a, .orbit-button, .orbit-plan-cta, .objects-hero-title, .object-intro h2, .object-products-head h2, .object-statement h2, .object-header nav a, .object-hero-cta, .objects-plan>a, .monolith-hero-title, .monolith-range-intro h2, .monolith-principle h2, .monolith-end h2, .monolith-header nav a, .monolith-hero-cta, .monolith-buy a, .aurora-hero-title, .aurora-membership-heading h2, .aurora-principle h2, .aurora-close h2, .aurora-header nav a, .aurora-header-cta, .aurora-primary-action, .aurora-plan-link, .convergence-title, .convergence-membership-head h2, .convergence-about h2, .convergence-close h2, .convergence-header nav a, .convergence-header-cta, .convergence-primary, .convergence-plan-action';
 const hasFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+const mobileModeQuery = window.matchMedia('(max-width: 760px), (pointer: coarse), (hover: none)');
+function syncDeviceMode() {
+  const mode = mobileModeQuery.matches ? 'mobile' : 'desktop';
+  document.documentElement.dataset.deviceMode = mode;
+  document.body?.classList.toggle('phone-mode', mode === 'mobile');
+}
+syncDeviceMode();
+mobileModeQuery.addEventListener?.('change', syncDeviceMode);
+
+// On touch screens, tap a product card to reveal its scene; tap another card
+// (or tap the active card again) to switch/close it. Buy/navigation links stay native.
+if (mobileModeQuery.matches) {
+  const touchSceneSelector = [
+    '.planet-card', '.giant-card', '.star-card', '.black-card',
+    '.orbit-plan', '.objects-plan', '.monolith-plan', '.aurora-plan',
+    '.convergence-plan:not(.convergence-plan-asteroids)'
+  ].join(',');
+  const touchCards = [...document.querySelectorAll(touchSceneSelector)];
+  function clearTouchScenes(except = null) {
+    touchCards.forEach(item => {
+      if (item === except) return;
+      item.classList.remove('is-touch-active');
+      item.setAttribute('aria-expanded', 'false');
+    });
+  }
+  touchCards.forEach(card => {
+    card.tabIndex = card.tabIndex < 0 ? 0 : card.tabIndex;
+    card.setAttribute('aria-expanded', 'false');
+    card.addEventListener('click', event => {
+      if (event.target.closest('a,button,input,select,textarea')) return;
+      const shouldOpen = !card.classList.contains('is-touch-active');
+      clearTouchScenes(card);
+      card.classList.toggle('is-touch-active', shouldOpen);
+      card.setAttribute('aria-expanded', String(shouldOpen));
+    });
+    card.addEventListener('keydown', event => {
+      if ((event.key === 'Enter' || event.key === ' ') && !event.target.closest('a,button')) {
+        event.preventDefault();
+        const shouldOpen = !card.classList.contains('is-touch-active');
+        clearTouchScenes(card);
+        card.classList.toggle('is-touch-active', shouldOpen);
+        card.setAttribute('aria-expanded', String(shouldOpen));
+      }
+    });
+  });
+  document.addEventListener('click', event => {
+    if (!event.target.closest(touchSceneSelector)) clearTouchScenes();
+  });
+}
 if (!reduceMotion && hasFinePointer) {
   document.querySelectorAll(orbitSelector).forEach(el => {
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
@@ -462,15 +511,27 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
     }, delay);
   }
 
-  singularityCard.addEventListener('pointerenter', () => {
+  function startSingularityScene() {
     if (singularityHovered) return;
     singularityHovered = true;
-    scheduleCapture(randomBetween(650, 1400));
-  });
-  singularityCard.addEventListener('pointerleave', () => {
+    singularityCard.classList.add('is-touch-active');
+    scheduleCapture(randomBetween(420, 850));
+  }
+  function stopSingularityScene() {
     singularityHovered = false;
+    singularityCard.classList.remove('is-touch-active');
     window.clearTimeout(nextCaptureTimer);
-  });  }
+  }
+  if (mobileModeQuery.matches) {
+    singularityCard.addEventListener('click', event => {
+      if (event.target.closest('a,button')) return;
+      if (singularityHovered) stopSingularityScene();
+      else startSingularityScene();
+    });
+  } else {
+    singularityCard.addEventListener('pointerenter', startSingularityScene);
+    singularityCard.addEventListener('pointerleave', stopSingularityScene);
+  }  }
 });
 
 
