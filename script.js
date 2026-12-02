@@ -834,6 +834,8 @@ document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEac
   const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
   const lerp=(a,b,t)=>a+(b-a)*t;
   const smooth=t=>t*t*(3-2*t);
+  // Keep easing local to this IIFE; the neighbouring planet demo has its own scoped helper.
+  const easeOut=t=>1-Math.pow(1-t,3);
   const wrapAngle=a=>Math.atan2(Math.sin(a),Math.cos(a));
 
   let raf=0,active=false,startedAt=performance.now(),lastFrame=startedAt;
@@ -972,7 +974,8 @@ document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEac
       const dirX=Math.cos(a),dirY=Math.sin(a);
       const vxOut=vx*.24+dirX*speed-dirY*tangent;
       const vyOut=vy*.24+dirY*speed+dirX*tangent;
-      createDebrisPiece(x+dirX*2,y+dirY*2,vxOut,vyOut,collisions*17+k,angle,k<3);
+      // Register every shard with the live integrator. DOM-only shards never move after impact.
+      debris.push(createDebrisPiece(x+dirX*2,y+dirY*2,vxOut,vyOut,collisions*17+k,angle,k<3));
     }
   }
 
