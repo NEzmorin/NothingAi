@@ -800,3 +800,117 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
     if(!event.relatedTarget||!card.contains(event.relatedTarget))leave();
   });
 })();
+
+/* Convergence asteroid belt: quiet orbital drift, accelerating accretion, one captured moon. */
+document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEach(system => {
+  const card=system.closest('.convergence-plan-asteroids');
+  const rocks=[...system.querySelectorAll('.asteroid-rock')];
+  const world=system.querySelector('.asteroid-protoplanet');
+  const moon=system.querySelector('.asteroid-satellite');
+  if(!card||!rocks.length||!world||!moon)return;
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const specs=[
+    {a:.05,rx:113,ry:70,speed:.24,size:1.0},
+    {a:.78,rx:100,ry:81,speed:-.19,size:.9},
+    {a:1.56,rx:119,ry:61,speed:.28,size:1.04},
+    {a:2.28,rx:105,ry:74,speed:-.22,size:.84},
+    {a:3.04,rx:116,ry:66,speed:.2,size:.96},
+    {a:3.78,rx:102,ry:83,speed:-.25,size:1.12},
+    {a:4.53,rx:120,ry:72,speed:.17,size:.8},
+    {a:5.36,rx:108,ry:59,speed:-.27,size:.92}
+  ];
+  const start=performance.now();
+  let hovering=false,collided=false,raf=0,hoverStart=0;
+  const center={x:150,y:110};
+  const missIndex=6;
+  function placeRock(i,t){
+    const spec=specs[i],rock=rocks[i];
+    const angle=spec.a+spec.speed*t;
+    const x=center.x+Math.cos(angle)*spec.rx;
+    const y=center.y+Math.sin(angle)*spec.ry;
+    rock.style.left=x+'px';
+    rock.style.top=y+'px';
+    rock.style.transform='translate(-50%,-50%) rotate('+(t*spec.speed*42+i*37)+'deg) scale('+spec.size+')';
+  }
+  function tick(now){
+    const seconds=(now-start)/1000;
+    const elapsed=hovering?(now-hoverStart)/1000:0;
+    rocks.forEach((rock,i)=>{
+      const spec=specs[i];
+      if(!hovering){
+        placeRock(i,seconds);
+        rock.style.opacity='1';
+        return;
+      }
+      if(collided){
+        rock.style.opacity='0';
+        return;
+      }
+      const delay=i*.115;
+      const p=Math.max(0,Math.min(1,(elapsed-delay)/1.12));
+      if(i===missIndex){
+        const angle=spec.a+spec.speed*seconds;
+        const x=center.x+Math.cos(angle)*spec.rx;
+        const y=center.y+Math.sin(angle)*spec.ry;
+        const orbitAngle=angle+Math.PI*1.4*p;
+        const radius=spec.rx*(1-.48*p);
+        rock.style.left=(x+(center.x+Math.cos(orbitAngle)*radius-x)*p)+'px';
+        rock.style.top=(y+(center.y+Math.sin(orbitAngle)*radius*.72-y)*p)+'px';
+        rock.style.transform='translate(-50%,-50%) rotate('+(seconds*90+i*37)+'deg) scale('+(spec.size*(1-.28*p)) +')';
+        rock.style.opacity='1';
+      }else{
+        const angle=spec.a+spec.speed*seconds;
+        const x=center.x+Math.cos(angle)*spec.rx;
+        const y=center.y+Math.sin(angle)*spec.ry;
+        const pull=1-Math.pow(1-p,2.4);
+        const wobble=Math.sin(p*Math.PI*3+i*1.7)*(1-p)*12;
+        rock.style.left=(x+(center.x-x)*pull+Math.cos(angle+1.2)*wobble)+'px';
+        rock.style.top=(y+(center.y-y)*pull+Math.sin(angle+1.2)*wobble)+'px';
+        rock.style.transform='translate(-50%,-50%) rotate('+(seconds*spec.speed*180+i*57+p*220)+'deg) scale('+(spec.size*(1-.32*pull))+')';
+        rock.style.opacity=String(1-.28*pull);
+      }
+    });
+    if(hovering&&!collided&&elapsed>2.02){
+      collided=true;
+      system.classList.add('is-colliding');
+      rocks.forEach((rock,i)=>{if(i!==missIndex)rock.style.opacity='0';});
+      const satellite=rocks[missIndex];
+      satellite.style.opacity='0';
+      // The escaped fragment is caught into a close orbit after the main body forms.
+      window.setTimeout(()=>{moon.style.opacity='1';},1050);
+    }
+    if(collided){
+      const angle=seconds*.72;
+      const rx=75,ry=48;
+      moon.style.left=(center.x+Math.cos(angle)*rx)+'px';
+      moon.style.top=(center.y+Math.sin(angle)*ry)+'px';
+      moon.style.transform='translate(-50%,-50%) rotate('+(angle*180/Math.PI+25)+'deg) scale(1)';
+    }
+    raf=requestAnimationFrame(tick);
+  }
+  function enter(){
+    if(reduced||hovering)return;
+    hovering=true;collided=false;hoverStart=performance.now();
+    system.classList.remove('is-colliding');
+    world.style.opacity='0';world.style.transform='translate(-50%,-50%) scale(.12) rotate(-18deg)';
+    moon.style.opacity='0';moon.style.left='50%';moon.style.top='50%';
+    rocks.forEach(rock=>{rock.style.opacity='1';});
+  }
+  function leave(){
+    hovering=false;collided=false;
+    system.classList.remove('is-colliding');
+    world.style.opacity='0';world.style.transform='translate(-50%,-50%) scale(.12) rotate(-18deg)';
+    moon.style.opacity='0';moon.style.left='50%';moon.style.top='50%';
+    rocks.forEach((rock,i)=>{rock.style.opacity='1';placeRock(i,(performance.now()-start)/1000);});
+  }
+  card.addEventListener('pointerenter',enter);
+  card.addEventListener('pointerleave',leave);
+  card.addEventListener('focusin',enter);
+  card.addEventListener('focusout',event=>{if(!event.relatedTarget||!card.contains(event.relatedTarget))leave();});
+  if(!reduced){
+    const frame=now=>{tick(now);};
+    raf=requestAnimationFrame(frame);
+  }else{
+    rocks.forEach((rock,i)=>placeRock(i,0));
+  }
+});
