@@ -11,9 +11,10 @@ const experienceViews = {
   '7': document.querySelector('#experience-convergence')
 };
 const experienceTabs = [...document.querySelectorAll('[data-design-target]')];
+const mobileModeQuery = window.matchMedia('(max-width: 760px), (pointer: coarse), (hover: none)');
 let preferredExperience = '1';
 try {
-  preferredExperience = window.localStorage.getItem('nothing-ai-design-mode') || '1';
+  preferredExperience = mobileModeQuery.matches ? '7' : (window.localStorage.getItem('nothing-ai-design-mode') || '1');
 } catch (error) {
   // The tabs remain usable when browser storage is restricted.
 }
@@ -96,14 +97,18 @@ if (!reduceMotion && 'IntersectionObserver' in window) {
 // Letter orbit: pointer-reactive letters with explicit word gaps.
 const orbitSelector = '.hero h1, .intro h2, .plans h2, .manifesto-big, .final-cta h2, .nav-links a, .nav-cta, .button, .plan-link, .arrow-link, .text-link, .rebuilt-hero-title, .rebuilt-section-title, .rebuilt-manifesto-title, .rebuilt-nav a, .rebuilt-action, .rebuilt-tier-link, .orbit-hero-title, .orbit-section-head h2, .orbit-story h2, .orbit-final h2, .orbit-header nav a, .orbit-button, .orbit-plan-cta, .objects-hero-title, .object-intro h2, .object-products-head h2, .object-statement h2, .object-header nav a, .object-hero-cta, .objects-plan>a, .monolith-hero-title, .monolith-range-intro h2, .monolith-principle h2, .monolith-end h2, .monolith-header nav a, .monolith-hero-cta, .monolith-buy a, .aurora-hero-title, .aurora-membership-heading h2, .aurora-principle h2, .aurora-close h2, .aurora-header nav a, .aurora-header-cta, .aurora-primary-action, .aurora-plan-link, .convergence-title, .convergence-membership-head h2, .convergence-about h2, .convergence-close h2, .convergence-header nav a, .convergence-header-cta, .convergence-primary, .convergence-plan-action';
 const hasFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-const mobileModeQuery = window.matchMedia('(max-width: 760px), (pointer: coarse), (hover: none)');
 function syncDeviceMode() {
   const mode = mobileModeQuery.matches ? 'mobile' : 'desktop';
   document.documentElement.dataset.deviceMode = mode;
   document.body?.classList.toggle('phone-mode', mode === 'mobile');
 }
 syncDeviceMode();
-mobileModeQuery.addEventListener?.('change', syncDeviceMode);
+mobileModeQuery.addEventListener?.('change', () => {
+  syncDeviceMode();
+  if (mobileModeQuery.matches && document.documentElement.getAttribute('data-design-mode') !== '7') {
+    setExperienceMode('7', false, true);
+  }
+});
 
 // Design 07 mobile scenes are activated automatically by stage visibility (see bottom of file).
 if (!reduceMotion && hasFinePointer) {
@@ -1425,10 +1430,29 @@ document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEac
   if(!stages.length)return;
   const ratios=new Map(stages.map(stage=>[stage,0]));
   let activeCard=null;
+  let cycleTimer=0;
+  function clearCycle(){window.clearTimeout(cycleTimer);cycleTimer=0;}
+  function scheduleVisualLoop(card){
+    if(!card || !card.matches('.convergence-plan-planet,.convergence-plan-star'))return;
+    const visibleTime=card.classList.contains('convergence-plan-star')?4300:4100;
+    cycleTimer=window.setTimeout(()=>{
+      if(activeCard!==card)return;
+      card.classList.add('is-touch-dismissed');
+      card.classList.remove('is-mobile-playing');
+      cycleTimer=window.setTimeout(()=>{
+        if(activeCard!==card)return;
+        card.classList.remove('is-touch-dismissed');
+        card.classList.add('is-mobile-playing');
+        scheduleVisualLoop(card);
+      },950);
+    },visibleTime);
+  }
   function pauseActive(){
     if(!activeCard)return;
-    activeCard.classList.remove('is-mobile-playing');
+    clearCycle();
     activeCard.dispatchEvent(new Event('nothing:scene-pause'));
+    activeCard.classList.remove('is-mobile-playing');
+    activeCard.classList.add('is-touch-dismissed');
     activeCard=null;
   }
   function updateActive(){
@@ -1455,8 +1479,10 @@ document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEac
     pauseActive();
     if(best && bestScore>.13){
       activeCard=best;
+      activeCard.classList.remove('is-touch-dismissed');
       activeCard.classList.add('is-mobile-playing');
       activeCard.dispatchEvent(new Event('nothing:scene-play'));
+      scheduleVisualLoop(activeCard);
     }
   }
   const observer=new IntersectionObserver(entries=>{
