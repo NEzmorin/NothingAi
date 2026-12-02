@@ -1329,8 +1329,10 @@ document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEac
     raf = requestAnimationFrame(returnFrame);
   }
 
+  let lastIdlePaint = 0;
   function idleFrame(now) {
-    if (!active && !returning) {
+    if (!active && !returning && (!frameInterval || now - lastIdlePaint >= frameInterval)) {
+      lastIdlePaint = now;
       const seconds = (now - startedAt) / 1000;
       rocks.forEach((rock, i) => {
         const position = idlePosition(i, seconds);
