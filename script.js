@@ -112,7 +112,7 @@ if (mobileModeQuery.matches) {
     '.orbit-plan', '.objects-plan', '.monolith-plan', '.aurora-plan',
     '.convergence-plan:not(.convergence-plan-asteroids)', '.convergence-plan-asteroids'
   ].join(',');
-  const touchCards = [...document.querySelectorAll(touchSceneSelector)];
+  const touchCards = [...new Set(document.querySelectorAll(touchSceneSelector))];
   function clearTouchScenes(except = null) {
     touchCards.forEach(item => {
       if (item === except) return;
