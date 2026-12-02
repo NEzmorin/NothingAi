@@ -869,15 +869,21 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
       if(event.target.closest('a,button'))return;
       if(active)leave();else enter();
     });
+    card.addEventListener('keydown',event=>{
+      if(event.key==='Enter'||event.key===' '){
+        event.preventDefault();
+        if(active)leave();else enter();
+      }
+    });
     card.addEventListener('nothing:scene-close',leave);
   } else {
     card.addEventListener('pointerenter',enter);
     card.addEventListener('pointerleave',leave);
+    card.addEventListener('focusin',enter);
+    card.addEventListener('focusout',event=>{
+      if(!event.relatedTarget||!card.contains(event.relatedTarget))leave();
+    });
   }
-  card.addEventListener('focusin',enter);
-  card.addEventListener('focusout',event=>{
-    if(!event.relatedTarget||!card.contains(event.relatedTarget))leave();
-  });
 })();
 
 /* Convergence asteroid belt — compact, responsive accretion simulation. */
