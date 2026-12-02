@@ -118,6 +118,7 @@ if (mobileModeQuery.matches) {
       if (item === except) return;
       if (item.classList.contains('is-touch-active')) {
         item.dispatchEvent(new Event('nothing:scene-close'));
+        item.classList.add('is-touch-dismissed');
       }
       item.classList.remove('is-touch-active');
       item.setAttribute('aria-expanded', 'false');
@@ -131,6 +132,7 @@ if (mobileModeQuery.matches) {
       const shouldOpen = !card.classList.contains('is-touch-active');
       clearTouchScenes(card);
       card.classList.toggle('is-touch-active', shouldOpen);
+      card.classList.toggle('is-touch-dismissed', !shouldOpen);
       card.setAttribute('aria-expanded', String(shouldOpen));
     });
     card.addEventListener('keydown', event => {
