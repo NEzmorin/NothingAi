@@ -710,3 +710,61 @@
   .convergence-site .asteroid-system.is-colliding .asteroid-protoplanet{opacity:1;transform:translate(-50%,-50%) scale(1)}
   .convergence-site .asteroid-system.is-colliding .asteroid-satellite{opacity:1;transform:translate(58px,-49px) scale(1)}
 }
+
+
+/* Live asteroid mechanics: physical-looking fragments, impacts and moon accretion. */
+.convergence-site .asteroid-system.is-live .asteroid-trails{opacity:.9}
+.convergence-site .asteroid-system.is-live:after{
+  content:"";position:absolute;left:50%;top:50%;width:206px;height:148px;
+  border:1px solid rgba(223,172,141,.27);border-radius:50%;
+  transform:translate(-50%,-50%) rotate(-18deg);
+  box-shadow:0 0 12px rgba(255,111,72,.12),inset 0 0 12px rgba(255,111,72,.05);
+  pointer-events:none;z-index:1;
+}
+.convergence-site .asteroid-system.is-live .asteroid-rock{z-index:4;will-change:left,top,transform,opacity}
+.convergence-site .asteroid-debris-layer{
+  position:absolute;inset:0;width:100%;height:100%;
+  overflow:visible;pointer-events:none;z-index:2;
+}
+.convergence-site .asteroid-debris{
+  position:absolute;left:150px;top:110px;display:block;
+  min-width:2px;min-height:2px;opacity:0;
+  border:1px solid rgba(255,204,158,.25);
+  transform:translate(-50%,-50%);
+  filter:drop-shadow(0 0 3px rgba(255,109,65,.42));
+  will-change:left,top,transform,opacity;
+}
+.convergence-site .asteroid-protoplanet{z-index:3;pointer-events:none}
+.convergence-site .asteroid-satellite{z-index:6;pointer-events:none;transform-origin:center}
+.convergence-site .asteroid-impact-pop{
+  position:absolute;left:50%;top:50%;width:12px;height:12px;z-index:5;
+  border-radius:50%;pointer-events:none;opacity:0;
+  background:radial-gradient(circle,#fff5d0 0 8%,#ffd18a 24%,#ff7549 54%,rgba(155,42,45,0) 76%);
+  box-shadow:0 0 18px 9px rgba(255,169,91,.75),0 0 48px 25px rgba(255,77,48,.52);
+  transform:translate(-50%,-50%) scale(.1);
+  animation:asteroid-live-impact .68s cubic-bezier(.12,.7,.18,1) forwards;
+}
+@keyframes asteroid-live-impact{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.1)}
+  14%{opacity:1;transform:translate(-50%,-50%) scale(1.5)}
+  46%{opacity:.85;transform:translate(-50%,-50%) scale(3.6)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(5.2)}
+}
+.convergence-site .asteroid-system.impact-pulse .asteroid-protoplanet{
+  filter:drop-shadow(0 0 22px rgba(255,95,53,.68)) brightness(1.25);
+}
+.convergence-site .asteroid-system.all-accreted .asteroid-protoplanet{
+  filter:drop-shadow(0 8px 10px rgba(0,0,0,.55)) drop-shadow(0 0 22px rgba(255,77,48,.42));
+}
+.convergence-site .asteroid-system .asteroid-satellite-svg{overflow:visible}
+.convergence-site .asteroid-system .satellite-body{
+  fill:#4b292c;stroke:#e58a65;stroke-width:2.3;
+}
+.convergence-site .asteroid-system .satellite-facet{fill:#bd684d;stroke:#f2b080}
+.convergence-site .asteroid-system .satellite-crack{
+  stroke:#ffb06a;stroke-width:2.9;filter:drop-shadow(0 0 4px #ff593b);
+}
+@media(prefers-reduced-motion:reduce){
+  .convergence-site .asteroid-system.is-live:after{display:none}
+  .convergence-site .asteroid-impact-pop{animation:none;opacity:0}
+}
