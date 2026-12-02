@@ -283,3 +283,11 @@ html[data-device-mode="mobile"] .monolith-header-index{
     transition-duration:.01ms!important;
   }
 }
+
+
+/* Phone-first Convergence: show the selected final experience only, no design picker. */
+@media(max-width:760px),(pointer:coarse),(hover:none){
+  html[data-device-mode="mobile"] .experience-switcher{display:none!important}
+  html[data-device-mode="mobile"] body{padding-bottom:env(safe-area-inset-bottom)!important}
+  html[data-device-mode="mobile"] #experience-convergence{display:block!important}
+}
