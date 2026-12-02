@@ -1,0 +1,285 @@
+/* NOTHING AI — unified phone mode for all seven independent design systems.
+   Layout is selected automatically from viewport width and touch capability.
+   The artwork itself remains the same; only its presentation and input model adapt. */
+
+html[data-device-mode="mobile"]{
+  scroll-padding-top:16px;
+  scroll-padding-bottom:calc(92px + env(safe-area-inset-bottom));
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+}
+html[data-device-mode="mobile"] body{
+  padding-bottom:calc(88px + env(safe-area-inset-bottom));
+  overflow-x:hidden;
+  overscroll-behavior-x:none;
+}
+html[data-device-mode="mobile"] img,
+html[data-device-mode="mobile"] svg{max-width:100%}
+html[data-device-mode="mobile"] button,
+html[data-device-mode="mobile"] a,
+html[data-device-mode="mobile"] [role="button"]{
+  -webkit-tap-highlight-color:transparent;
+}
+html[data-device-mode="mobile"] .experience-switcher{
+  position:fixed!important;
+  top:auto!important;
+  right:10px!important;
+  bottom:calc(9px + env(safe-area-inset-bottom))!important;
+  left:10px!important;
+  z-index:1200!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:3px!important;
+  width:auto!important;
+  max-width:none!important;
+  min-height:56px!important;
+  padding:6px!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  border:1px solid rgba(255,255,255,.16)!important;
+  border-radius:16px!important;
+  background:rgba(9,12,21,.94)!important;
+  box-shadow:0 12px 36px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.07)!important;
+  backdrop-filter:blur(22px) saturate(1.35)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(1.35)!important;
+  scrollbar-width:none;
+  overscroll-behavior-x:contain;
+}
+html[data-device-mode="mobile"] .experience-switcher::-webkit-scrollbar{display:none}
+html[data-device-mode="mobile"] .experience-switcher-label{display:none!important}
+html[data-device-mode="mobile"] .experience-switcher button{
+  flex:1 0 37px!important;
+  justify-content:center!important;
+  gap:0!important;
+  min-width:37px!important;
+  min-height:42px!important;
+  padding:0 5px!important;
+  border-radius:10px!important;
+  font:500 10px 'DM Mono',monospace!important;
+  letter-spacing:.04em!important;
+  scroll-snap-align:center;
+}
+html[data-device-mode="mobile"] .experience-switcher button span{
+  display:inline!important;
+  color:inherit!important;
+  font:500 10px 'DM Mono',monospace!important;
+}
+html[data-device-mode="mobile"] .experience-switcher button b{display:none!important}
+html[data-device-mode="mobile"] .experience-switcher button.is-active{
+  color:#10131b!important;
+  background:#a994ff!important;
+  border-color:#a994ff!important;
+  box-shadow:0 0 18px rgba(169,148,255,.22)!important;
+}
+html[data-device-mode="mobile"] .experience-switcher button:focus-visible{
+  outline:2px solid white!important;
+  outline-offset:2px!important;
+}
+
+/* Compact shared card controls and keep illustrations visible without hover. */
+html[data-device-mode="mobile"] .plan-card,
+html[data-device-mode="mobile"] .orbit-plan,
+html[data-device-mode="mobile"] .objects-plan,
+html[data-device-mode="mobile"] .monolith-plan,
+html[data-device-mode="mobile"] .aurora-plan,
+html[data-device-mode="mobile"] .convergence-plan{
+  -webkit-tap-highlight-color:transparent;
+  touch-action:pan-y;
+  scroll-margin-top:18px;
+}
+html[data-device-mode="mobile"] .plan-card:focus-visible,
+html[data-device-mode="mobile"] .orbit-plan:focus-visible,
+html[data-device-mode="mobile"] .objects-plan:focus-visible,
+html[data-device-mode="mobile"] .monolith-plan:focus-visible,
+html[data-device-mode="mobile"] .aurora-plan:focus-visible,
+html[data-device-mode="mobile"] .convergence-plan:focus-visible{
+  outline:2px solid rgba(169,148,255,.9);
+  outline-offset:3px;
+}
+html[data-device-mode="mobile"] .plan-card.is-touch-active,
+html[data-device-mode="mobile"] .orbit-plan.is-touch-active,
+html[data-device-mode="mobile"] .objects-plan.is-touch-active,
+html[data-device-mode="mobile"] .monolith-plan.is-touch-active,
+html[data-device-mode="mobile"] .aurora-plan.is-touch-active,
+html[data-device-mode="mobile"] .convergence-plan.is-touch-active{
+  border-color:rgba(169,148,255,.62);
+}
+
+/* Header rows: remove the old top-switcher clearance and give navigation its own line. */
+html[data-device-mode="mobile"] .rebuilt-site .rebuilt-header,
+html[data-device-mode="mobile"] .orbit-showroom .orbit-header,
+html[data-device-mode="mobile"] .object-gallery .object-header,
+html[data-device-mode="mobile"] .monolith-site .monolith-header,
+html[data-device-mode="mobile"] .aurora-site .aurora-header,
+html[data-device-mode="mobile"] .convergence-site .convergence-header{
+  position:relative!important;
+  top:auto!important;
+  min-height:0!important;
+  height:auto!important;
+  padding:17px 18px 13px!important;
+  gap:12px!important;
+}
+html[data-device-mode="mobile"] .rebuilt-site .rebuilt-nav,
+html[data-device-mode="mobile"] .orbit-showroom .orbit-header nav,
+html[data-device-mode="mobile"] .object-gallery .object-header nav,
+html[data-device-mode="mobile"] .monolith-site .monolith-header nav,
+html[data-device-mode="mobile"] .aurora-site .aurora-header nav,
+html[data-device-mode="mobile"] .convergence-site .convergence-header nav{
+  order:3!important;
+  display:flex!important;
+  flex:1 0 100%!important;
+  width:100%!important;
+  justify-content:space-between!important;
+  gap:9px!important;
+  margin:7px 0 0!important;
+  padding-top:11px!important;
+  border-top:1px solid currentColor!important;
+  border-color:rgba(180,190,210,.18)!important;
+}
+html[data-device-mode="mobile"] .rebuilt-site .rebuilt-nav a,
+html[data-device-mode="mobile"] .orbit-showroom .orbit-header nav a,
+html[data-device-mode="mobile"] .object-gallery .object-header nav a,
+html[data-device-mode="mobile"] .monolith-site .monolith-header nav a,
+html[data-device-mode="mobile"] .aurora-site .aurora-header nav a,
+html[data-device-mode="mobile"] .convergence-site .convergence-header nav a{
+  font-size:8px!important;
+  letter-spacing:.055em!important;
+  white-space:nowrap!important;
+}
+html[data-device-mode="mobile"] .rebuilt-header-link,
+html[data-device-mode="mobile"] .orbit-header-status,
+html[data-device-mode="mobile"] .monolith-header-index{
+  display:none!important;
+}
+
+/* Touch-first editorial rhythm. Avoid tiny columns and retain full-size object scenes. */
+@media(max-width:760px){
+  html[data-device-mode="mobile"] .hero{
+    min-height:680px;
+    padding:66px 20px 36px;
+  }
+  html[data-device-mode="mobile"] .hero-copy{width:100%;max-width:100%}
+  html[data-device-mode="mobile"] .hero h1{font-size:clamp(58px,16vw,90px);line-height:.88}
+  html[data-device-mode="mobile"] .cosmos-art{width:104vw;height:104vw;right:-28vw;top:67%;opacity:.54}
+  html[data-device-mode="mobile"] .section-pad{padding:74px 20px}
+  html[data-device-mode="mobile"] .intro-grid,
+  html[data-device-mode="mobile"] .manifesto-layout{grid-template-columns:1fr;gap:28px}
+  html[data-device-mode="mobile"] .plan-grid{grid-template-columns:1fr;gap:14px}
+  html[data-device-mode="mobile"] .plan-card{min-height:0;padding:20px 19px}
+  html[data-device-mode="mobile"] .plan-art{height:205px!important;overflow:visible!important}
+  html[data-device-mode="mobile"] .plan-desc{min-height:0;max-width:38ch;font-size:12px;line-height:1.65}
+  html[data-device-mode="mobile"] .plan-card ul{min-height:0}
+  html[data-device-mode="mobile"] .price{font-size:42px}
+  html[data-device-mode="mobile"] .specimen{height:205px;margin-top:44px}
+  html[data-device-mode="mobile"] .specimen-orb{width:118px;height:118px}
+  html[data-device-mode="mobile"] .specimen-meta{margin-left:10%;font-size:7px}
+  html[data-device-mode="mobile"] .specimen-caption{display:none}
+  html[data-device-mode="mobile"] .final-cta{min-height:510px;padding:76px 20px}
+  html[data-device-mode="mobile"] .final-cta h2{font-size:clamp(58px,15.5vw,92px)}
+  html[data-device-mode="mobile"] .ticker-track{min-width:max-content}
+  html[data-device-mode="mobile"] .rebuilt-hero-layout,
+  html[data-device-mode="mobile"] .orbit-hero,
+  html[data-device-mode="mobile"] .object-hero,
+  html[data-device-mode="mobile"] .monolith-hero,
+  html[data-device-mode="mobile"] .aurora-hero,
+  html[data-device-mode="mobile"] .convergence-hero{
+    overflow:hidden;
+  }
+  html[data-device-mode="mobile"] .orbit-product-grid,
+  html[data-device-mode="mobile"] .object-product-grid,
+  html[data-device-mode="mobile"] .monolith-products,
+  html[data-device-mode="mobile"] .aurora-plan-grid,
+  html[data-device-mode="mobile"] .convergence-plan-grid{
+    grid-template-columns:1fr!important;
+  }
+  html[data-device-mode="mobile"] .orbit-plan,
+  html[data-device-mode="mobile"] .objects-plan,
+  html[data-device-mode="mobile"] .monolith-plan,
+  html[data-device-mode="mobile"] .aurora-plan,
+  html[data-device-mode="mobile"] .convergence-plan{
+    min-height:0!important;
+    padding:20px 18px!important;
+  }
+  html[data-device-mode="mobile"] .orbit-object-wrap,
+  html[data-device-mode="mobile"] .objects-sculpture,
+  html[data-device-mode="mobile"] .monolith-product-visual,
+  html[data-device-mode="mobile"] .aurora-object-stage,
+  html[data-device-mode="mobile"] .convergence-product-stage{
+    min-height:235px!important;
+    height:245px!important;
+  }
+  html[data-device-mode="mobile"] .orbit-plan-info,
+  html[data-device-mode="mobile"] .objects-plan-bottom,
+  html[data-device-mode="mobile"] .aurora-plan-summary,
+  html[data-device-mode="mobile"] .convergence-plan-details{
+    align-items:flex-start!important;
+    flex-direction:column!important;
+    gap:12px!important;
+  }
+  html[data-device-mode="mobile"] .orbit-price,
+  html[data-device-mode="mobile"] .objects-price,
+  html[data-device-mode="mobile"] .aurora-price,
+  html[data-device-mode="mobile"] .convergence-price{text-align:left!important}
+  html[data-device-mode="mobile"] .orbit-plan ul,
+  html[data-device-mode="mobile"] .objects-plan ul,
+  html[data-device-mode="mobile"] .monolith-plan ul,
+  html[data-device-mode="mobile"] .aurora-plan ul,
+  html[data-device-mode="mobile"] .convergence-plan ul{
+    min-height:0!important;
+    gap:9px 14px!important;
+  }
+  html[data-device-mode="mobile"] .orbit-story,
+  html[data-device-mode="mobile"] .object-statement,
+  html[data-device-mode="mobile"] .monolith-principle,
+  html[data-device-mode="mobile"] .aurora-principle,
+  html[data-device-mode="mobile"] .convergence-about{
+    grid-template-columns:1fr!important;
+  }
+  html[data-device-mode="mobile"] .object-statement>p{grid-column:auto!important}
+  html[data-device-mode="mobile"] .rebuilt-tier-row{grid-template-columns:25px minmax(0,1fr) 76px 31px;gap:9px;padding:18px 6px}
+}
+
+/* Give the illustrated plan stages enough room on narrow phones; card geometry stays intact. */
+@media(max-width:430px){
+  html[data-device-mode="mobile"] .convergence-product-stage{height:255px!important}
+  html[data-device-mode="mobile"] .convergence-site .convergence-product-stage .planet-explosion,
+  html[data-device-mode="mobile"] .convergence-site .convergence-product-stage .giant-system,
+  html[data-device-mode="mobile"] .convergence-site .convergence-product-stage .nova-system{
+    transform:scale(1.12)!important;
+  }
+  html[data-device-mode="mobile"] .convergence-site .convergence-product-stage .singularity-system{
+    transform:scale(.92);
+  }
+  html[data-device-mode="mobile"] .asteroid-system{transform:scale(.88)!important}
+  html[data-device-mode="mobile"] .convergence-plan-meta{font-size:7px}
+  html[data-device-mode="mobile"] .convergence-plan-details p{font-size:12px;max-width:34ch}
+}
+
+/* Respect motion preferences and use shorter, subtle tap feedback on phones. */
+@media(hover:none),(pointer:coarse){
+  html[data-device-mode="mobile"] .plan-card,
+  html[data-device-mode="mobile"] .orbit-plan,
+  html[data-device-mode="mobile"] .objects-plan,
+  html[data-device-mode="mobile"] .monolith-plan,
+  html[data-device-mode="mobile"] .aurora-plan,
+  html[data-device-mode="mobile"] .convergence-plan{
+    transform:none!important;
+    transition:border-color .18s ease,box-shadow .18s ease!important;
+  }
+  html[data-device-mode="mobile"] .plan-card.is-touch-active,
+  html[data-device-mode="mobile"] .orbit-plan.is-touch-active,
+  html[data-device-mode="mobile"] .objects-plan.is-touch-active,
+  html[data-device-mode="mobile"] .monolith-plan.is-touch-active,
+  html[data-device-mode="mobile"] .aurora-plan.is-touch-active,
+  html[data-device-mode="mobile"] .convergence-plan.is-touch-active{
+    box-shadow:0 12px 30px rgba(0,0,0,.24)!important;
+  }
+  html[data-device-mode="mobile"] .char-orbit{transition:none!important;will-change:auto!important}
+}
+@media(prefers-reduced-motion:reduce){
+  html[data-device-mode="mobile"] *,html[data-device-mode="mobile"] *:before,html[data-device-mode="mobile"] *:after{
+    scroll-behavior:auto!important;
+    transition-duration:.01ms!important;
+  }
+}
