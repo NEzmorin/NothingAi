@@ -1153,7 +1153,7 @@ document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEac
     state.rotation += dt * 32;
     // Size changes only when debris is absorbed; per-frame work is transform-only.
     moon.style.setProperty('transform',
-      'translate(-50%,-50%) translate3d(' + (state.x-center.x.toFixed(1) + 'px,' +
+      'translate(-50%,-50%) translate3d(' + (state.x-center.x).toFixed(1) + 'px,' +
       (state.y-center.y).toFixed(1) + 'px,0) rotate(' + (state.rotation + 29).toFixed(1) + 'deg) scale(1)',
       'important');
   }
