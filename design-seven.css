@@ -858,7 +858,8 @@
 @media(max-width:760px),(pointer:coarse){
   .convergence-site .convergence-product-stage{
     perspective:none!important;
-    contain:layout paint;
+    contain:layout style;
+    overflow:visible!important;
   }
   .convergence-site .convergence-legacy-art{
     filter:none!important;
