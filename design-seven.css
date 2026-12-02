@@ -785,3 +785,120 @@
   .convergence-site .convergence-plan-asteroids{cursor:pointer}
   .convergence-site .convergence-plan-asteroids:focus-visible{outline:2px solid rgba(255,166,126,.8);outline-offset:4px}
 }
+
+/* CONVERGENCE PHONE AUTOPLAY — only the active, visible product scene animates.
+   Keep all artwork native to design 07; reduce blur, particle counts and idle work. */
+
+/* The planetary lid must also open for the automatic mobile playback state. */
+.convergence-site .convergence-plan-planet:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .planet-cutaway .planet-sphere-shell,
+.convergence-site .convergence-plan-planet:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .mini-orbit{
+  opacity:0;
+}
+.convergence-site .convergence-plan-planet:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .planet-cutaway .planet-sphere-shell{
+  display:none!important;
+  visibility:hidden!important;
+}
+
+/* Star: let the same supernova transition run automatically when its card is focused. */
+.convergence-site .convergence-plan-star.is-mobile-playing .nova-neutron{
+  animation:convergence-mobile-neutron 2.8s ease-in-out .25s infinite;
+}
+@keyframes convergence-mobile-neutron{
+  0%,100%{filter:brightness(1);transform:translate(-50%,-50%) scale(1)}
+  50%{filter:brightness(1.38);transform:translate(-50%,-50%) scale(1.06)}
+}
+
+/* Singularity: soft spacetime ripple and a small stream, not 24 constantly active motes. */
+.convergence-site .convergence-plan-singularity.is-mobile-playing .singularity-grid{
+  opacity:.82;
+  transform:perspective(170px) rotateX(64deg) scale(.82,.9);
+  filter:none;
+}
+.convergence-site .convergence-plan-singularity.is-mobile-playing .singularity-core{
+  width:64px;
+  height:64px;
+  filter:brightness(1.18);
+  box-shadow:0 0 10px 4px #fff,0 0 26px 12px #b38cff,0 0 58px 24px #8654ff99;
+  animation:convergence-mobile-core 2.4s ease-in-out infinite;
+}
+.convergence-site .convergence-plan-singularity.is-mobile-playing .singularity-core span{
+  width:10px;
+  height:10px;
+}
+.convergence-site .convergence-plan-singularity.is-mobile-playing .singularity-particle:nth-child(-n+6){
+  animation-play-state:running;
+  animation-duration:4.8s;
+  opacity:.85;
+}
+.convergence-site .convergence-plan-singularity.is-mobile-playing .singularity-particle:nth-child(n+7){
+  animation-play-state:paused!important;
+  opacity:0!important;
+}
+@keyframes convergence-mobile-core{
+  0%,100%{transform:scale(1);filter:brightness(1)}
+  50%{transform:scale(1.055);filter:brightness(1.42)}
+}
+
+/* Asteroids drift gently while the stage is visible but not yet in its collision cycle.
+   When JS starts the live collision loop, these transforms are removed automatically. */
+@keyframes convergence-rock-idle{
+  0%,100%{transform:translate(-50%,-50%) rotate(var(--rock-rot,0deg)) translateY(0)}
+  50%{transform:translate(-50%,-50%) rotate(calc(var(--rock-rot,0deg) + 7deg)) translateY(-3px)}
+}
+.convergence-site .convergence-plan-asteroids:not(.is-mobile-playing) .asteroid-rock{
+  filter:none!important;
+  will-change:auto!important;
+  animation:convergence-rock-idle 6.8s ease-in-out infinite;
+}
+.convergence-site .convergence-plan-asteroids:not(.is-mobile-playing) .rock-02,
+.convergence-site .convergence-plan-asteroids:not(.is-mobile-playing) .rock-05{
+  animation-delay:-2.1s;
+}
+.convergence-site .convergence-plan-asteroids:not(.is-mobile-playing) .rock-03,
+.convergence-site .convergence-plan-asteroids:not(.is-mobile-playing) .rock-07{
+  animation-delay:-4.2s;
+}
+.convergence-site .convergence-plan-asteroids.is-mobile-playing .asteroid-rock{
+  animation:none!important;
+  filter:none!important;
+  will-change:left,top,transform,opacity;
+}
+.convergence-site .convergence-plan-asteroids.is-mobile-playing .asteroid-debris{
+  box-shadow:none!important;
+}
+
+/* On phones: fewer expensive glows and no always-on 3D depth calculations. */
+@media(max-width:760px),(pointer:coarse){
+  .convergence-site .convergence-product-stage{
+    perspective:none!important;
+    contain:layout paint;
+  }
+  .convergence-site .convergence-legacy-art{
+    filter:none!important;
+  }
+  .convergence-site .convergence-product-aura{
+    filter:none!important;
+  }
+  .convergence-site .convergence-plan-star.is-mobile-playing .nova-spark:nth-child(n+11),
+  .convergence-site .convergence-plan-star.is-mobile-playing .nova-debris:nth-child(n+7),
+  .convergence-site .convergence-plan-star.is-mobile-playing .nova-fragment:nth-child(n+8){
+    display:none!important;
+  }
+  .convergence-site .convergence-plan-singularity.is-mobile-playing .singularity-grid{
+    filter:none!important;
+  }
+  .convergence-site .asteroid-system.is-live .asteroid-rock{
+    filter:none!important;
+  }
+  .convergence-site .asteroid-system.is-live .asteroid-impact-pop{
+    box-shadow:none!important;
+  }
+  .convergence-site .asteroid-system.is-live .asteroid-protoplanet{
+    filter:none!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .convergence-site .convergence-plan-asteroids:not(.is-mobile-playing) .asteroid-rock{
+    animation:none!important;
+  }
+}
