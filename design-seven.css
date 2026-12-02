@@ -867,9 +867,9 @@
   .convergence-site .convergence-product-aura{
     filter:none!important;
   }
+  /* Keep all ten supernova fragments visible; trim only tiny secondary sparks. */
   .convergence-site .convergence-plan-star.is-mobile-playing .nova-spark:nth-child(n+11),
-  .convergence-site .convergence-plan-star.is-mobile-playing .nova-debris:nth-child(n+7),
-  .convergence-site .convergence-plan-star.is-mobile-playing .nova-fragment:nth-child(n+8){
+  .convergence-site .convergence-plan-star.is-mobile-playing .nova-debris:nth-child(n+7){
     display:none!important;
   }
   .convergence-site .convergence-plan-singularity.is-mobile-playing .singularity-grid{
@@ -908,4 +908,34 @@
   }
   #experience-convergence .asteroid-rock{will-change:auto!important}
   #experience-convergence .convergence-plan-asteroids.is-mobile-playing .asteroid-rock{will-change:left,top,transform,opacity!important}
+}
+
+/* ASTEROIDS PHONE PERFORMANCE — flat, compositor-friendly sprites. */
+@media(max-width:760px),(pointer:coarse){
+  #experience-convergence .asteroid-rock,
+  #experience-convergence .asteroid-protoplanet,
+  #experience-convergence .asteroid-satellite,
+  #experience-convergence .asteroid-debris{
+    filter:none!important;
+  }
+  #experience-convergence .asteroid-rock{
+    will-change:auto!important;
+  }
+  #experience-convergence .asteroid-system.is-live .asteroid-rock{
+    will-change:transform,opacity!important;
+  }
+  #experience-convergence .asteroid-debris{
+    will-change:auto!important;
+  }
+  #experience-convergence .asteroid-system.is-live .asteroid-debris{
+    will-change:transform,opacity!important;
+  }
+  #experience-convergence .asteroid-system .world-magma,
+  #experience-convergence .asteroid-system .world-lava,
+  #experience-convergence .asteroid-system .satellite-crack{
+    filter:none!important;
+  }
+  #experience-convergence .asteroid-system .asteroid-impact-pop{
+    display:none!important;
+  }
 }
