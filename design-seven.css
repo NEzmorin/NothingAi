@@ -790,13 +790,19 @@
    Keep all artwork native to design 07; reduce blur, particle counts and idle work. */
 
 /* The planetary lid must also open for the automatic mobile playback state. */
-.convergence-site .convergence-plan-planet:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .planet-cutaway .planet-sphere-shell,
-.convergence-site .convergence-plan-planet:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .mini-orbit{
-  opacity:0;
-}
 .convergence-site .convergence-plan-planet:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .planet-cutaway .planet-sphere-shell{
   display:none!important;
+  opacity:0!important;
   visibility:hidden!important;
+}
+.convergence-site .convergence-plan-planet.is-mobile-playing .mini-orbit{
+  border-color:rgba(255,190,135,.98)!important;
+  box-shadow:0 0 7px rgba(255,190,135,.72),0 0 16px rgba(139,240,208,.32)!important;
+  animation:convergence-mobile-orbit 9s linear infinite;
+}
+@keyframes convergence-mobile-orbit{
+  from{transform:rotate(-24deg)}
+  to{transform:rotate(336deg)}
 }
 
 /* Star: let the same supernova transition run automatically when its card is focused. */
@@ -839,29 +845,10 @@
   50%{transform:scale(1.055);filter:brightness(1.42)}
 }
 
-/* Asteroids drift gently while the stage is visible but not yet in its collision cycle.
-   When JS starts the live collision loop, these transforms are removed automatically. */
-@keyframes convergence-rock-idle{
-  0%,100%{transform:translate(-50%,-50%) rotate(var(--rock-rot,0deg)) translateY(0)}
-  50%{transform:translate(-50%,-50%) rotate(calc(var(--rock-rot,0deg) + 7deg)) translateY(-3px)}
-}
-.convergence-site .convergence-plan-asteroids:not(.is-mobile-playing) .asteroid-rock{
-  filter:none!important;
-  will-change:auto!important;
-  animation:convergence-rock-idle 6.8s ease-in-out infinite;
-}
-.convergence-site .convergence-plan-asteroids:not(.is-mobile-playing) .rock-02,
-.convergence-site .convergence-plan-asteroids:not(.is-mobile-playing) .rock-05{
-  animation-delay:-2.1s;
-}
-.convergence-site .convergence-plan-asteroids:not(.is-mobile-playing) .rock-03,
-.convergence-site .convergence-plan-asteroids:not(.is-mobile-playing) .rock-07{
-  animation-delay:-4.2s;
-}
-.convergence-site .convergence-plan-asteroids.is-mobile-playing .asteroid-rock{
-  animation:none!important;
-  filter:none!important;
-  will-change:left,top,transform,opacity;
+/* Do not animate hidden asteroid cards on phones; the visible live simulation owns movement. */
+@media(max-width:760px),(pointer:coarse){
+  .convergence-site .convergence-plan-asteroids .asteroid-rock{animation:none!important;filter:none!important;will-change:auto!important}
+  .convergence-site .convergence-plan-asteroids.is-mobile-playing .asteroid-rock{will-change:transform,opacity!important}
 }
 .convergence-site .convergence-plan-asteroids.is-mobile-playing .asteroid-debris{
   box-shadow:none!important;
@@ -901,4 +888,23 @@
   .convergence-site .convergence-plan-asteroids:not(.is-mobile-playing) .asteroid-rock{
     animation:none!important;
   }
+}
+@media(max-width:760px),(pointer:coarse){
+  /* No idle RAF or animation work on cards outside the single active viewport scene. */
+  #experience-convergence .singularity-particle{
+    animation-play-state:paused!important;
+    opacity:0!important;
+    will-change:auto!important;
+  }
+  #experience-convergence .convergence-plan-singularity.is-mobile-playing .singularity-particle:nth-child(-n+6){
+    animation-play-state:running!important;
+    opacity:1!important;
+    will-change:transform,opacity!important;
+  }
+  #experience-convergence .convergence-plan-singularity.is-mobile-playing .singularity-particle:nth-child(n+7){
+    animation-play-state:paused!important;
+    opacity:0!important;
+  }
+  #experience-convergence .asteroid-rock{will-change:auto!important}
+  #experience-convergence .convergence-plan-asteroids.is-mobile-playing .asteroid-rock{will-change:left,top,transform,opacity!important}
 }
