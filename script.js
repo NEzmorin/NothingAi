@@ -801,14 +801,18 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
   });
 })();
 
-/* Convergence asteroid belt: quiet orbital drift, accelerating accretion, one captured moon. */
+/* Convergence asteroid belt — live collisions, orbital debris and moon accretion. */
 document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEach(system => {
   const card=system.closest('.convergence-plan-asteroids');
   const rocks=[...system.querySelectorAll('.asteroid-rock')];
   const world=system.querySelector('.asteroid-protoplanet');
   const moon=system.querySelector('.asteroid-satellite');
-  if(!card||!rocks.length||!world||!moon)return;
-  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!card||rocks.length<6||!world||!moon)return;
+
+  const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const center={x:150,y:110};
+  const ellipseY=.72;
+  const moonOrbit={rx:99,ry:71};
   const specs=[
     {a:.05,rx:113,ry:70,speed:.24,size:1.0},
     {a:.78,rx:100,ry:81,speed:-.19,size:.9},
@@ -819,98 +823,387 @@ document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEac
     {a:4.53,rx:120,ry:72,speed:.17,size:.8},
     {a:5.36,rx:108,ry:59,speed:-.27,size:.92}
   ];
-  const start=performance.now();
-  let hovering=false,collided=false,raf=0,hoverStart=0;
-  const center={x:150,y:110};
-  const missIndex=6;
-  function placeRock(i,t){
-    const spec=specs[i],rock=rocks[i];
-    const angle=spec.a+spec.speed*t;
-    const x=center.x+Math.cos(angle)*spec.rx;
-    const y=center.y+Math.sin(angle)*spec.ry;
+  const palettes=[
+    ['#a87864','#e4b28b','#533c3e'],
+    ['#b77d64','#f0c49a','#604143'],
+    ['#8c655d','#dba080','#3d303b'],
+    ['#c18b6b','#f6d0a4','#6a4140']
+  ];
+  const fract=n=>n-Math.floor(n);
+  const rnd=(a,b=0)=>fract(Math.sin((a+1)*127.1+(b+1)*78.233)*43758.5453);
+  const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  const smooth=t=>t*t*(3-2*t);
+  const wrapAngle=a=>Math.atan2(Math.sin(a),Math.cos(a));
+
+  let raf=0,active=false,startedAt=performance.now(),lastFrame=startedAt;
+  let bodies=[],debris=[],collisions=0,worldMass=0,worldRadius=7,moonState=null;
+  let debrisLayer=system.querySelector('.asteroid-debris-layer');
+  if(!debrisLayer){
+    debrisLayer=document.createElement('div');
+    debrisLayer.className='asteroid-debris-layer';
+    debrisLayer.setAttribute('aria-hidden','true');
+    system.appendChild(debrisLayer);
+  }
+
+  function idlePosition(i,seconds){
+    const spec=specs[i],a=spec.a+spec.speed*seconds;
+    return {
+      x:center.x+Math.cos(a)*spec.rx,
+      y:center.y+Math.sin(a)*spec.ry,
+      angle:a
+    };
+  }
+  function paintRock(rock,x,y,rotation,scale=1){
     rock.style.left=x+'px';
     rock.style.top=y+'px';
-    rock.style.transform='translate(-50%,-50%) rotate('+(t*spec.speed*42+i*37)+'deg) scale('+spec.size+')';
+    rock.style.transform='translate(-50%,-50%) rotate('+rotation+'deg) scale('+scale+')';
   }
-  function tick(now){
-    const seconds=(now-start)/1000;
-    const elapsed=hovering?(now-hoverStart)/1000:0;
-    rocks.forEach((rock,i)=>{
-      const spec=specs[i];
-      if(!hovering){
-        placeRock(i,seconds);
-        rock.style.opacity='1';
-        return;
+  function resetWorld(){
+    world.style.setProperty('opacity','0','important');
+    world.style.setProperty('visibility','hidden','important');
+    world.style.setProperty('transform','translate(-50%,-50%) scale(.12) rotate(-18deg)','important');
+    world.style.setProperty('filter','none','important');
+    moon.style.setProperty('opacity','0','important');
+    moon.style.setProperty('visibility','hidden','important');
+    moon.style.setProperty('width','44px','important');
+    moon.style.setProperty('height','44px','important');
+    moon.style.setProperty('filter','drop-shadow(0 0 10px rgba(255,94,61,.35))','important');
+    moon.style.left='50%';moon.style.top='50%';
+    moon.style.transform='translate(-50%,-50%) scale(.2)';
+    debrisLayer.replaceChildren();
+    debris=[];
+    worldMass=0;worldRadius=7;collisions=0;moonState=null;
+    system.classList.remove('is-live','is-impact');
+  }
+
+  function addImpactFlash(x,y,power=1){
+    const flash=document.createElement('span');
+    flash.className='asteroid-impact-pop';
+    flash.style.left=x+'px';flash.style.top=y+'px';
+    flash.style.setProperty('--impact-power',String(power));
+    system.appendChild(flash);
+    window.setTimeout(()=>flash.remove(),720);
+    system.classList.remove('impact-pulse');
+    void system.offsetWidth;
+    system.classList.add('impact-pulse');
+    window.setTimeout(()=>system.classList.remove('impact-pulse'),620);
+  }
+
+  function updateWorld(){
+    const scale=clamp(.16+Math.sqrt(worldMass)*.115,.16,1.12);
+    const opacity=clamp(.28+worldMass*.13,.28,1);
+    world.style.setProperty('visibility','visible','important');
+    world.style.setProperty('opacity',String(opacity),'important');
+    world.style.setProperty('transform',
+      'translate(-50%,-50%) scale('+scale.toFixed(3)+') rotate('+(Math.sin(collisions*1.7)*2.4).toFixed(2)+'deg)',
+      'important');
+    world.style.setProperty('filter',
+      'drop-shadow(0 8px 10px rgba(0,0,0,.55)) drop-shadow(0 0 '+(12+scale*15)+'px rgba(255,77,48,.42)) brightness('+(1.1+Math.max(0,.25-collisions*.035))+')',
+      'important');
+    worldRadius=9+scale*26;
+  }
+
+  function createMoonSeed(x,y,impactAngle){
+    if(moonState)return;
+    moonState={
+      x,y,angle:impactAngle+.62,radialStart:Math.hypot(x-center.x,(y-center.y)/ellipseY),
+      orbitRadius:Math.hypot(x-center.x,(y-center.y)/ellipseY),
+      age:0,mass:1,scale:.76,orbitSpeed:.34,rotation:0
+    };
+    moon.style.setProperty('visibility','visible','important');
+    moon.style.setProperty('opacity','1','important');
+    moon.style.setProperty('width','34px','important');
+    moon.style.setProperty('height','34px','important');
+    moon.style.setProperty('filter','drop-shadow(0 0 12px rgba(255,108,65,.56))','important');
+    moon.style.left=x+'px';moon.style.top=y+'px';
+    moon.style.transform='translate(-50%,-50%) rotate(19deg) scale(.76)';
+  }
+
+  const shardShapes=[
+    'polygon(14% 4%,75% 0,100% 35%,77% 91%,35% 100%,0 63%)',
+    'polygon(30% 0,91% 15%,100% 68%,54% 100%,0 71%,8% 25%)',
+    'polygon(4% 24%,56% 0,100% 31%,86% 83%,37% 100%,0 64%)',
+    'polygon(21% 0,69% 8%,100% 53%,68% 100%,15% 84%,0 39%)',
+    'polygon(0 18%,61% 0,100% 43%,79% 100%,25% 86%,9% 57%)'
+  ];
+
+  function createDebrisPiece(x,y,vx,vy,index,seedAngle,forceMoonLane=false){
+    const node=document.createElement('i');
+    node.className='asteroid-debris';
+    node.setAttribute('aria-hidden','true');
+    const size=3.2+rnd(index,collisions+2)*7.6;
+    const color=palettes[Math.floor(rnd(index,collisions+3)*palettes.length)];
+    node.style.width=size.toFixed(1)+'px';
+    node.style.height=(size*(.58+rnd(index,collisions+4)*.62)).toFixed(1)+'px';
+    node.style.clipPath=shardShapes[Math.floor(rnd(index,collisions+5)*shardShapes.length)];
+    node.style.background='linear-gradient(135deg,'+color[1]+','+color[0]+' 45%,'+color[2]+')';
+    node.style.boxShadow='0 0 '+(2+size*.5)+'px '+color[0]+'88,0 0 8px rgba(255,104,64,.18)';
+    debrisLayer.appendChild(node);
+
+    const theta=Math.atan2(y-center.y,(x-center.x)/ellipseY);
+    const orbitAngle=forceMoonLane&&moonState
+      ? moonState.angle+(rnd(index,collisions+6)-.5)*1.05
+      : theta+(rnd(index,collisions+7)-.5)*1.2;
+    let radius=forceMoonLane ? moonOrbit.rx+(rnd(index,collisions+8)-.5)*18 : 67+rnd(index,collisions+9)*45;
+    const dir=rnd(index,collisions+10)>.5?1:-1;
+    return {
+      el:node,x,y,vx,vy,size,mass:size*.012,age:0,
+      launchAngle:Math.atan2(vy,vx),
+      orbitAngle,orbitRadius:radius,
+      orbitSpeed:dir*(.27+rnd(index,collisions+11)*.3),
+      captured:false,forceMoonLane
+    };
+  }
+
+  function createCollisionDebris(x,y,vx,vy,mass,bodyRadius){
+    collisions++;
+    worldMass+=mass;
+    updateWorld();
+    const angle=Math.atan2(y-center.y,(x-center.x)/ellipseY);
+    if(!moonState)createMoonSeed(x,y,angle);
+    addImpactFlash(x,y,clamp(bodyRadius/15,.75,1.55));
+
+    const count=7+Math.floor(rnd(collisions,1)*5);
+    for(let k=0;k<count;k++){
+      const a=rnd(collisions*23+k,2)*Math.PI*2;
+      const speed=32+rnd(collisions*19+k,3)*78;
+      const tangent=(rnd(collisions*13+k,4)-.5)*42;
+      const dirX=Math.cos(a),dirY=Math.sin(a);
+      const vxOut=vx*.24+dirX*speed-dirY*tangent;
+      const vyOut=vy*.24+dirY*speed+dirX*tangent;
+      createDebrisPiece(x+dirX*2,y+dirY*2,vxOut,vyOut,collisions*17+k,angle,k<3);
+    }
+  }
+
+  function initBodies(now){
+    const seconds=(now-startedAt)/1000;
+    bodies=rocks.map((rock,i)=>{
+      const spec=specs[i],pos=idlePosition(i,seconds);
+      const dx=pos.x-center.x,dy=pos.y-center.y;
+      const length=Math.max(1,Math.hypot(dx,dy));
+      const nx=dx/length,ny=dy/length;
+      const tangentX=-Math.sin(pos.angle)*spec.rx*spec.speed;
+      const tangentY=Math.cos(pos.angle)*spec.ry*spec.speed;
+      const radius=parseFloat(getComputedStyle(rock).width)*.31||12;
+      return {
+        rock,i,x:pos.x,y:pos.y,
+        vx:tangentX*.42-nx*(7+rnd(i,5)*4),
+        vy:tangentY*.42-ny*(7+rnd(i,6)*4),
+        radius,mass:radius*radius/92,
+        rotation:spec.a*180/Math.PI,spin:(rnd(i,7)-.5)*140,
+        alive:true
+      };
+    });
+  }
+
+  function setMoonPosition(dt){
+    if(!moonState)return;
+    const s=moonState;
+    s.age+=dt;
+    if(s.age<1.15){
+      const p=s.age/1.15;
+      s.orbitRadius=lerp(s.radialStart,moonOrbit.rx,easeOut(clamp(p,0,1)));
+      s.angle+=s.orbitSpeed*dt*(.35+.65*clamp(p,0,1));
+    }else{
+      s.orbitRadius=moonOrbit.rx;
+      s.angle+=s.orbitSpeed*dt;
+    }
+    s.x=center.x+Math.cos(s.angle)*s.orbitRadius;
+    s.y=center.y+Math.sin(s.angle)*moonOrbit.ry;
+    s.rotation+=dt*25;
+    moon.style.left=s.x+'px';
+    moon.style.top=s.y+'px';
+    moon.style.setProperty('width',(44*s.scale).toFixed(1)+'px','important');
+    moon.style.setProperty('height',(44*s.scale).toFixed(1)+'px','important');
+    moon.style.setProperty('opacity','1','important');
+    moon.style.setProperty('visibility','visible','important');
+    moon.style.setProperty('transform',
+      'translate(-50%,-50%) rotate('+(s.rotation+29)+'deg) scale(1)','important');
+    moon.style.setProperty('filter',
+      'drop-shadow(0 0 '+(10+s.mass*2.4)+'px rgba(255,103,61,.7)) brightness('+(1.02+Math.min(.24,s.mass*.015))+')',
+      'important');
+  }
+
+  function updateBodies(dt,elapsed){
+    // A gentle shared gravitational well plus mutual attraction; body/body and body/world
+    // contacts below are evaluated from the positions produced by this live integration.
+    bodies.forEach(body=>{
+      if(!body.alive)return;
+      const dx=center.x-body.x,dy=center.y-body.y;
+      const r=Math.max(1,Math.hypot(dx,dy));
+      const pull=39+Math.min(18,elapsed*4.5);
+      body.vx+=(dx/r*pull)*dt;
+      body.vy+=(dy/r*pull)*dt;
+      // A weak sideways shear keeps the incoming paths from looking radial or synchronized.
+      body.vx+=(-dy/r*4.5)*dt;
+      body.vy+=(dx/r*4.5)*dt;
+      body.vx*=.999;
+      body.vy*=.999;
+      body.x+=body.vx*dt;
+      body.y+=body.vy*dt;
+      body.rotation+=body.spin*dt;
+      paintRock(body.rock,body.x,body.y,body.rotation,1);
+    });
+
+    const consumed=new Set();
+    for(let i=0;i<bodies.length;i++){
+      const a=bodies[i];
+      if(!a.alive||consumed.has(i))continue;
+      for(let j=i+1;j<bodies.length;j++){
+        const b=bodies[j];
+        if(!b.alive||consumed.has(j))continue;
+        const dx=b.x-a.x,dy=b.y-a.y;
+        const dist=Math.hypot(dx,dy);
+        if(dist<(a.radius+b.radius)*.78){
+          const totalMass=a.mass+b.mass;
+          const x=(a.x*a.mass+b.x*b.mass)/totalMass;
+          const y=(a.y*a.mass+b.y*b.mass)/totalMass;
+          const vx=(a.vx*a.mass+b.vx*b.mass)/totalMass;
+          const vy=(a.vy*a.mass+b.vy*b.mass)/totalMass;
+          createCollisionDebris(x,y,vx,vy,totalMass,a.radius+b.radius);
+          a.alive=false;b.alive=false;consumed.add(i);consumed.add(j);
+          a.rock.style.opacity='0';b.rock.style.opacity='0';
+          break;
+        }
       }
-      if(collided){
-        rock.style.opacity='0';
-        return;
-      }
-      const delay=i*.115;
-      const p=Math.max(0,Math.min(1,(elapsed-delay)/1.12));
-      if(i===missIndex){
-        const angle=spec.a+spec.speed*seconds;
-        const x=center.x+Math.cos(angle)*spec.rx;
-        const y=center.y+Math.sin(angle)*spec.ry;
-        const orbitAngle=angle+Math.PI*1.4*p;
-        const radius=spec.rx*(1-.48*p);
-        rock.style.left=(x+(center.x+Math.cos(orbitAngle)*radius-x)*p)+'px';
-        rock.style.top=(y+(center.y+Math.sin(orbitAngle)*radius*.72-y)*p)+'px';
-        rock.style.transform='translate(-50%,-50%) rotate('+(seconds*90+i*37)+'deg) scale('+(spec.size*(1-.28*p)) +')';
-        rock.style.opacity='1';
-      }else{
-        const angle=spec.a+spec.speed*seconds;
-        const x=center.x+Math.cos(angle)*spec.rx;
-        const y=center.y+Math.sin(angle)*spec.ry;
-        const pull=1-Math.pow(1-p,2.4);
-        const wobble=Math.sin(p*Math.PI*3+i*1.7)*(1-p)*12;
-        rock.style.left=(x+(center.x-x)*pull+Math.cos(angle+1.2)*wobble)+'px';
-        rock.style.top=(y+(center.y-y)*pull+Math.sin(angle+1.2)*wobble)+'px';
-        rock.style.transform='translate(-50%,-50%) rotate('+(seconds*spec.speed*180+i*57+p*220)+'deg) scale('+(spec.size*(1-.32*pull))+')';
-        rock.style.opacity=String(1-.28*pull);
+    }
+
+    bodies.forEach(body=>{
+      if(!body.alive)return;
+      const dx=body.x-center.x,dy=body.y-center.y;
+      const dist=Math.hypot(dx,dy);
+      if(dist<worldRadius+body.radius*.58){
+        createCollisionDebris(body.x,body.y,body.vx,body.vy,body.mass,body.radius);
+        body.alive=false;
+        body.rock.style.opacity='0';
       }
     });
-    if(hovering&&!collided&&elapsed>2.02){
-      collided=true;
-      system.classList.add('is-colliding');
-      rocks.forEach((rock,i)=>{if(i!==missIndex)rock.style.opacity='0';});
-      const satellite=rocks[missIndex];
-      satellite.style.opacity='0';
-      // The escaped fragment is caught into a close orbit after the main body forms.
-      window.setTimeout(()=>{moon.style.opacity='1';},1050);
-    }
-    if(collided){
-      const angle=seconds*.72;
-      const rx=75,ry=48;
-      moon.style.left=(center.x+Math.cos(angle)*rx)+'px';
-      moon.style.top=(center.y+Math.sin(angle)*ry)+'px';
-      moon.style.transform='translate(-50%,-50%) rotate('+(angle*180/Math.PI+25)+'deg) scale(1)';
-    }
-    raf=requestAnimationFrame(tick);
   }
+
+  function updateDebris(dt){
+    debris=debris.filter(piece=>{
+      if(piece.captured){piece.el.remove();return false;}
+      piece.age+=dt;
+      if(piece.age<.66){
+        piece.x+=piece.vx*dt;
+        piece.y+=piece.vy*dt;
+        piece.vx*=Math.pow(.982,dt*60);
+        piece.vy*=Math.pow(.982,dt*60);
+      }else{
+        if(!piece.orbitLocked){
+          const dx=piece.x-center.x,dy=(piece.y-center.y)/ellipseY;
+          const radius=Math.hypot(dx,dy);
+          piece.orbitAngle=Math.atan2(dy,dx);
+          piece.orbitRadius=clamp(piece.forceMoonLane?piece.orbitRadius:radius,66,116);
+          piece.orbitLocked=true;
+        }
+        piece.orbitAngle+=piece.orbitSpeed*dt;
+        let targetX=center.x+Math.cos(piece.orbitAngle)*piece.orbitRadius;
+        let targetY=center.y+Math.sin(piece.orbitAngle)*piece.orbitRadius*ellipseY;
+        if(moonState && moonState.age>.5){
+          const mdx=moonState.x-targetX,mdy=moonState.y-targetY;
+          const moonDistance=Math.hypot(mdx,mdy);
+          if(moonDistance<76){
+            const targetAngle=Math.atan2((moonState.y-center.y)/ellipseY,moonState.x-center.x);
+            const delta=wrapAngle(targetAngle-piece.orbitAngle);
+            const influence=(1-moonDistance/76);
+            piece.orbitAngle+=clamp(delta,-1.5*influence*dt,1.5*influence*dt);
+            piece.orbitRadius=lerp(piece.orbitRadius,moonOrbit.rx,.55*influence*dt);
+            targetX=center.x+Math.cos(piece.orbitAngle)*piece.orbitRadius;
+            targetY=center.y+Math.sin(piece.orbitAngle)*piece.orbitRadius*ellipseY;
+          }
+          if(moonDistance<17+piece.size*.35){
+            moonState.mass+=piece.mass;
+            moonState.scale=clamp(.76+moonState.mass*.045,.76,1.3);
+            piece.captured=true;
+            addImpactFlash(moonState.x,moonState.y,.48);
+            piece.el.remove();
+            return false;
+          }
+        }
+        const blend=1-Math.exp(-dt*4.2);
+        piece.x=lerp(piece.x,targetX,blend);
+        piece.y=lerp(piece.y,targetY,blend);
+      }
+      const spin=piece.age*piece.orbitSpeed*120;
+      piece.el.style.left=piece.x+'px';
+      piece.el.style.top=piece.y+'px';
+      piece.el.style.transform='translate(-50%,-50%) rotate('+spin+'deg)';
+      const fade=piece.age<.14?piece.age/.14:1;
+      piece.el.style.opacity=String(fade);
+      return true;
+    });
+  }
+
+  function frame(now){
+    if(!active)return;
+    const dt=clamp((now-lastFrame)/1000,0,.034);
+    lastFrame=now;
+    const elapsed=(now-hoverStarted)/1000;
+    updateBodies(dt,elapsed);
+    setMoonPosition(dt);
+    updateDebris(dt);
+
+    if(worldMass>0 && bodies.every(body=>!body.alive)){
+      system.classList.add('all-accreted');
+    }
+    raf=requestAnimationFrame(frame);
+  }
+
+  let hoverStarted=0;
   function enter(){
-    if(reduced||hovering)return;
-    hovering=true;collided=false;hoverStart=performance.now();
-    system.classList.remove('is-colliding');
-    world.style.opacity='0';world.style.transform='translate(-50%,-50%) scale(.12) rotate(-18deg)';
-    moon.style.opacity='0';moon.style.left='50%';moon.style.top='50%';
-    rocks.forEach(rock=>{rock.style.opacity='1';});
+    if(reduceMotion||active)return;
+    active=true;
+    hoverStarted=performance.now();
+    lastFrame=hoverStarted;
+    system.classList.add('is-live');
+    system.classList.remove('all-accreted');
+    resetWorld();
+    initBodies(hoverStarted);
+    bodies.forEach(body=>{
+      body.rock.style.opacity='1';
+      paintRock(body.rock,body.x,body.y,body.rotation,1);
+    });
+    raf=requestAnimationFrame(frame);
   }
+
   function leave(){
-    hovering=false;collided=false;
-    system.classList.remove('is-colliding');
-    world.style.opacity='0';world.style.transform='translate(-50%,-50%) scale(.12) rotate(-18deg)';
-    moon.style.opacity='0';moon.style.left='50%';moon.style.top='50%';
-    rocks.forEach((rock,i)=>{rock.style.opacity='1';placeRock(i,(performance.now()-start)/1000);});
+    if(raf)cancelAnimationFrame(raf);
+    raf=0;active=false;
+    system.classList.remove('is-live','all-accreted','impact-pulse');
+    resetWorld();
+    const seconds=(performance.now()-startedAt)/1000;
+    rocks.forEach((rock,i)=>{
+      const p=idlePosition(i,seconds);
+      rock.style.opacity='1';
+      paintRock(rock,p.x,p.y,seconds*specs[i].speed*42+i*37,specs[i].size);
+    });
+    bodies=[];
+  }
+
+  if(reduceMotion){
+    rocks.forEach((rock,i)=>{
+      const p=idlePosition(i,0);
+      paintRock(rock,p.x,p.y,0,specs[i].size);
+    });
+  }else{
+    const idleFrame=now=>{
+      if(!active){
+        const seconds=(now-startedAt)/1000;
+        rocks.forEach((rock,i)=>{
+          const p=idlePosition(i,seconds);
+          paintRock(rock,p.x,p.y,seconds*specs[i].speed*42+i*37,specs[i].size);
+        });
+      }
+      requestAnimationFrame(idleFrame);
+    };
+    requestAnimationFrame(idleFrame);
   }
   card.addEventListener('pointerenter',enter);
   card.addEventListener('pointerleave',leave);
   card.addEventListener('focusin',enter);
-  card.addEventListener('focusout',event=>{if(!event.relatedTarget||!card.contains(event.relatedTarget))leave();});
-  if(!reduced){
-    const frame=now=>{tick(now);};
-    raf=requestAnimationFrame(frame);
-  }else{
-    rocks.forEach((rock,i)=>placeRock(i,0));
-  }
+  card.addEventListener('focusout',event=>{
+    if(!event.relatedTarget||!card.contains(event.relatedTarget))leave();
+  });
 });
