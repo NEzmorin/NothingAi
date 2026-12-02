@@ -353,7 +353,7 @@
   border:1px solid rgba(255,236,184,.98);
   box-shadow:0 0 12px rgba(255,173,94,.58);
 }
-.convergence-site .convergence-plan-planet:not(.is-touch-dismissed):is(:hover,.is-touch-active) .planet-cutaway .planet-sphere-shell{
+.convergence-site .convergence-plan-planet:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .planet-cutaway .planet-sphere-shell{
   opacity:0;
   transform:scale(.76);
   filter:blur(3px);
@@ -464,7 +464,7 @@
   border-radius:50%!important;
   background:linear-gradient(145deg,rgba(255,255,255,.16),transparent 43%,rgba(4,16,39,.2))!important;
 }
-.convergence-site .convergence-plan-planet:not(.is-touch-dismissed):is(:hover,.is-touch-active) .planet-cutaway .planet-sphere-shell,
+.convergence-site .convergence-plan-planet:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .planet-cutaway .planet-sphere-shell,
 .convergence-site .convergence-plan-planet:focus-within .planet-cutaway .planet-sphere-shell{
   display:none!important;
   opacity:0!important;
@@ -495,7 +495,7 @@
   pointer-events:none;
   transition:transform 1s ease,border-color .35s ease,box-shadow .35s ease!important;
 }
-.convergence-site .convergence-plan-planet:not(.is-touch-dismissed):is(:hover,.is-touch-active) .mini-orbit{
+.convergence-site .convergence-plan-planet:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .mini-orbit{
   z-index:4!important;
   border-color:rgba(255,190,135,.98)!important;
   box-shadow:
@@ -593,8 +593,8 @@
   opacity:0!important;
   visibility:hidden!important;
 }
-.convergence-site .convergence-plan-giant:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .gas-particle-field,
-.convergence-site .convergence-plan-giant:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .gas-particle{
+.convergence-site .convergence-plan-giant:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .gas-particle-field,
+.convergence-site .convergence-plan-giant:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .gas-particle{
   animation:none!important;
 }
 @media(max-width:640px){
@@ -613,7 +613,7 @@
 
 /* CONVERGENCE ASTEROIDS — irregular faceted rocks, accretion and a molten collision remnant. */
 .convergence-site .convergence-plan-asteroids{background:linear-gradient(145deg,#30202a,#171725 72%,#101421)}
-.convergence-site .convergence-plan-asteroids:not(.is-touch-dismissed):is(:hover,.is-touch-active){border-color:rgba(255,126,91,.64);box-shadow:0 35px 82px rgba(0,0,0,.4),0 0 42px rgba(255,91,61,.1)}
+.convergence-site .convergence-plan-asteroids:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing){border-color:rgba(255,126,91,.64);box-shadow:0 35px 82px rgba(0,0,0,.4),0 0 42px rgba(255,91,61,.1)}
 .convergence-site .convergence-plan-asteroids .convergence-plan-details h3{color:#ffe1d0}
 .convergence-site .convergence-plan-asteroids .convergence-plan-details p{color:#c4aeb1}
 .convergence-site .convergence-plan-asteroids .convergence-price strong{color:#ffe7da}
