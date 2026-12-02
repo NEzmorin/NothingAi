@@ -110,12 +110,15 @@ if (mobileModeQuery.matches) {
   const touchSceneSelector = [
     '.planet-card', '.giant-card', '.star-card', '.black-card',
     '.orbit-plan', '.objects-plan', '.monolith-plan', '.aurora-plan',
-    '.convergence-plan:not(.convergence-plan-asteroids)'
+    '.convergence-plan:not(.convergence-plan-asteroids)', '.convergence-plan-asteroids'
   ].join(',');
   const touchCards = [...document.querySelectorAll(touchSceneSelector)];
   function clearTouchScenes(except = null) {
     touchCards.forEach(item => {
       if (item === except) return;
+      if (item.classList.contains('is-touch-active')) {
+        item.dispatchEvent(new Event('nothing:scene-close'));
+      }
       item.classList.remove('is-touch-active');
       item.setAttribute('aria-expanded', 'false');
     });
@@ -528,6 +531,7 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
       if (singularityHovered) stopSingularityScene();
       else startSingularityScene();
     });
+    singularityCard.addEventListener('nothing:scene-close', stopSingularityScene);
   } else {
     singularityCard.addEventListener('pointerenter', startSingularityScene);
     singularityCard.addEventListener('pointerleave', stopSingularityScene);
@@ -854,8 +858,16 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
     raf=requestAnimationFrame(renderReturn);
   }
 
-  card.addEventListener('pointerenter',enter);
-  card.addEventListener('pointerleave',leave);
+  if (mobileModeQuery.matches) {
+    card.addEventListener('click',event=>{
+      if(event.target.closest('a,button'))return;
+      if(active)leave();else enter();
+    });
+    card.addEventListener('nothing:scene-close',leave);
+  } else {
+    card.addEventListener('pointerenter',enter);
+    card.addEventListener('pointerleave',leave);
+  }
   card.addEventListener('focusin',enter);
   card.addEventListener('focusout',event=>{
     if(!event.relatedTarget||!card.contains(event.relatedTarget))leave();
@@ -1408,6 +1420,7 @@ document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEac
     if (coarsePointer) {
       card.setAttribute('tabindex', '0');
       card.setAttribute('aria-label', 'Asteroid simulation. Tap to start or stop the formation animation.');
+      card.addEventListener('nothing:scene-close', leave);
       card.addEventListener('click', () => {
         if (active || returning) leave();
         else enter();
