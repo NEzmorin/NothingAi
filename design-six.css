@@ -58,13 +58,13 @@
 .aurora-plan{position:relative;isolation:isolate;min-width:0;min-height:720px;padding:23px 26px 26px;overflow:hidden;border:1px solid rgba(203,239,224,.19);border-radius:3px;background:linear-gradient(145deg,#173b3d 0%,#102c33 48%,#0a1e27 100%);transform-style:preserve-3d;transition:transform .35s ease,border-color .25s,box-shadow .3s;box-shadow:0 28px 65px rgba(0,0,0,.24)}
 .aurora-plan:before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:radial-gradient(380px circle at var(--card-pointer-x,50%) var(--card-pointer-y,35%),rgba(139,240,208,.19),transparent 65%)}
 .aurora-plan:after{content:"";position:absolute;z-index:-1;right:-24%;top:-23%;width:80%;aspect-ratio:1;border:1px solid rgba(220,247,233,.1);border-radius:50%;box-shadow:0 0 0 28px rgba(220,247,233,.025),0 0 0 58px rgba(220,247,233,.018)}
-.aurora-plan:is(:hover,.is-touch-active){border-color:rgba(139,240,208,.65);box-shadow:0 34px 78px rgba(0,0,0,.34),0 0 42px rgba(139,240,208,.09)}
+.aurora-plan:not(.is-touch-dismissed):is(:hover,.is-touch-active){border-color:rgba(139,240,208,.65);box-shadow:0 34px 78px rgba(0,0,0,.34),0 0 42px rgba(139,240,208,.09)}
 .aurora-plan-top{position:relative;z-index:2;display:flex;justify-content:space-between;gap:10px;font:8px 'DM Mono',monospace;letter-spacing:.13em;color:#a6c2b9}
 .aurora-object-stage{position:relative;display:grid;place-items:center;height:325px;perspective:900px}
 .aurora-object-glow{position:absolute;width:58%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(139,240,208,.25),transparent 67%);filter:blur(12px);transition:transform .5s,opacity .5s}
 .aurora-object{position:relative;z-index:2;width:205px;height:205px;border-radius:50%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 28px 20px rgba(0,0,0,.25))}
-.aurora-plan:is(:hover,.is-touch-active) .aurora-object{transform:translateY(-12px) rotateY(15deg) rotateX(-9deg)}
-.aurora-plan:is(:hover,.is-touch-active) .aurora-object-glow{transform:scale(1.25);opacity:.9}
+.aurora-plan:not(.is-touch-dismissed):is(:hover,.is-touch-active) .aurora-object{transform:translateY(-12px) rotateY(15deg) rotateX(-9deg)}
+.aurora-plan:not(.is-touch-dismissed):is(:hover,.is-touch-active) .aurora-object-glow{transform:scale(1.25);opacity:.9}
 .aurora-object-world{background:radial-gradient(circle at 28% 22%,#fff 0 3%,#e0fff3 7%,#8de6ca 20%,#368f87 54%,#163d5a 84%,#071b27 100%);box-shadow:inset -28px -23px 38px #061d2a,0 0 34px rgba(139,240,208,.4)}
 .aurora-object-world:before{content:"";position:absolute;inset:17% -18%;border:12px solid #d5f3df;border-left-color:#4f9d94;border-bottom-color:#183b49;border-radius:50%;transform:rotate(-25deg) rotateX(62deg)}
 .aurora-object-world i{position:absolute;left:16%;top:23%;width:24%;height:13%;border-radius:50%;background:#fff;filter:blur(13px)}
@@ -81,7 +81,7 @@
 .aurora-object-void:before{content:"";position:absolute;inset:-28% -14%;border:16px solid #baf5e2;border-left-color:#5c968b;border-bottom-color:#fff0;border-radius:50%;transform:rotate(-25deg) rotateX(65deg);filter:drop-shadow(0 0 12px rgba(139,240,208,.6))}
 .aurora-object-void:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#000 0 22%,transparent 27%)}
 .aurora-object-orbit{position:absolute;width:82%;height:24%;border:1px solid rgba(224,248,234,.42);border-radius:50%;transform:rotate(-23deg) rotateX(70deg);transition:width .5s,height .5s}
-.aurora-plan:is(:hover,.is-touch-active) .aurora-object-orbit{width:94%;height:28%}
+.aurora-plan:not(.is-touch-dismissed):is(:hover,.is-touch-active) .aurora-object-orbit{width:94%;height:28%}
 .aurora-object-label{position:absolute;bottom:10px;font:7px 'DM Mono',monospace;letter-spacing:.15em;color:#8aaea4}
 .aurora-plan-summary{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:end;gap:18px;padding-top:18px;border-top:1px solid rgba(216,239,226,.19)}
 .aurora-plan-summary h3{margin:0;font:800 clamp(27px,3.8vw,48px)/.95 'Outfit',sans-serif;letter-spacing:-.055em}
