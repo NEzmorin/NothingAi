@@ -801,128 +801,163 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
   });
 })();
 
-/* Convergence asteroid belt — live collisions, orbital debris and moon accretion. */
+/* Convergence asteroid belt — compact, responsive accretion simulation. */
 document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEach(system => {
-  const card=system.closest('.convergence-plan-asteroids');
-  const rocks=[...system.querySelectorAll('.asteroid-rock')];
-  const world=system.querySelector('.asteroid-protoplanet');
-  const moon=system.querySelector('.asteroid-satellite');
-  if(!card||rocks.length<6||!world||!moon)return;
+  const card = system.closest('.convergence-plan-asteroids');
+  const rocks = [...system.querySelectorAll('.asteroid-rock')];
+  const world = system.querySelector('.asteroid-protoplanet');
+  const moon = system.querySelector('.asteroid-satellite');
+  if (!card || rocks.length < 6 || !world || !moon) return;
 
-  const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const center={x:150,y:110};
-  const ellipseY=.72;
-  const moonOrbit={rx:99,ry:71};
-  const specs=[
-    {a:.05,rx:113,ry:70,speed:.24,size:1.0},
-    {a:.78,rx:100,ry:81,speed:-.19,size:.9},
-    {a:1.56,rx:119,ry:61,speed:.28,size:1.04},
-    {a:2.28,rx:105,ry:74,speed:-.22,size:.84},
-    {a:3.04,rx:116,ry:66,speed:.2,size:.96},
-    {a:3.78,rx:102,ry:83,speed:-.25,size:1.12},
-    {a:4.53,rx:120,ry:72,speed:.17,size:.8},
-    {a:5.36,rx:108,ry:59,speed:-.27,size:.92}
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const coarsePointer = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+  const smallScreen = window.matchMedia('(max-width: 640px)').matches;
+  const lightMode = coarsePointer || smallScreen;
+  const center = { x: 150, y: 110 };
+  const moonOrbit = { rx: 103, ry: 73 };
+  const maxDebris = lightMode ? 16 : 28;
+  const frameInterval = lightMode ? 1000 / 30 : 0;
+  const returnDuration = lightMode ? 520 : 620;
+  const specs = [
+    { a: .05, rx: 113, ry: 70, speed: .24, size: 1.0 },
+    { a: .78, rx: 100, ry: 81, speed: -.19, size: .9 },
+    { a: 1.56, rx: 119, ry: 61, speed: .28, size: 1.04 },
+    { a: 2.28, rx: 105, ry: 74, speed: -.22, size: .84 },
+    { a: 3.04, rx: 116, ry: 66, speed: .2, size: .96 },
+    { a: 3.78, rx: 102, ry: 83, speed: -.25, size: 1.12 },
+    { a: 4.53, rx: 120, ry: 72, speed: .17, size: .8 },
+    { a: 5.36, rx: 108, ry: 59, speed: -.27, size: .92 }
   ];
-  const palettes=[
-    ['#a87864','#e4b28b','#533c3e'],
-    ['#b77d64','#f0c49a','#604143'],
-    ['#8c655d','#dba080','#3d303b'],
-    ['#c18b6b','#f6d0a4','#6a4140']
+  const palettes = [
+    ['#a87864', '#e4b28b', '#533c3e'],
+    ['#b77d64', '#f0c49a', '#604143'],
+    ['#8c655d', '#dba080', '#3d303b'],
+    ['#c18b6b', '#f6d0a4', '#6a4140']
   ];
-  const fract=n=>n-Math.floor(n);
-  const rnd=(a,b=0)=>fract(Math.sin((a+1)*127.1+(b+1)*78.233)*43758.5453);
-  const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
-  const lerp=(a,b,t)=>a+(b-a)*t;
-  const smooth=t=>t*t*(3-2*t);
-  // Keep easing local to this IIFE; the neighbouring planet demo has its own scoped helper.
-  const easeOut=t=>1-Math.pow(1-t,3);
-  const wrapAngle=a=>Math.atan2(Math.sin(a),Math.cos(a));
+  const fract = n => n - Math.floor(n);
+  const rnd = (a, b = 0) => fract(Math.sin((a + 1) * 127.1 + (b + 1) * 78.233) * 43758.5453);
+  const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smooth = t => t * t * (3 - 2 * t);
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+  const wrapAngle = a => Math.atan2(Math.sin(a), Math.cos(a));
 
-  let raf=0,active=false,startedAt=performance.now(),lastFrame=startedAt;
-  let bodies=[],debris=[],collisions=0,worldMass=0,worldRadius=7,moonState=null;
-  let debrisLayer=system.querySelector('.asteroid-debris-layer');
-  if(!debrisLayer){
-    debrisLayer=document.createElement('div');
-    debrisLayer.className='asteroid-debris-layer';
-    debrisLayer.setAttribute('aria-hidden','true');
+  let raf = 0;
+  let idleRaf = 0;
+  let active = false;
+  let returning = false;
+  let startedAt = performance.now();
+  let lastFrame = startedAt;
+  let hoverStarted = 0;
+  let bodies = [];
+  let debris = [];
+  let collisions = 0;
+  let worldMass = 0;
+  let worldRadius = 7;
+  let moonState = null;
+  let debrisLayer = system.querySelector('.asteroid-debris-layer');
+
+  if (!debrisLayer) {
+    debrisLayer = document.createElement('div');
+    debrisLayer.className = 'asteroid-debris-layer';
+    debrisLayer.setAttribute('aria-hidden', 'true');
     system.appendChild(debrisLayer);
   }
 
-  function idlePosition(i,seconds){
-    const spec=specs[i],a=spec.a+spec.speed*seconds;
+  function idlePosition(i, seconds) {
+    const spec = specs[i];
+    const angle = spec.a + spec.speed * seconds;
     return {
-      x:center.x+Math.cos(a)*spec.rx,
-      y:center.y+Math.sin(a)*spec.ry,
-      angle:a
+      x: center.x + Math.cos(angle) * spec.rx,
+      y: center.y + Math.sin(angle) * spec.ry,
+      angle
     };
   }
-  function paintRock(rock,x,y,rotation,scale=1){
-    rock.style.left=x+'px';
-    rock.style.top=y+'px';
-    rock.style.transform='translate(-50%,-50%) rotate('+rotation+'deg) scale('+scale+')';
-  }
-  function resetWorld(){
-    world.style.setProperty('opacity','0','important');
-    world.style.setProperty('visibility','hidden','important');
-    world.style.setProperty('transform','translate(-50%,-50%) scale(.12) rotate(-18deg)','important');
-    world.style.setProperty('filter','none','important');
-    moon.style.setProperty('opacity','0','important');
-    moon.style.setProperty('visibility','hidden','important');
-    moon.style.setProperty('width','44px','important');
-    moon.style.setProperty('height','44px','important');
-    moon.style.setProperty('filter','drop-shadow(0 0 10px rgba(255,94,61,.35))','important');
-    moon.style.left='50%';moon.style.top='50%';
-    moon.style.transform='translate(-50%,-50%) scale(.2)';
-    debrisLayer.replaceChildren();
-    debris=[];
-    worldMass=0;worldRadius=7;collisions=0;moonState=null;
-    system.classList.remove('is-live','is-impact');
+
+  function paintRock(rock, x, y, rotation, scale = 1) {
+    rock.style.left = x + 'px';
+    rock.style.top = y + 'px';
+    rock.style.transform = 'translate(-50%,-50%) rotate(' + rotation + 'deg) scale(' + scale + ')';
   }
 
-  function addImpactFlash(x,y,power=1){
-    const flash=document.createElement('span');
-    flash.className='asteroid-impact-pop';
-    flash.style.left=x+'px';flash.style.top=y+'px';
-    flash.style.setProperty('--impact-power',String(power));
+  function resetWorld() {
+    world.style.setProperty('opacity', '0', 'important');
+    world.style.setProperty('visibility', 'hidden', 'important');
+    world.style.setProperty('transform', 'translate(-50%,-50%) scale(.12) rotate(-18deg)', 'important');
+    world.style.setProperty('filter', 'none', 'important');
+    moon.style.setProperty('opacity', '0', 'important');
+    moon.style.setProperty('visibility', 'hidden', 'important');
+    moon.style.setProperty('width', '44px', 'important');
+    moon.style.setProperty('height', '44px', 'important');
+    moon.style.setProperty('filter', 'drop-shadow(0 0 8px rgba(255,94,61,.3))', 'important');
+    moon.style.left = '50%';
+    moon.style.top = '50%';
+    moon.style.transform = 'translate(-50%,-50%) scale(.2)';
+    debrisLayer.replaceChildren();
+    debris = [];
+    worldMass = 0;
+    worldRadius = 7;
+    collisions = 0;
+    moonState = null;
+    system.classList.remove('is-live', 'is-returning', 'is-impact', 'all-accreted', 'impact-pulse');
+  }
+
+  function addImpactFlash(x, y, power = 1) {
+    const flash = document.createElement('span');
+    flash.className = 'asteroid-impact-pop';
+    flash.style.left = x + 'px';
+    flash.style.top = y + 'px';
+    flash.style.setProperty('--impact-power', String(power));
     system.appendChild(flash);
-    window.setTimeout(()=>flash.remove(),720);
+    window.setTimeout(() => flash.remove(), 700);
     system.classList.remove('impact-pulse');
     void system.offsetWidth;
     system.classList.add('impact-pulse');
-    window.setTimeout(()=>system.classList.remove('impact-pulse'),620);
+    window.setTimeout(() => system.classList.remove('impact-pulse'), 520);
   }
 
-  function updateWorld(){
-    const scale=clamp(.16+Math.sqrt(worldMass)*.115,.16,1.12);
-    const opacity=clamp(.28+worldMass*.13,.28,1);
-    world.style.setProperty('visibility','visible','important');
-    world.style.setProperty('opacity',String(opacity),'important');
-    world.style.setProperty('transform',
-      'translate(-50%,-50%) scale('+scale.toFixed(3)+') rotate('+(Math.sin(collisions*1.7)*2.4).toFixed(2)+'deg)',
-      'important');
-    world.style.setProperty('filter',
-      'drop-shadow(0 8px 10px rgba(0,0,0,.55)) drop-shadow(0 0 '+(12+scale*15)+'px rgba(255,77,48,.42)) brightness('+(1.1+Math.max(0,.25-collisions*.035))+')',
-      'important');
-    worldRadius=9+scale*26;
+  function updateWorld() {
+    const scale = clamp(.16 + Math.sqrt(worldMass) * .115, .16, 1.02);
+    const opacity = clamp(.3 + worldMass * .14, .3, 1);
+    world.style.setProperty('visibility', 'visible', 'important');
+    world.style.setProperty('opacity', String(opacity), 'important');
+    world.style.setProperty(
+      'transform',
+      'translate(-50%,-50%) scale(' + scale.toFixed(3) + ') rotate(' + (Math.sin(collisions * 1.7) * 2.4).toFixed(2) + 'deg)',
+      'important'
+    );
+    world.style.setProperty(
+      'filter',
+      'drop-shadow(0 7px 9px rgba(0,0,0,.52)) drop-shadow(0 0 ' + (10 + scale * 13) + 'px rgba(255,77,48,.38)) brightness(' + (1.08 + Math.max(0, .2 - collisions * .025)) + ')',
+      'important'
+    );
+    worldRadius = 9 + scale * 25;
   }
 
-  function createMoonSeed(x,y,impactAngle){
-    if(moonState)return;
-    moonState={
-      x,y,angle:impactAngle+.62,radialStart:Math.hypot(x-center.x,(y-center.y)/ellipseY),
-      orbitRadius:Math.hypot(x-center.x,(y-center.y)/ellipseY),
-      age:0,mass:1,scale:.76,orbitSpeed:.34,rotation:0
+  function createMoonSeed(x, y, impactAngle) {
+    if (moonState) return;
+    moonState = {
+      x, y,
+      angle: impactAngle + .62,
+      radialStart: Math.hypot(x - center.x, (y - center.y) / .72),
+      orbitRadius: Math.hypot(x - center.x, (y - center.y) / .72),
+      age: 0,
+      mass: 1,
+      scale: .46,
+      orbitSpeed: .72,
+      rotation: 0
     };
-    moon.style.setProperty('visibility','visible','important');
-    moon.style.setProperty('opacity','1','important');
-    moon.style.setProperty('width','34px','important');
-    moon.style.setProperty('height','34px','important');
-    moon.style.setProperty('filter','drop-shadow(0 0 12px rgba(255,108,65,.56))','important');
-    moon.style.left=x+'px';moon.style.top=y+'px';
-    moon.style.transform='translate(-50%,-50%) rotate(19deg) scale(.76)';
+    moon.style.setProperty('visibility', 'visible', 'important');
+    moon.style.setProperty('opacity', '1', 'important');
+    moon.style.setProperty('width', (44 * moonState.scale).toFixed(1) + 'px', 'important');
+    moon.style.setProperty('height', (44 * moonState.scale).toFixed(1) + 'px', 'important');
+    moon.style.setProperty('filter', 'drop-shadow(0 0 8px rgba(255,108,65,.48))', 'important');
+    moon.style.left = x + 'px';
+    moon.style.top = y + 'px';
+    moon.style.transform = 'translate(-50%,-50%) rotate(19deg) scale(1)';
   }
 
-  const shardShapes=[
+  const shardShapes = [
     'polygon(14% 4%,75% 0,100% 35%,77% 91%,35% 100%,0 63%)',
     'polygon(30% 0,91% 15%,100% 68%,54% 100%,0 71%,8% 25%)',
     'polygon(4% 24%,56% 0,100% 31%,86% 83%,37% 100%,0 64%)',
@@ -930,283 +965,409 @@ document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEac
     'polygon(0 18%,61% 0,100% 43%,79% 100%,25% 86%,9% 57%)'
   ];
 
-  function createDebrisPiece(x,y,vx,vy,index,seedAngle,forceMoonLane=false){
-    const node=document.createElement('i');
-    node.className='asteroid-debris';
-    node.setAttribute('aria-hidden','true');
-    const size=3.2+rnd(index,collisions+2)*7.6;
-    const color=palettes[Math.floor(rnd(index,collisions+3)*palettes.length)];
-    node.style.width=size.toFixed(1)+'px';
-    node.style.height=(size*(.58+rnd(index,collisions+4)*.62)).toFixed(1)+'px';
-    node.style.clipPath=shardShapes[Math.floor(rnd(index,collisions+5)*shardShapes.length)];
-    node.style.background='linear-gradient(135deg,'+color[1]+','+color[0]+' 45%,'+color[2]+')';
-    node.style.boxShadow='0 0 '+(2+size*.5)+'px '+color[0]+'88,0 0 8px rgba(255,104,64,.18)';
+  function createDebrisPiece(x, y, vx, vy, index, forceMoonLane = false) {
+    const node = document.createElement('i');
+    node.className = 'asteroid-debris';
+    node.setAttribute('aria-hidden', 'true');
+    const size = 3 + rnd(index, collisions + 2) * (lightMode ? 5.2 : 7.2);
+    const color = palettes[Math.floor(rnd(index, collisions + 3) * palettes.length)];
+    node.style.width = size.toFixed(1) + 'px';
+    node.style.height = (size * (.58 + rnd(index, collisions + 4) * .62)).toFixed(1) + 'px';
+    node.style.clipPath = shardShapes[Math.floor(rnd(index, collisions + 5) * shardShapes.length)];
+    node.style.background = 'linear-gradient(135deg,' + color[1] + ',' + color[0] + ' 45%,' + color[2] + ')';
+    node.style.boxShadow = '0 0 ' + (2 + size * .4) + 'px ' + color[0] + '77';
     debrisLayer.appendChild(node);
 
-    const theta=Math.atan2(y-center.y,(x-center.x)/ellipseY);
-    const orbitAngle=forceMoonLane&&moonState
-      ? moonState.angle+(rnd(index,collisions+6)-.5)*1.05
-      : theta+(rnd(index,collisions+7)-.5)*1.2;
-    let radius=forceMoonLane ? moonOrbit.rx+(rnd(index,collisions+8)-.5)*18 : 67+rnd(index,collisions+9)*45;
-    const dir=rnd(index,collisions+10)>.5?1:-1;
+    const theta = Math.atan2(y - center.y, (x - center.x) / .72);
+    const orbitAngle = forceMoonLane && moonState
+      ? moonState.angle + (rnd(index, collisions + 6) - .5) * .9
+      : theta + (rnd(index, collisions + 7) - .5) * 1.1;
+    const radius = forceMoonLane
+      ? moonOrbit.rx + (rnd(index, collisions + 8) - .5) * 12
+      : 72 + rnd(index, collisions + 9) * 38;
+    const direction = rnd(index, collisions + 10) > .5 ? 1 : -1;
+
     return {
-      el:node,x,y,vx,vy,size,mass:size*.012,age:0,
-      launchAngle:Math.atan2(vy,vx),
-      orbitAngle,orbitRadius:radius,
-      orbitSpeed:dir*(.27+rnd(index,collisions+11)*.3),
-      captured:false,forceMoonLane
+      el: node,
+      x, y, vx, vy, size,
+      mass: size * .012,
+      age: 0,
+      orbitAngle,
+      orbitRadius: radius,
+      orbitSpeed: direction * (.52 + rnd(index, collisions + 11) * .42),
+      captured: false,
+      forceMoonLane
     };
   }
 
-  function createCollisionDebris(x,y,vx,vy,mass,bodyRadius){
+  function createCollisionDebris(x, y, vx, vy, mass, bodyRadius) {
     collisions++;
-    worldMass+=mass;
+    worldMass += mass;
     updateWorld();
-    const angle=Math.atan2(y-center.y,(x-center.x)/ellipseY);
-    if(!moonState)createMoonSeed(x,y,angle);
-    addImpactFlash(x,y,clamp(bodyRadius/15,.75,1.55));
+    const impactAngle = Math.atan2(y - center.y, (x - center.x) / .72);
+    if (!moonState) createMoonSeed(x, y, impactAngle);
+    addImpactFlash(x, y, clamp(bodyRadius / 17, .7, 1.25));
 
-    const count=7+Math.floor(rnd(collisions,1)*5);
-    for(let k=0;k<count;k++){
-      const a=rnd(collisions*23+k,2)*Math.PI*2;
-      const speed=32+rnd(collisions*19+k,3)*78;
-      const tangent=(rnd(collisions*13+k,4)-.5)*42;
-      const dirX=Math.cos(a),dirY=Math.sin(a);
-      const vxOut=vx*.24+dirX*speed-dirY*tangent;
-      const vyOut=vy*.24+dirY*speed+dirX*tangent;
-      // Register every shard with the live integrator. DOM-only shards never move after impact.
-      debris.push(createDebrisPiece(x+dirX*2,y+dirY*2,vxOut,vyOut,collisions*17+k,angle,k<3));
+    const count = lightMode
+      ? 3 + Math.floor(rnd(collisions, 1) * 2)
+      : 4 + Math.floor(rnd(collisions, 1) * 3);
+    for (let k = 0; k < count && debris.length < maxDebris; k++) {
+      const angle = rnd(collisions * 23 + k, 2) * Math.PI * 2;
+      const speed = (lightMode ? 38 : 48) + rnd(collisions * 19 + k, 3) * 62;
+      const tangent = (rnd(collisions * 13 + k, 4) - .5) * 34;
+      const dirX = Math.cos(angle);
+      const dirY = Math.sin(angle);
+      const shardVx = vx * .22 + dirX * speed - dirY * tangent;
+      const shardVy = vy * .22 + dirY * speed + dirX * tangent;
+      debris.push(createDebrisPiece(
+        x + dirX * 2,
+        y + dirY * 2,
+        shardVx,
+        shardVy,
+        collisions * 17 + k,
+        k === 0
+      ));
     }
   }
 
-  function initBodies(now){
-    const seconds=(now-startedAt)/1000;
-    bodies=rocks.map((rock,i)=>{
-      const spec=specs[i],pos=idlePosition(i,seconds);
-      const dx=pos.x-center.x,dy=pos.y-center.y;
-      const length=Math.max(1,Math.hypot(dx,dy));
-      const nx=dx/length,ny=dy/length;
-      const tangentX=-Math.sin(pos.angle)*spec.rx*spec.speed;
-      const tangentY=Math.cos(pos.angle)*spec.ry*spec.speed;
-      const radius=parseFloat(getComputedStyle(rock).width)*.31||12;
+  function initBodies(now) {
+    const seconds = (now - startedAt) / 1000;
+    bodies = rocks.map((rock, i) => {
+      const spec = specs[i];
+      const pos = idlePosition(i, seconds);
+      const dx = pos.x - center.x;
+      const dy = pos.y - center.y;
+      const length = Math.max(1, Math.hypot(dx, dy));
+      const nx = dx / length;
+      const ny = dy / length;
+      const tangentX = -Math.sin(pos.angle) * spec.rx * spec.speed;
+      const tangentY = Math.cos(pos.angle) * spec.ry * spec.speed;
+      const radius = parseFloat(getComputedStyle(rock).width) * .3 || 11;
+      const inward = 15 + rnd(i, 6) * 7;
       return {
-        rock,i,x:pos.x,y:pos.y,
-        vx:tangentX*.42-nx*(7+rnd(i,5)*4),
-        vy:tangentY*.42-ny*(7+rnd(i,6)*4),
-        radius,mass:radius*radius/92,
-        rotation:spec.a*180/Math.PI,spin:(rnd(i,7)-.5)*140,
-        alive:true
+        rock, i,
+        x: pos.x, y: pos.y,
+        vx: tangentX * .3 - nx * inward,
+        vy: tangentY * .3 - ny * inward,
+        radius,
+        mass: radius * radius / 92,
+        rotation: spec.a * 180 / Math.PI,
+        spin: (rnd(i, 7) - .5) * 130,
+        alive: true
       };
     });
   }
 
-  function setMoonPosition(dt){
-    if(!moonState)return;
-    const s=moonState;
-    s.age+=dt;
-    if(s.age<1.15){
-      const p=s.age/1.15;
-      s.orbitRadius=lerp(s.radialStart,moonOrbit.rx,easeOut(clamp(p,0,1)));
-      s.angle+=s.orbitSpeed*dt*(.35+.65*clamp(p,0,1));
-    }else{
-      s.orbitRadius=moonOrbit.rx;
-      s.angle+=s.orbitSpeed*dt;
+  function setMoonPosition(dt) {
+    if (!moonState) return;
+    const state = moonState;
+    state.age += dt;
+    if (state.age < .72) {
+      const progress = state.age / .72;
+      state.orbitRadius = lerp(state.radialStart, moonOrbit.rx, easeOut(clamp(progress, 0, 1)));
+      state.angle += state.orbitSpeed * dt * (.5 + .5 * clamp(progress, 0, 1));
+    } else {
+      state.orbitRadius = moonOrbit.rx;
+      state.angle += state.orbitSpeed * dt;
     }
-    s.x=center.x+Math.cos(s.angle)*s.orbitRadius;
-    s.y=center.y+Math.sin(s.angle)*moonOrbit.ry;
-    s.rotation+=dt*25;
-    moon.style.left=s.x+'px';
-    moon.style.top=s.y+'px';
-    moon.style.setProperty('width',(44*s.scale).toFixed(1)+'px','important');
-    moon.style.setProperty('height',(44*s.scale).toFixed(1)+'px','important');
-    moon.style.setProperty('opacity','1','important');
-    moon.style.setProperty('visibility','visible','important');
-    moon.style.setProperty('transform',
-      'translate(-50%,-50%) rotate('+(s.rotation+29)+'deg) scale(1)','important');
-    moon.style.setProperty('filter',
-      'drop-shadow(0 0 '+(10+s.mass*2.4)+'px rgba(255,103,61,.7)) brightness('+(1.02+Math.min(.24,s.mass*.015))+')',
-      'important');
+    state.x = center.x + Math.cos(state.angle) * state.orbitRadius;
+    state.y = center.y + Math.sin(state.angle) * moonOrbit.ry;
+    state.rotation += dt * 32;
+    state.scale = clamp(.46 + Math.sqrt(state.mass) * .075 - .075, .46, .64);
+    const moonSize = 44 * state.scale;
+    moon.style.left = state.x + 'px';
+    moon.style.top = state.y + 'px';
+    moon.style.setProperty('width', moonSize.toFixed(1) + 'px', 'important');
+    moon.style.setProperty('height', moonSize.toFixed(1) + 'px', 'important');
+    moon.style.setProperty('opacity', '1', 'important');
+    moon.style.setProperty('visibility', 'visible', 'important');
+    moon.style.setProperty('transform', 'translate(-50%,-50%) rotate(' + (state.rotation + 29) + 'deg) scale(1)', 'important');
+    moon.style.setProperty('filter', 'drop-shadow(0 0 ' + (7 + state.mass * 1.5) + 'px rgba(255,103,61,.58))', 'important');
   }
 
-  function updateBodies(dt,elapsed){
-    // A gentle shared gravitational well plus mutual attraction; body/body and body/world
-    // contacts below are evaluated from the positions produced by this live integration.
-    bodies.forEach(body=>{
-      if(!body.alive)return;
-      const dx=center.x-body.x,dy=center.y-body.y;
-      const r=Math.max(1,Math.hypot(dx,dy));
-      const pull=39+Math.min(18,elapsed*4.5);
-      body.vx+=(dx/r*pull)*dt;
-      body.vy+=(dy/r*pull)*dt;
-      // A weak sideways shear keeps the incoming paths from looking radial or synchronized.
-      body.vx+=(-dy/r*4.5)*dt;
-      body.vy+=(dx/r*4.5)*dt;
-      body.vx*=.999;
-      body.vy*=.999;
-      body.x+=body.vx*dt;
-      body.y+=body.vy*dt;
-      body.rotation+=body.spin*dt;
-      paintRock(body.rock,body.x,body.y,body.rotation,1);
+  function updateBodies(dt, elapsed) {
+    bodies.forEach(body => {
+      if (!body.alive) return;
+      const dx = center.x - body.x;
+      const dy = center.y - body.y;
+      const distance = Math.max(1, Math.hypot(dx, dy));
+      const pull = 72 + Math.min(22, elapsed * 5);
+      body.vx += (dx / distance * pull - dy / distance * 3.2) * dt;
+      body.vy += (dy / distance * pull + dx / distance * 3.2) * dt;
+      const damping = Math.pow(.993, dt * 60);
+      body.vx *= damping;
+      body.vy *= damping;
+      body.x += body.vx * dt;
+      body.y += body.vy * dt;
+      body.rotation += body.spin * dt;
+      paintRock(body.rock, body.x, body.y, body.rotation, 1);
     });
 
-    const consumed=new Set();
-    for(let i=0;i<bodies.length;i++){
-      const a=bodies[i];
-      if(!a.alive||consumed.has(i))continue;
-      for(let j=i+1;j<bodies.length;j++){
-        const b=bodies[j];
-        if(!b.alive||consumed.has(j))continue;
-        const dx=b.x-a.x,dy=b.y-a.y;
-        const dist=Math.hypot(dx,dy);
-        if(dist<(a.radius+b.radius)*.78){
-          const totalMass=a.mass+b.mass;
-          const x=(a.x*a.mass+b.x*b.mass)/totalMass;
-          const y=(a.y*a.mass+b.y*b.mass)/totalMass;
-          const vx=(a.vx*a.mass+b.vx*b.mass)/totalMass;
-          const vy=(a.vy*a.mass+b.vy*b.mass)/totalMass;
-          createCollisionDebris(x,y,vx,vy,totalMass,a.radius+b.radius);
-          a.alive=false;b.alive=false;consumed.add(i);consumed.add(j);
-          a.rock.style.opacity='0';b.rock.style.opacity='0';
+    const consumed = new Set();
+    for (let i = 0; i < bodies.length; i++) {
+      const a = bodies[i];
+      if (!a.alive || consumed.has(i)) continue;
+      for (let j = i + 1; j < bodies.length; j++) {
+        const b = bodies[j];
+        if (!b.alive || consumed.has(j)) continue;
+        const distance = Math.hypot(b.x - a.x, b.y - a.y);
+        if (distance < (a.radius + b.radius) * .76) {
+          const totalMass = a.mass + b.mass;
+          const x = (a.x * a.mass + b.x * b.mass) / totalMass;
+          const y = (a.y * a.mass + b.y * b.mass) / totalMass;
+          const vx = (a.vx * a.mass + b.vx * b.mass) / totalMass;
+          const vy = (a.vy * a.mass + b.vy * b.mass) / totalMass;
+          createCollisionDebris(x, y, vx, vy, totalMass, a.radius + b.radius);
+          a.alive = false;
+          b.alive = false;
+          consumed.add(i);
+          consumed.add(j);
+          a.rock.style.opacity = '0';
+          b.rock.style.opacity = '0';
           break;
         }
       }
     }
 
-    bodies.forEach(body=>{
-      if(!body.alive)return;
-      const dx=body.x-center.x,dy=body.y-center.y;
-      const dist=Math.hypot(dx,dy);
-      if(dist<worldRadius+body.radius*.58){
-        createCollisionDebris(body.x,body.y,body.vx,body.vy,body.mass,body.radius);
-        body.alive=false;
-        body.rock.style.opacity='0';
+    bodies.forEach(body => {
+      if (!body.alive) return;
+      const distance = Math.hypot(body.x - center.x, body.y - center.y);
+      if (distance < worldRadius + body.radius * .56) {
+        createCollisionDebris(body.x, body.y, body.vx, body.vy, body.mass, body.radius);
+        body.alive = false;
+        body.rock.style.opacity = '0';
       }
     });
   }
 
-  function updateDebris(dt){
-    debris=debris.filter(piece=>{
-      if(piece.captured){piece.el.remove();return false;}
-      piece.age+=dt;
-      if(piece.age<.66){
-        piece.x+=piece.vx*dt;
-        piece.y+=piece.vy*dt;
-        piece.vx*=Math.pow(.982,dt*60);
-        piece.vy*=Math.pow(.982,dt*60);
-      }else{
-        if(!piece.orbitLocked){
-          const dx=piece.x-center.x,dy=(piece.y-center.y)/ellipseY;
-          const radius=Math.hypot(dx,dy);
-          piece.orbitAngle=Math.atan2(dy,dx);
-          piece.orbitRadius=clamp(piece.forceMoonLane?piece.orbitRadius:radius,66,116);
-          piece.orbitLocked=true;
+  function updateDebris(dt) {
+    debris = debris.filter(piece => {
+      if (piece.captured) {
+        piece.el.remove();
+        return false;
+      }
+      piece.age += dt;
+      if (piece.age < .34) {
+        piece.x += piece.vx * dt;
+        piece.y += piece.vy * dt;
+        const damping = Math.pow(.976, dt * 60);
+        piece.vx *= damping;
+        piece.vy *= damping;
+      } else {
+        if (!piece.orbitLocked) {
+          const dx = piece.x - center.x;
+          const dy = (piece.y - center.y) / .72;
+          const radius = Math.hypot(dx, dy);
+          piece.orbitAngle = Math.atan2(dy, dx);
+          piece.orbitRadius = clamp(piece.forceMoonLane ? piece.orbitRadius : radius, 70, 112);
+          piece.orbitLocked = true;
         }
-        piece.orbitAngle+=piece.orbitSpeed*dt;
-        let targetX=center.x+Math.cos(piece.orbitAngle)*piece.orbitRadius;
-        let targetY=center.y+Math.sin(piece.orbitAngle)*piece.orbitRadius*ellipseY;
-        if(moonState && moonState.age>.5){
-          const mdx=moonState.x-targetX,mdy=moonState.y-targetY;
-          const moonDistance=Math.hypot(mdx,mdy);
-          if(moonDistance<76){
-            const targetAngle=Math.atan2((moonState.y-center.y)/ellipseY,moonState.x-center.x);
-            const delta=wrapAngle(targetAngle-piece.orbitAngle);
-            const influence=(1-moonDistance/76);
-            piece.orbitAngle+=clamp(delta,-1.5*influence*dt,1.5*influence*dt);
-            piece.orbitRadius=lerp(piece.orbitRadius,moonOrbit.rx,.55*influence*dt);
-            targetX=center.x+Math.cos(piece.orbitAngle)*piece.orbitRadius;
-            targetY=center.y+Math.sin(piece.orbitAngle)*piece.orbitRadius*ellipseY;
+        piece.orbitAngle += piece.orbitSpeed * dt;
+        let targetX = center.x + Math.cos(piece.orbitAngle) * piece.orbitRadius;
+        let targetY = center.y + Math.sin(piece.orbitAngle) * piece.orbitRadius * .72;
+
+        if (moonState && moonState.age > .35) {
+          const moonDx = moonState.x - targetX;
+          const moonDy = moonState.y - targetY;
+          const moonDistance = Math.hypot(moonDx, moonDy);
+          if (moonDistance < 48) {
+            const moonAngle = Math.atan2((moonState.y - center.y) / .72, moonState.x - center.x);
+            const delta = wrapAngle(moonAngle - piece.orbitAngle);
+            const influence = 1 - moonDistance / 48;
+            piece.orbitAngle += clamp(delta, -1.25 * influence * dt, 1.25 * influence * dt);
+            piece.orbitRadius = lerp(piece.orbitRadius, moonOrbit.rx, .42 * influence * dt);
+            targetX = center.x + Math.cos(piece.orbitAngle) * piece.orbitRadius;
+            targetY = center.y + Math.sin(piece.orbitAngle) * piece.orbitRadius * .72;
           }
-          if(moonDistance<17+piece.size*.35){
-            moonState.mass+=piece.mass;
-            moonState.scale=clamp(.76+moonState.mass*.045,.76,1.3);
-            piece.captured=true;
-            addImpactFlash(moonState.x,moonState.y,.48);
+          if (moonDistance < 12 + piece.size * .3) {
+            moonState.mass = Math.min(2.8, moonState.mass + piece.mass);
+            moonState.scale = clamp(.46 + Math.sqrt(moonState.mass) * .075 - .075, .46, .64);
             piece.el.remove();
             return false;
           }
         }
-        const blend=1-Math.exp(-dt*4.2);
-        piece.x=lerp(piece.x,targetX,blend);
-        piece.y=lerp(piece.y,targetY,blend);
+        const blend = 1 - Math.exp(-dt * 5.5);
+        piece.x = lerp(piece.x, targetX, blend);
+        piece.y = lerp(piece.y, targetY, blend);
       }
-      const spin=piece.age*piece.orbitSpeed*120;
-      piece.el.style.left=piece.x+'px';
-      piece.el.style.top=piece.y+'px';
-      piece.el.style.transform='translate(-50%,-50%) rotate('+spin+'deg)';
-      const fade=piece.age<.14?piece.age/.14:1;
-      piece.el.style.opacity=String(fade);
+
+      const spin = piece.age * piece.orbitSpeed * 110;
+      piece.el.style.left = piece.x + 'px';
+      piece.el.style.top = piece.y + 'px';
+      piece.el.style.transform = 'translate(-50%,-50%) rotate(' + spin + 'deg)';
+      piece.el.style.opacity = piece.age < .12 ? String(piece.age / .12) : '1';
       return true;
     });
   }
 
-  function frame(now){
-    if(!active)return;
-    const dt=clamp((now-lastFrame)/1000,0,.034);
-    lastFrame=now;
-    const elapsed=(now-hoverStarted)/1000;
-    updateBodies(dt,elapsed);
-    setMoonPosition(dt);
-    updateDebris(dt);
-
-    if(worldMass>0 && bodies.every(body=>!body.alive)){
-      system.classList.add('all-accreted');
+  function frame(now) {
+    if (!active) return;
+    if (frameInterval && now - lastFrame < frameInterval) {
+      raf = requestAnimationFrame(frame);
+      return;
     }
-    raf=requestAnimationFrame(frame);
+    const dt = clamp((now - lastFrame) / 1000, 0, .04);
+    lastFrame = now;
+    try {
+      const elapsed = (now - hoverStarted) / 1000;
+      updateBodies(dt, elapsed);
+      setMoonPosition(dt);
+      updateDebris(dt);
+      if (worldMass > 0 && bodies.every(body => !body.alive)) {
+        system.classList.add('all-accreted');
+      }
+    } catch (error) {
+      console.error('Asteroid simulation frame failed:', error);
+      leave();
+      return;
+    }
+    raf = requestAnimationFrame(frame);
   }
 
-  let hoverStarted=0;
-  function enter(){
-    if(reduceMotion||active)return;
-    active=true;
-    hoverStarted=performance.now();
-    lastFrame=hoverStarted;
+  function enter() {
+    if (reduceMotion || active) return;
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+    returning = false;
+    resetWorld();
+    active = true;
+    hoverStarted = performance.now();
+    lastFrame = hoverStarted;
     system.classList.add('is-live');
     system.classList.remove('all-accreted');
-    resetWorld();
     initBodies(hoverStarted);
-    bodies.forEach(body=>{
-      body.rock.style.opacity='1';
-      paintRock(body.rock,body.x,body.y,body.rotation,1);
+    bodies.forEach(body => {
+      body.rock.style.opacity = '1';
+      paintRock(body.rock, body.x, body.y, body.rotation, 1);
     });
-    raf=requestAnimationFrame(frame);
+    raf = requestAnimationFrame(frame);
   }
 
-  function leave(){
-    if(raf)cancelAnimationFrame(raf);
-    raf=0;active=false;
-    system.classList.remove('is-live','all-accreted','impact-pulse');
+  function finishReturn() {
+    returning = false;
     resetWorld();
-    const seconds=(performance.now()-startedAt)/1000;
-    rocks.forEach((rock,i)=>{
-      const p=idlePosition(i,seconds);
-      rock.style.opacity='1';
-      paintRock(rock,p.x,p.y,seconds*specs[i].speed*42+i*37,specs[i].size);
+    const seconds = (performance.now() - startedAt) / 1000;
+    rocks.forEach((rock, i) => {
+      const position = idlePosition(i, seconds);
+      rock.style.opacity = '1';
+      paintRock(rock, position.x, position.y, seconds * specs[i].speed * 42 + i * 37, specs[i].size);
     });
-    bodies=[];
+    bodies = [];
+    raf = 0;
   }
 
-  if(reduceMotion){
-    rocks.forEach((rock,i)=>{
-      const p=idlePosition(i,0);
-      paintRock(rock,p.x,p.y,0,specs[i].size);
+  function leave() {
+    if (!active || returning) return;
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+    active = false;
+    returning = true;
+    system.classList.remove('is-live', 'all-accreted', 'impact-pulse');
+    system.classList.add('is-returning');
+
+    const started = performance.now();
+    const seconds = (started - startedAt) / 1000;
+    const from = rocks.map((rock, i) => ({
+      x: center.x + Math.cos(i * Math.PI / 4) * (5 + (i % 3) * 2),
+      y: center.y + Math.sin(i * Math.PI / 4) * (4 + (i % 2) * 2),
+      rotation: bodies[i] ? bodies[i].rotation : i * 35
+    }));
+    const targets = rocks.map((rock, i) => idlePosition(i, seconds + .7));
+    const worldScale = clamp(.16 + Math.sqrt(worldMass) * .115, .16, 1.02);
+    const worldOpacity = worldMass > 0 ? clamp(.3 + worldMass * .14, .3, 1) : 0;
+    const satelliteScale = moonState ? moonState.scale : .46;
+
+    rocks.forEach((rock, i) => {
+      rock.style.opacity = '0';
+      paintRock(rock, from[i].x, from[i].y, from[i].rotation, .16);
     });
-  }else{
-    const idleFrame=now=>{
-      if(!active){
-        const seconds=(now-startedAt)/1000;
-        rocks.forEach((rock,i)=>{
-          const p=idlePosition(i,seconds);
-          paintRock(rock,p.x,p.y,seconds*specs[i].speed*42+i*37,specs[i].size);
-        });
+
+    function returnFrame(now) {
+      if (!returning) return;
+      const progress = clamp((now - started) / returnDuration, 0, 1);
+      const eased = easeOut(progress);
+      rocks.forEach((rock, i) => {
+        const dx = targets[i].x - from[i].x;
+        const dy = targets[i].y - from[i].y;
+        const distance = Math.max(1, Math.hypot(dx, dy));
+        const arc = Math.sin(progress * Math.PI) * (lightMode ? 7 : 11) * (i % 2 ? -1 : 1);
+        const x = lerp(from[i].x, targets[i].x, eased) - (dy / distance) * arc;
+        const y = lerp(from[i].y, targets[i].y, eased) + (dx / distance) * arc;
+        const rotation = from[i].rotation + (i % 2 ? 1 : -1) * 150 * eased;
+        const scale = specs[i].size * (.18 + .82 * smooth(progress));
+        rock.style.opacity = String(.06 + .94 * smooth(clamp(progress / .72, 0, 1)));
+        paintRock(rock, x, y, rotation, scale);
+      });
+
+      if (worldMass > 0) {
+        const worldProgress = smooth(progress);
+        world.style.setProperty('visibility', 'visible', 'important');
+        world.style.setProperty('opacity', String(worldOpacity * (1 - worldProgress)), 'important');
+        world.style.setProperty(
+          'transform',
+          'translate(-50%,-50%) scale(' + Math.max(.035, worldScale * (1 - worldProgress * .92)).toFixed(3) + ') rotate(' + (progress * 42) + 'deg)',
+          'important'
+        );
+        world.style.setProperty('filter', 'drop-shadow(0 0 ' + (18 * (1 - progress)) + 'px rgba(255,92,55,.55))', 'important');
       }
-      requestAnimationFrame(idleFrame);
-    };
-    requestAnimationFrame(idleFrame);
+      if (moonState) {
+        moon.style.setProperty('opacity', String(1 - smooth(progress)), 'important');
+        moon.style.setProperty('width', (44 * satelliteScale * (1 - progress * .3)).toFixed(1) + 'px', 'important');
+        moon.style.setProperty('height', (44 * satelliteScale * (1 - progress * .3)).toFixed(1) + 'px', 'important');
+      }
+      debris.forEach(piece => {
+        piece.el.style.opacity = String(1 - smooth(progress));
+      });
+
+      if (progress < 1) {
+        raf = requestAnimationFrame(returnFrame);
+      } else {
+        finishReturn();
+      }
+    }
+
+    raf = requestAnimationFrame(returnFrame);
   }
-  card.addEventListener('pointerenter',enter);
-  card.addEventListener('pointerleave',leave);
-  card.addEventListener('focusin',enter);
-  card.addEventListener('focusout',event=>{
-    if(!event.relatedTarget||!card.contains(event.relatedTarget))leave();
-  });
+
+  function idleFrame(now) {
+    if (!active && !returning) {
+      const seconds = (now - startedAt) / 1000;
+      rocks.forEach((rock, i) => {
+        const position = idlePosition(i, seconds);
+        paintRock(rock, position.x, position.y, seconds * specs[i].speed * 42 + i * 37, specs[i].size);
+      });
+    }
+    idleRaf = requestAnimationFrame(idleFrame);
+  }
+
+  if (!reduceMotion) {
+    idleRaf = requestAnimationFrame(idleFrame);
+    if (coarsePointer) {
+      card.setAttribute('tabindex', '0');
+      card.setAttribute('aria-label', 'Asteroid simulation. Tap to start or stop the formation animation.');
+      card.addEventListener('click', () => {
+        if (active || returning) leave();
+        else enter();
+      });
+      card.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          if (active || returning) leave();
+          else enter();
+        }
+      });
+    } else {
+      card.addEventListener('pointerenter', enter);
+      card.addEventListener('pointerleave', leave);
+      card.addEventListener('focusin', enter);
+      card.addEventListener('focusout', event => {
+        if (!event.relatedTarget || !card.contains(event.relatedTarget)) leave();
+      });
+    }
+  } else {
+    rocks.forEach((rock, i) => {
+      const position = idlePosition(i, 0);
+      paintRock(rock, position.x, position.y, 0, specs[i].size);
+    });
+  }
 });
