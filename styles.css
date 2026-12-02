@@ -54,10 +54,10 @@ html{scroll-padding-top:calc(var(--nav-height) + 18px)}
 .plan-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .plan-emblem{transform:scale(1.13) rotate(12deg);box-shadow:0 0 45px #a994ff66}
 .plan-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .emblem-glyph{transform:rotate(-25deg) scale(1.2)}
 .planet-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .mini-planet{animation:planet-throb 2.6s ease-in-out infinite}
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-planet{animation:giant-turn 7s linear infinite}
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-planet{animation:giant-turn 7s linear infinite}
 .star-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .star-shape{animation:star-supernova 1.8s ease-in-out infinite}
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .black-hole{animation:black-pulse 2.2s ease-in-out infinite}
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .black-ring{animation:black-orbit 3.5s linear infinite}
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .black-hole{animation:black-pulse 2.2s ease-in-out infinite}
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .black-ring{animation:black-orbit 3.5s linear infinite}
 .plan-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .plan-art:after{border-color:#a994ff66;box-shadow:0 0 30px #a994ff22}
 @keyframes emblem-orbit{to{transform:rotate(360deg)}}
 @keyframes planet-throb{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.13);filter:brightness(1.35)}}
@@ -129,11 +129,11 @@ body.demo-locked{overflow:hidden}
 .gas-two{width:132px;height:74px;border-radius:50%;transform:rotate(-23deg);background:repeating-linear-gradient(0deg,#f2d5a7 0 8px,#9f665a 9px 15px,#dcae7d 16px 23px);opacity:.82}
 .gas-three{width:155px;height:42px;border:7px solid #e9c18e;border-left-color:#9b625c;border-right-color:#60445c;border-radius:50%;transform:rotate(-20deg);background:transparent;box-shadow:0 0 14px #d7a87666}
 .gas-pull{position:absolute;width:185px;height:130px;border-radius:50%;border:1px dashed #d7b38a55;opacity:0;transform:scale(1.3);transition:all .6s}
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .gas-one{transform:translate(-49px,-5px) scale(.55);opacity:.18}
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .gas-two{transform:translate(53px,-18px) rotate(28deg) scale(.5);opacity:.12}
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .gas-three{transform:translate(0,55px) rotate(45deg) scale(.45);opacity:.12}
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-core{transform:scale(1.65);box-shadow:0 0 28px 10px #ffd28c}
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .gas-pull{opacity:1;transform:scale(1);animation:gas-gravity 1.8s ease-in-out infinite}
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .gas-one{transform:translate(-49px,-5px) scale(.55);opacity:.18}
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .gas-two{transform:translate(53px,-18px) rotate(28deg) scale(.5);opacity:.12}
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .gas-three{transform:translate(0,55px) rotate(45deg) scale(.45);opacity:.12}
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-core{transform:scale(1.65);box-shadow:0 0 28px 10px #ffd28c}
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .gas-pull{opacity:1;transform:scale(1);animation:gas-gravity 1.8s ease-in-out infinite}
 .giant-system:hover .gas-shell{transition-duration:1.1s}
 .star-core{position:relative;width:80px;height:80px;z-index:3;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fffde0 0,#ffe59a 22%,#ffae47 55%,#e35a36 82%);box-shadow:0 0 25px #ffd36c,0 0 65px #ff9c3f99;transition:transform .5s cubic-bezier(.2,.8,.2,1);clip-path:polygon(50% 0,60% 12%,78% 3%,79% 23%,100% 35%,84% 50%,98% 68%,76% 76%,70% 100%,50% 83%,30% 100%,24% 77%,2% 67%,17% 50%,0 32%,22% 23%,25% 2%,43% 13%)}
 .star-core span{width:45px;height:45px;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,#fff1b5 40%,#ffb44d 75%);filter:blur(1px)}
@@ -155,17 +155,17 @@ body.demo-locked{overflow:hidden}
 .jet{position:absolute;width:18px;height:0;z-index:1;opacity:0;background:linear-gradient(0deg,transparent,#c5a0ff 45%,#fff 50%,#c5a0ff 56%,transparent);filter:drop-shadow(0 0 9px #b78cff);clip-path:polygon(42% 100%,58% 100%,100% 0,0 0);transition:height .6s,opacity .5s}
 .jet-top{bottom:50%;transform:rotate(0);transform-origin:bottom center}
 .jet-bottom{top:50%;transform:rotate(180deg);transform-origin:top center}
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .black-hole{transform:scale(1.18);box-shadow:0 0 32px 12px #d6b1ff,0 0 85px 25px #733dbb}
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .accretion{animation:accretion-feed 1.5s ease-in-out infinite}
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .accretion-back{animation-delay:.25s}
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .jet{height:76px;opacity:1;animation:jet-fire .9s ease-in-out infinite alternate}
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .jet-bottom{animation-delay:.3s}
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .black-hole{transform:scale(1.18);box-shadow:0 0 32px 12px #d6b1ff,0 0 85px 25px #733dbb}
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .accretion{animation:accretion-feed 1.5s ease-in-out infinite}
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .accretion-back{animation-delay:.25s}
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .jet{height:76px;opacity:1;animation:jet-fire .9s ease-in-out infinite alternate}
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .jet-bottom{animation-delay:.3s}
 @keyframes accretion-drift{to{rotate:335deg}}
 @keyframes accretion-feed{0%,100%{transform:rotate(-25deg) scale(1.08);filter:drop-shadow(0 0 8px #bd79ff)}50%{transform:rotate(25deg) scale(.82);filter:drop-shadow(0 0 19px #fff)}}
 @keyframes jet-fire{from{filter:drop-shadow(0 0 6px #b78cff);scale:1 .8}to{filter:drop-shadow(0 0 17px #fff);scale:1 1.12}}
 @keyframes gas-gravity{0%,100%{box-shadow:0 0 0 0 #e8c28a22}50%{box-shadow:0 0 0 12px #e8c28a00}}
 @media(max-width:680px){.plan-art{height:175px!important}.art-caption{font-size:6px}}
-@media(prefers-reduced-motion:reduce){.planet-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .planet-layer,.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .gas-shell,.star-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .star-core,.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .jet{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){.planet-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .planet-layer,.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .gas-shell,.star-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .star-core,.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .jet{animation:none!important;transition:none!important}}
 
 
 /* Professional finish */
@@ -448,23 +448,23 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;backgr
   animation:giant-ring-drift 16s linear infinite;
 }
 .gas-pull{z-index:1;transition:opacity .55s ease .3s,transform 1s ease, border-color .5s}
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .gas-one{
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .gas-one{
   transform:translate(-73px,-30px) rotate(-38deg) scale(.7);
   opacity:0;filter:blur(9px);
 }
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .gas-two{
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .gas-two{
   transform:translate(78px,-42px) rotate(34deg) scale(.58);
   opacity:0;filter:blur(11px);
 }
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .gas-three{
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .gas-three{
   transform:translate(8px,78px) rotate(68deg) scale(.42);
   opacity:0;filter:blur(8px);
 }
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-core{
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-core{
   opacity:1;transform:scale(1.18);
   box-shadow:inset -9px -7px 14px #26152d99,0 0 28px 9px #ffc978aa,0 0 58px 22px #e78e5c77;
 }
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .gas-pull{opacity:.9;transform:scale(.82);border-color:#e8c28a88}
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .gas-pull{opacity:.9;transform:scale(.82);border-color:#e8c28a88}
 @keyframes giant-atmosphere-drift{
   from{background-position:50% 0;filter:hue-rotate(0deg)}
   to{background-position:50% 100%;filter:hue-rotate(7deg)}
@@ -480,8 +480,8 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;backgr
 @media(prefers-reduced-motion:reduce){
  .gas-one,.gas-two,.gas-three{animation:none!important}
  .giant-core,.gas-shell,.gas-pull{transition:none!important}
- .giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-core{opacity:1;transform:scale(1.1)}
- .giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .gas-shell{opacity:0}
+ .giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-core{opacity:1;transform:scale(1.1)}
+ .giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .gas-shell{opacity:0}
 }
 
 
@@ -531,15 +531,15 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;backgr
 .particle-13{--gx:-87px;--gy:-26px}.particle-14{--gx:87px;--gy:23px}
 .particle-15{--gx:54px;--gy:-83px}.particle-16{--gx:-53px;--gy:85px}
 .particle-17{--gx:17px;--gy:91px}.particle-18{--gx:-16px;--gy:-94px}
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .gas-one{opacity:0;filter:blur(13px);transform:scale(.88) rotate(28deg)}
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-core{opacity:1;transform:scale(1.14);transition-delay:1.05s}
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .gas-particle{opacity:.95;transform:translate(calc(-50% + var(--gx)),calc(-50% + var(--gy))) scale(1) rotate(35deg)}
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .particle-2,.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .particle-5,.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .particle-8,.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .particle-11,.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .particle-14,.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .particle-17{transition-delay:.12s}
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .particle-3,.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .particle-6,.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .particle-9,.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .particle-12,.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .particle-15,.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .particle-18{transition-delay:.28s}
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .particle-4,.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .particle-7,.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .particle-10,.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .particle-13,.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .particle-16{transition-delay:.44s}
-.giant-card:not(:hover):not(.is-touch-active) .gas-one{transition-delay:.35s}
-.giant-card:not(:hover):not(.is-touch-active) .giant-core{transition-delay:0s}
-.giant-card:not(:hover):not(.is-touch-active) .gas-particle{transition-delay:0s}
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .gas-one{opacity:0;filter:blur(13px);transform:scale(.88) rotate(28deg)}
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-core{opacity:1;transform:scale(1.14);transition-delay:1.05s}
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .gas-particle{opacity:.95;transform:translate(calc(-50% + var(--gx)),calc(-50% + var(--gy))) scale(1) rotate(35deg)}
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .particle-2,.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .particle-5,.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .particle-8,.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .particle-11,.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .particle-14,.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .particle-17{transition-delay:.12s}
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .particle-3,.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .particle-6,.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .particle-9,.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .particle-12,.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .particle-15,.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .particle-18{transition-delay:.28s}
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .particle-4,.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .particle-7,.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .particle-10,.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .particle-13,.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .particle-16{transition-delay:.44s}
+.giant-card:not(:hover):not(.is-touch-active):not(.is-mobile-playing) .gas-one{transition-delay:.35s}
+.giant-card:not(:hover):not(.is-touch-active):not(.is-mobile-playing) .giant-core{transition-delay:0s}
+.giant-card:not(:hover):not(.is-touch-active):not(.is-mobile-playing) .gas-particle{transition-delay:0s}
 @media(prefers-reduced-motion:reduce){
  .planet-cutaway .planet-wedge,.planet-cutaway .planet-wedge:before,.planet-cutaway .planet-wedge:after,
  .gas-one,.giant-core,.gas-particle{transition:none!important}
@@ -596,45 +596,45 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;backgr
 .particle-16{--gx:34px;--gy:14px;--size:3px}
 .particle-17{--gx:-13px;--gy:27px;--size:3px}
 .particle-18{--gx:-32px;--gy:-5px;--size:3px}
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .gas-one{
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .gas-one{
   transform:scaleX(.86) scaleY(1.34) rotate(24deg);
   opacity:0;filter:blur(12px);
   animation-duration:1.4s;
 }
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .giant-core{
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .giant-core{
   opacity:1;transform:scale(1.08);
 }
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .gas-particle-field{
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .gas-particle-field{
   opacity:1;transform:translate(-50%,-50%) rotateX(68deg) rotateZ(-17deg) scale(1);
   animation:gas-ring-orbit 7s linear infinite .9s;
 }
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .gas-particle{
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .gas-particle{
   opacity:.96;filter:blur(.15px);
   transform:translate(-50%,-50%) scale(1);
 }
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .particle-2,
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .particle-5,
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .particle-8,
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .particle-11,
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .particle-14,
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .particle-17{transition-delay:.08s}
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .particle-3,
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .particle-6,
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .particle-9,
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .particle-12,
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .particle-15,
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .particle-18{transition-delay:.16s}
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .particle-2,
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .particle-5,
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .particle-8,
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .particle-11,
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .particle-14,
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .particle-17{transition-delay:.08s}
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .particle-3,
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .particle-6,
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .particle-9,
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .particle-12,
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .particle-15,
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .particle-18{transition-delay:.16s}
 @keyframes gas-ring-orbit{
   from{transform:translate(-50%,-50%) rotateX(68deg) rotateZ(-17deg) scale(1)}
   to{transform:translate(-50%,-50%) rotateX(68deg) rotateZ(343deg) scale(1)}
 }
-.giant-card:not(:hover):not(.is-touch-active) .giant-system .gas-particle-field{animation:none}
-.giant-card:not(:hover):not(.is-touch-active) .giant-system .gas-particle{transition-delay:0s}
-.giant-card:not(:hover):not(.is-touch-active) .giant-system .giant-core{transition-delay:0s}
-.giant-card:not(:hover):not(.is-touch-active) .giant-system .gas-one{transition-delay:.08s}
+.giant-card:not(:hover):not(.is-touch-active):not(.is-mobile-playing) .giant-system .gas-particle-field{animation:none}
+.giant-card:not(:hover):not(.is-touch-active):not(.is-mobile-playing) .giant-system .gas-particle{transition-delay:0s}
+.giant-card:not(:hover):not(.is-touch-active):not(.is-mobile-playing) .giant-system .giant-core{transition-delay:0s}
+.giant-card:not(:hover):not(.is-touch-active):not(.is-mobile-playing) .giant-system .gas-one{transition-delay:.08s}
 @media(prefers-reduced-motion:reduce){
  .giant-system .gas-one{animation:none!important}
- .giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .gas-particle-field{animation:none!important}
+ .giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .gas-particle-field{animation:none!important}
  .giant-system .gas-one,.giant-system .giant-core,.giant-system .gas-particle-field,.giant-system .gas-particle{transition:none!important}
 }
 
@@ -645,7 +645,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;backgr
   animation-duration:3.2s;
   transition:transform .48s cubic-bezier(.16,.78,.2,1),opacity .48s ease .16s,filter .48s ease .12s;
 }
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .gas-one{
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .gas-one{
   transform:scaleX(.78) scaleY(1.32) rotate(22deg);
   opacity:0;filter:blur(10px);
 }
@@ -654,7 +654,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;backgr
   transform:translate(-50%,-50%) scale(.65);
   transition:opacity .24s ease .48s,transform .42s cubic-bezier(.16,.8,.22,1) .48s;
 }
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .giant-core{
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .giant-core{
   opacity:1;transform:translate(-50%,-50%) scale(1.12);
 }
 .giant-system .gas-particle-field{
@@ -666,7 +666,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;backgr
   transform-origin:50% 50%;
   transition:opacity .22s ease .24s,transform .42s cubic-bezier(.16,.75,.2,1) .2s;
 }
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .gas-particle-field{
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .gas-particle-field{
   opacity:1;
   transform:translate(-50%,-50%) rotateX(62deg) rotateZ(-17deg) scale(1);
   animation:gas-ring-spin 2.4s linear .48s infinite;
@@ -678,25 +678,25 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;backgr
 .giant-system .gas-particle{
   transition:opacity .34s ease,transform .42s cubic-bezier(.16,.75,.2,1),filter .35s ease;
 }
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .gas-particle{
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .gas-particle{
   opacity:.98;filter:blur(0);
   transform:translate(-50%,-50%) scale(1);
 }
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .particle-2,
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .particle-5,
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .particle-8,
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .particle-11,
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .particle-14,
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .particle-17{transition-delay:.04s}
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .particle-3,
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .particle-6,
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .particle-9,
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .particle-12,
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .particle-15,
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .particle-18{transition-delay:.08s}
-.giant-card:not(:hover):not(.is-touch-active) .giant-system .gas-particle-field{animation:none;rotate:0deg}
-.giant-card:not(:hover):not(.is-touch-active) .giant-system .gas-particle{transition-delay:0s}
-.giant-card:not(:hover):not(.is-touch-active) .giant-system .giant-core{transition-delay:0s}
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .particle-2,
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .particle-5,
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .particle-8,
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .particle-11,
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .particle-14,
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .particle-17{transition-delay:.04s}
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .particle-3,
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .particle-6,
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .particle-9,
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .particle-12,
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .particle-15,
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .particle-18{transition-delay:.08s}
+.giant-card:not(:hover):not(.is-touch-active):not(.is-mobile-playing) .giant-system .gas-particle-field{animation:none;rotate:0deg}
+.giant-card:not(:hover):not(.is-touch-active):not(.is-mobile-playing) .giant-system .gas-particle{transition-delay:0s}
+.giant-card:not(:hover):not(.is-touch-active):not(.is-mobile-playing) .giant-system .giant-core{transition-delay:0s}
 @media(prefers-reduced-motion:reduce){
  .giant-system .gas-one,.giant-system .giant-core,.giant-system .gas-particle-field,.giant-system .gas-particle{transition:none!important;animation:none!important}
 }
@@ -710,7 +710,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;backgr
   transform-origin:50% 50%;
   animation:none!important;
 }
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .gas-particle-field{
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .gas-particle-field{
   transform:translate(-50%,-50%) rotateX(62deg) rotateZ(-17deg)!important;
   animation:none!important;
 }
@@ -721,7 +721,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;backgr
   transform-origin:50% 50%;
   animation:none;
 }
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .gas-particle{
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .gas-particle{
   opacity:.98;filter:blur(0);
   animation:gas-particle-orbit var(--orbit-speed,2.4s) linear var(--orbit-delay,0s) infinite;
 }
@@ -748,13 +748,13 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;backgr
 .gas-particle-field .particle-16{--orbit-radius:73px;--orbit-speed:2.56s;--orbit-delay:-.82s}
 .gas-particle-field .particle-17{--orbit-radius:81px;--orbit-speed:2.34s;--orbit-delay:-1.16s}
 .gas-particle-field .particle-18{--orbit-radius:76px;--orbit-speed:2.64s;--orbit-delay:-1.5s}
-.giant-card:not(:hover):not(.is-touch-active) .giant-system .gas-particle{
+.giant-card:not(:hover):not(.is-touch-active):not(.is-mobile-playing) .giant-system .gas-particle{
   animation:none!important;
   transform:translate(-50%,-50%) scale(.2);
   opacity:0;
 }
 @media(prefers-reduced-motion:reduce){
- .giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .gas-particle{animation:none!important}
+ .giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .gas-particle{animation:none!important}
 }
 
 
@@ -764,7 +764,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;backgr
   transform:translate(-50%,-50%) scale(1)!important;
   transition:transform .28s ease,box-shadow .28s ease!important;
 }
-.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .giant-system .giant-core{
+.giant-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .giant-system .giant-core{
   opacity:1!important;
   transform:translate(-50%,-50%) scale(1.08)!important;
   transition:transform .28s ease,box-shadow .28s ease!important;
@@ -896,19 +896,19 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;backgr
 }
 .jet-top{bottom:50%;transform-origin:bottom center}
 .jet-bottom{top:50%;transform-origin:top center}
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .black-hole{
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .black-hole{
   width:69px;height:69px;
   transform:translate(-50%,-50%);
   box-shadow:0 0 0 4px #1b1028,0 0 34px 13px #d5a1ff,0 0 78px 29px #8a4bdcbb,0 0 115px 40px #5729a866;
 }
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .black-hole div{width:57px;height:57px}
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .accretion{
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .black-hole div{width:57px;height:57px}
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .accretion{
   width:190px;height:66px;border-width:11px;
   border-top-color:#fff0c4;border-bottom-color:#ff8a42;
   filter:drop-shadow(0 0 10px #ffb15d) drop-shadow(0 0 24px #f47735aa);
   animation:black-disk-spin 2.8s linear infinite,black-disk-heat 1.4s ease-in-out infinite alternate;
 }
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .accretion-back{
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .accretion-back{
   width:202px;height:72px;
   border-top-color:#ffcb8b;border-bottom-color:#c75a38;
   animation:black-disk-spin-reverse 4.2s linear infinite,black-disk-heat 1.8s ease-in-out infinite alternate;
@@ -916,8 +916,8 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;backgr
 @keyframes black-disk-spin{to{rotate:335deg}}
 @keyframes black-disk-spin-reverse{to{rotate:-335deg}}
 @keyframes black-disk-heat{from{filter:drop-shadow(0 0 8px #ff9e50) brightness(1.05)}to{filter:drop-shadow(0 0 20px #ffd18a) brightness(1.65)}}
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .jet{height:91px;opacity:1;animation:jet-fire .52s ease-in-out infinite alternate}
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .jet-bottom{animation-delay:.16s}
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .jet{height:91px;opacity:1;animation:jet-fire .52s ease-in-out infinite alternate}
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .jet-bottom{animation-delay:.16s}
 .gravity-field{position:absolute;inset:0;z-index:6;pointer-events:none}
 .gravity-particle{
   position:absolute;left:50%;top:50%;width:var(--ps,3px);height:var(--ps,3px);
@@ -950,7 +950,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;backgr
 .gravity-22{--sx:-124px;--sy:-76px;--ps:2px;--dur:1.09s;--delay:.15s}
 .gravity-23{--sx:0px;--sy:-112px;--ps:3px;--dur:1.29s;--delay:.27s}
 .gravity-24{--sx:0px;--sy:112px;--ps:2px;--dur:1.14s;--delay:.39s}
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .gravity-particle{
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .gravity-particle{
   opacity:1;
   animation:gravity-fall var(--dur) cubic-bezier(.42,0,.78,.32) var(--delay) infinite;
 }
@@ -960,10 +960,10 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;backgr
   78%{opacity:.95}
   100%{opacity:0;transform:translate(-50%,-50%) scale(.08)}
 }
-.black-card:not(:hover):not(.is-touch-active) .gravity-particle{animation:none;opacity:0}
-.black-card:not(:hover):not(.is-touch-active) .accretion{animation:accretion-drift 9s linear infinite}
+.black-card:not(:hover):not(.is-touch-active):not(.is-mobile-playing) .gravity-particle{animation:none;opacity:0}
+.black-card:not(:hover):not(.is-touch-active):not(.is-mobile-playing) .accretion{animation:accretion-drift 9s linear infinite}
 @media(prefers-reduced-motion:reduce){
- .black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .accretion,.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .jet,.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .gravity-particle{animation:none!important}
+ .black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .accretion,.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .jet,.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .gravity-particle{animation:none!important}
 }
 
 
@@ -977,12 +977,12 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;backgr
  transition:width .42s ease,height .42s ease,box-shadow .42s ease;
 }
 .black-hole div{width:43px!important;height:43px!important;border-radius:50%;background:#000!important}
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .black-hole{
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .black-hole{
  width:70px;height:70px;
  transform:translate(-50%,-50%)!important;
  box-shadow:0 0 0 4px #21102a,0 0 32px 12px #d6a0ff,0 0 78px 28px #8a4bdcbb,0 0 110px 38px #5729a866;
 }
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .black-hole div{width:55px!important;height:55px!important}
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .black-hole div{width:55px!important;height:55px!important}
 .accretion{
  position:absolute;left:50%;top:50%;
  margin:0;border-radius:50%;
@@ -999,14 +999,14 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;backgr
  transform:translate(-50%,-50%) rotate(25deg);
 }
 .accretion-front{z-index:3}
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .accretion{
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .accretion{
  width:194px;height:66px;border-width:11px;
  border-top-color:#ffca83;border-bottom-color:#e96b32;
  border-left-color:#ff9a4c;border-right-color:#ffe1a5;
  filter:drop-shadow(0 0 9px #ff9d42) drop-shadow(0 0 22px #ff6b2caa);
  animation:disk-orbit-front 3.2s linear infinite,black-disk-heat 1.25s ease-in-out infinite alternate;
 }
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .accretion-back{
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .accretion-back{
  width:208px;height:72px;
  border-top-color:#ffad5b;border-bottom-color:#c94c27;
  border-left-color:#ffe0a0;border-right-color:#ef7836;
@@ -1030,12 +1030,12 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;backgr
 }
 .jet-top{left:50%;bottom:50%;top:auto;transform:translateX(-50%);transform-origin:bottom center}
 .jet-bottom{left:50%;top:50%;bottom:auto;transform:translateX(-50%) rotate(180deg);transform-origin:top center}
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .jet{height:88px;opacity:1;animation:jet-fire .48s ease-in-out infinite alternate}
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .jet-top{transform:translateX(-50%)}
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .jet-bottom{transform:translateX(-50%) rotate(180deg);animation-delay:.12s}
-.black-card:not(:hover):not(.is-touch-active) .accretion{animation:accretion-drift 9s linear infinite}
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .jet{height:88px;opacity:1;animation:jet-fire .48s ease-in-out infinite alternate}
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .jet-top{transform:translateX(-50%)}
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .jet-bottom{transform:translateX(-50%) rotate(180deg);animation-delay:.12s}
+.black-card:not(:hover):not(.is-touch-active):not(.is-mobile-playing) .accretion{animation:accretion-drift 9s linear infinite}
 @media(prefers-reduced-motion:reduce){
- .black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .accretion,.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .jet{animation:none!important}
+ .black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .accretion,.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .jet{animation:none!important}
 }
 
 
@@ -1052,12 +1052,12 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;backgr
  transition:width .35s ease,height .35s ease,box-shadow .35s ease!important;
 }
 .black-hole div{width:43px!important;height:43px!important;transform:none!important}
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .black-hole{
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .black-hole{
  width:68px!important;height:68px!important;
  transform:translate(-50%,-50%)!important;
  box-shadow:0 0 0 4px #21102a,0 0 32px 12px #d6a0ff,0 0 78px 28px #8a4bdcbb!important;
 }
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .black-hole div{width:54px!important;height:54px!important}
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .black-hole div{width:54px!important;height:54px!important}
 .accretion{
  position:absolute!important;left:50%!important;top:50%!important;
  width:156px!important;height:48px!important;margin:0!important;
@@ -1069,7 +1069,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;backgr
  animation:none!important;
  transition:width .38s ease,height .38s ease,border-color .38s ease,filter .38s ease!important;
 }
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .accretion{
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .accretion{
  width:194px!important;height:61px!important;border-width:10px!important;
  border-color:#ffad55!important;border-left-color:#ff7d32!important;
  border-right-color:#ffe2a2!important;border-top-color:#ffd18a!important;
@@ -1094,18 +1094,18 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;backgr
  top:50%!important;bottom:auto!important;
  transform:translateX(-50%) rotate(180deg)!important;transform-origin:top center!important;
 }
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .jet{
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .jet{
  height:76px!important;opacity:1!important;
  animation:jet-fire .62s ease-in-out infinite alternate!important;
 }
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .jet-top{transform:translateX(-50%)!important}
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .jet-bottom{
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .jet-top{transform:translateX(-50%)!important}
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .jet-bottom{
  top:50%!important;bottom:auto!important;
  transform:translateX(-50%) rotate(180deg)!important;
  animation:jet-fire .62s ease-in-out .18s infinite alternate!important;
 }
-.black-card:not(:hover):not(.is-touch-active) .jet{height:0!important;opacity:0!important;animation:none!important}
-.black-card:not(:hover):not(.is-touch-active) .accretion{animation:none!important}
+.black-card:not(:hover):not(.is-touch-active):not(.is-mobile-playing) .jet{height:0!important;opacity:0!important;animation:none!important}
+.black-card:not(:hover):not(.is-touch-active):not(.is-mobile-playing) .accretion{animation:none!important}
 
 
 /* BLACK HOLE v5 — solid tilted accretion plane and unmistakable lower polar jet. */
@@ -1121,7 +1121,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;backgr
  border-color:transparent!important;
  animation:none!important;
 }
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .accretion{
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .accretion{
  width:204px!important;height:54px!important;
  transform:translate(-50%,-50%) rotate(-27deg)!important;
  background:
@@ -1144,18 +1144,18 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;backgr
  width:18px!important;height:0!important;
  transform:translateX(-50%) rotate(180deg)!important;
 }
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .jet-top{
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .jet-top{
  top:auto!important;bottom:calc(50% + 20px)!important;
  height:70px!important;opacity:1!important;
  transform:translateX(-50%)!important;
 }
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .jet-bottom{
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .jet-bottom{
  top:calc(50% + 20px)!important;bottom:auto!important;
  height:70px!important;opacity:1!important;
  transform:translateX(-50%) rotate(180deg)!important;
 }
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .jet-bottom{animation:jet-fire .62s ease-in-out .16s infinite alternate!important}
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .jet-top{animation:jet-fire .62s ease-in-out infinite alternate!important}
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .jet-bottom{animation:jet-fire .62s ease-in-out .16s infinite alternate!important}
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .jet-top{animation:jet-fire .62s ease-in-out infinite alternate!important}
 
 
 /* BLACK HOLE v6 — lensing arcs, foreground disk edge and explicit lower jet. */
@@ -1186,12 +1186,12 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;backgr
  clip-path:polygon(0 58%,100% 58%,100% 100%,0 100%);
  filter:drop-shadow(0 0 7px #ff9a43);
 }
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .black-system .accretion::before{
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .black-system .accretion::before{
  background:radial-gradient(ellipse at center,
   transparent 0 27%,#fff8db 30%,#ffd18a 37%,
   #ff9b45 54%,rgba(219,81,39,.95) 70%,transparent 78%);
 }
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .black-system .accretion::after{
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .black-system .accretion::after{
  background:radial-gradient(ellipse at center,
   transparent 0 27%,#fff5d0 30%,#ffc16c 37%,
   #f77d35 54%,rgba(188,57,34,.98) 70%,transparent 78%);
@@ -1204,7 +1204,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;backgr
  filter:drop-shadow(0 0 5px #c99aff) drop-shadow(0 0 12px #9e6bff);
  opacity:.88;pointer-events:none;z-index:8;
 }
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .black-system .black-hole::before{
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .black-system .black-hole::before{
  border-top-color:#fff0d0;filter:drop-shadow(0 0 7px #ffe0a0) drop-shadow(0 0 15px #ff9b50);
 }
 /* Force the lower polar jet below the event horizon, independent of shared .jet rules. */
@@ -1223,13 +1223,13 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;backgr
  animation:none!important;
  transition:height .35s ease,opacity .25s ease!important;
 }
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .black-system .jet-bottom{
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .black-system .jet-bottom{
  top:calc(50% + 27px)!important;bottom:auto!important;
  height:76px!important;opacity:1!important;
  transform:translateX(-50%) rotate(180deg)!important;
  animation:jet-fire .62s ease-in-out .16s infinite alternate!important;
 }
-.black-card:not(:hover):not(.is-touch-active) .black-system .jet-bottom{
+.black-card:not(:hover):not(.is-touch-active):not(.is-mobile-playing) .black-system .jet-bottom{
  height:0!important;opacity:0!important;animation:none!important;
 }
 
@@ -1271,12 +1271,12 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;backgr
  display:grid!important;place-items:center!important;
 }
 .black-system .black-hole div{width:55px!important;height:55px!important}
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .black-system .accretion{
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .black-system .accretion{
  width:210px!important;height:91px!important;
  transform:translate(-50%,-50%) rotate(-27deg) scaleY(.55)!important;
 }
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .black-system .accretion::before,
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .black-system .accretion::after{
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .black-system .accretion::before,
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .black-system .accretion::after{
  background:radial-gradient(ellipse at center,
   transparent 0 26%,#fff7d5 28%,#ffd38c 34%,#ff9b48 44%,
   #ef6935 58%,#a9433b 69%,transparent 76%)!important;
@@ -1301,14 +1301,14 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;backgr
  top:calc(50% + 32px)!important;bottom:auto!important;
  transform:translateX(-50%) rotate(180deg)!important;transform-origin:top center!important;
 }
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .black-system .jet-top,
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .black-system .jet-bottom{
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .black-system .jet-top,
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .black-system .jet-bottom{
  height:68px!important;opacity:1!important;
  animation:jet-fire .62s ease-in-out infinite alternate!important;
 }
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .black-system .jet-bottom{animation-delay:.18s!important}
-.black-card:not(:hover):not(.is-touch-active) .black-system .jet-top,
-.black-card:not(:hover):not(.is-touch-active) .black-system .jet-bottom{
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .black-system .jet-bottom{animation-delay:.18s!important}
+.black-card:not(:hover):not(.is-touch-active):not(.is-mobile-playing) .black-system .jet-top,
+.black-card:not(:hover):not(.is-touch-active):not(.is-mobile-playing) .black-system .jet-bottom{
  height:0!important;opacity:0!important;animation:none!important;
 }
 /* Remove the detached white scratch; lensing is represented by the curved disk itself. */
@@ -1401,20 +1401,20 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;backgr
 .singularity-particle:nth-child(23){--from-x:47px;--from-y:101px;--delay:3.9s;--calm-speed:10.9s;--size:2px}
 .singularity-particle:nth-child(24){--from-x:-112px;--from-y:23px;--delay:5.8s;--calm-speed:9.9s;--size:2px}
 @keyframes singularity-inward{0%,76%{opacity:0;transform:translate(-50%,-50%) translate(var(--from-x),var(--from-y)) scale(.45)}84%{opacity:.9}100%{opacity:0;transform:translate(-50%,-50%) scale(.12)}}
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .singularity-grid{opacity:.92;transform:perspective(150px) rotateX(66deg) scale(.72,.86);filter:drop-shadow(0 0 8px #9d7cff88);}
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .singularity-grid:before{background:repeating-linear-gradient(0deg,transparent 0 7px,#c7b5ff99 7.5px 8.5px),repeating-linear-gradient(90deg,transparent 0 7px,#c7b5ff99 7.5px 8.5px);}
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .singularity-grid:after{background:repeating-radial-gradient(ellipse at center,transparent 0 9px,#e0d1ff99 10px 11px,transparent 12px 18px);}
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .singularity-core{width:57px;height:57px;filter:brightness(1.3);box-shadow:0 0 13px 5px #fff,0 0 35px 17px #b38cff,0 0 82px 34px #8654ffbb;animation:singularity-vibrate .075s linear infinite;}
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .singularity-core span{width:10px;height:10px;box-shadow:0 0 16px 8px #fff,0 0 30px 14px #c9aaff;}
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .singularity-particle{animation-duration:1.05s;animation-delay:calc(var(--delay,0s) * .12);}
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .singularity-grid{opacity:.92;transform:perspective(150px) rotateX(66deg) scale(.72,.86);filter:drop-shadow(0 0 8px #9d7cff88);}
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .singularity-grid:before{background:repeating-linear-gradient(0deg,transparent 0 7px,#c7b5ff99 7.5px 8.5px),repeating-linear-gradient(90deg,transparent 0 7px,#c7b5ff99 7.5px 8.5px);}
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .singularity-grid:after{background:repeating-radial-gradient(ellipse at center,transparent 0 9px,#e0d1ff99 10px 11px,transparent 12px 18px);}
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .singularity-core{width:57px;height:57px;filter:brightness(1.3);box-shadow:0 0 13px 5px #fff,0 0 35px 17px #b38cff,0 0 82px 34px #8654ffbb;animation:singularity-vibrate .075s linear infinite;}
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .singularity-core span{width:10px;height:10px;box-shadow:0 0 16px 8px #fff,0 0 30px 14px #c9aaff;}
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .singularity-particle{animation-duration:1.05s;animation-delay:calc(var(--delay,0s) * .12);}
 @keyframes singularity-vibrate{0%{transform:translate(0,0) scale(1)}25%{transform:translate(.8px,-.5px) scale(1.015)}50%{transform:translate(-.6px,.7px) scale(.99)}75%{transform:translate(.5px,.6px) scale(1.01)}100%{transform:translate(-.7px,-.4px) scale(1)}}
-.black-card:not(:hover):not(.is-touch-active) .singularity-core{animation:singularity-idle 4.5s ease-in-out infinite;}
+.black-card:not(:hover):not(.is-touch-active):not(.is-mobile-playing) .singularity-core{animation:singularity-idle 4.5s ease-in-out infinite;}
 @keyframes singularity-idle{0%,100%{filter:brightness(1);box-shadow:0 0 10px 3px #d5c2ffcc,0 0 28px 10px #9c70ff99,0 0 58px 19px #7446ce66}50%{filter:brightness(1.18);box-shadow:0 0 13px 4px #e6dcff,0 0 34px 13px #a987ffbb,0 0 66px 22px #7446ce88}}
-@media(prefers-reduced-motion:reduce){.singularity-core,.singularity-particle{animation:none!important}.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .singularity-core{transform:none!important}}
+@media(prefers-reduced-motion:reduce){.singularity-core,.singularity-particle{animation:none!important}.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .singularity-core{transform:none!important}}
 
 /* Idle state stays quiet: only a few grains drift in; hover releases the full stream. */
 .singularity-particle:nth-child(n+7){animation-play-state:paused;opacity:0}
-.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active) .singularity-particle{animation-play-state:running;animation-duration:1.05s;animation-delay:var(--delay,0s)}
+.black-card:not(.is-touch-dismissed):is(:hover,.is-touch-active,.is-mobile-playing) .singularity-particle{animation-play-state:running;animation-duration:1.05s;animation-delay:var(--delay,0s)}
 
 
 /* Planetary body is visibly fractured before it breaks into orbiting pieces. */
