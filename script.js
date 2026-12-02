@@ -531,9 +531,11 @@ document.querySelectorAll('.black-card').forEach(singularityCard => {
       if (singularityHovered) stopSingularityScene();
       else startSingularityScene();
     });
-    singularityCard.addEventListener('focusin', startSingularityScene);
-    singularityCard.addEventListener('focusout', event => {
-      if (!event.relatedTarget || !singularityCard.contains(event.relatedTarget)) stopSingularityScene();
+    singularityCard.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        if (singularityHovered) stopSingularityScene();
+        else startSingularityScene();
+      }
     });
     singularityCard.addEventListener('nothing:scene-close', stopSingularityScene);
   } else {
