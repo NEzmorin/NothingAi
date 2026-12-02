@@ -948,6 +948,32 @@
     transform:none!important;overflow:visible;contain:layout style;
   }
   .convergence-site .asteroid-trails{opacity:.42}
+  .convergence-site .asteroid-dust{
+    position:absolute;inset:0;z-index:2;pointer-events:none;overflow:visible;
+  }
+  .convergence-site .asteroid-dust i{
+    position:absolute;left:50%;top:50%;display:block;
+    width:var(--dust-size,2px);height:var(--dust-size,2px);border-radius:50%;
+    background:var(--dust-color,#e6b99a);opacity:.52;
+    transform:translate(-50%,-50%);
+    animation:ns-dust-drift var(--dust-speed,8s) ease-in-out var(--dust-delay,0s) infinite alternate;
+  }
+  .convergence-site .asteroid-dust i:nth-child(1){--dust-x:-119px;--dust-y:-28px;--dust-size:2px;--dust-speed:7.8s;--dust-delay:-1s}
+  .convergence-site .asteroid-dust i:nth-child(2){--dust-x:-94px;--dust-y:35px;--dust-size:3px;--dust-color:#c98f79;--dust-speed:9.2s;--dust-delay:-3s}
+  .convergence-site .asteroid-dust i:nth-child(3){--dust-x:-59px;--dust-y:-81px;--dust-size:1.5px;--dust-speed:6.5s;--dust-delay:-2s}
+  .convergence-site .asteroid-dust i:nth-child(4){--dust-x:-12px;--dust-y:91px;--dust-size:2px;--dust-color:#edc7a1;--dust-speed:8.6s;--dust-delay:-5s}
+  .convergence-site .asteroid-dust i:nth-child(5){--dust-x:47px;--dust-y:-86px;--dust-size:2.5px;--dust-speed:7.1s;--dust-delay:-2.6s}
+  .convergence-site .asteroid-dust i:nth-child(6){--dust-x:102px;--dust-y:-43px;--dust-size:1.5px;--dust-color:#d58f75;--dust-speed:9.7s;--dust-delay:-4s}
+  .convergence-site .asteroid-dust i:nth-child(7){--dust-x:119px;--dust-y:32px;--dust-size:2px;--dust-speed:7.4s;--dust-delay:-1.8s}
+  .convergence-site .asteroid-dust i:nth-child(8){--dust-x:74px;--dust-y:76px;--dust-size:3px;--dust-color:#e8b38f;--dust-speed:10.2s;--dust-delay:-6s}
+  .convergence-site .asteroid-dust i:nth-child(9){--dust-x:15px;--dust-y:-57px;--dust-size:1.5px;--dust-speed:6.9s;--dust-delay:-3.6s}
+  .convergence-site .asteroid-dust i:nth-child(10){--dust-x:-37px;--dust-y:55px;--dust-size:2px;--dust-color:#cb927d;--dust-speed:8.9s;--dust-delay:-.7s}
+  .convergence-site .asteroid-dust i:nth-child(11){--dust-x:34px;--dust-y:24px;--dust-size:1.5px;--dust-speed:7.6s;--dust-delay:-4.7s}
+  .convergence-site .asteroid-dust i:nth-child(12){--dust-x:-133px;--dust-y:5px;--dust-size:1.5px;--dust-speed:9.4s;--dust-delay:-5.4s}
+  @keyframes ns-dust-drift{
+    from{transform:translate(-50%,-50%) translate(calc(var(--dust-x,0px) - 3px),calc(var(--dust-y,0px) + 4px));opacity:.22}
+    to{transform:translate(-50%,-50%) translate(calc(var(--dust-x,0px) + 4px),calc(var(--dust-y,0px) - 5px));opacity:.72}
+  }
   .convergence-site .asteroid-rock{
     left:50%!important;top:50%!important;
     opacity:1;
@@ -987,17 +1013,32 @@
     94%{opacity:.78;transform:translate(-50%,-50%) translate(calc(var(--ns-x) * .9),calc(var(--ns-y) * .9)) rotate(calc(var(--ns-r) - 20deg)) scale(.92)}
     100%{opacity:1;transform:translate(-50%,-50%) translate(var(--ns-x),var(--ns-y)) rotate(var(--ns-r)) scale(1)}
   }
+  /* Soft inner ignition: the light appears inside the new molten body, not as an explosion flash. */
   .convergence-site .asteroid-system.is-mobile-sim:before{
-    content:"";position:absolute;left:50%;top:50%;z-index:7;width:18px;height:18px;border-radius:50%;
-    opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.1);
-    background:radial-gradient(circle,#fff9d7 0 9%,#ffd18c 30%,#ff7549 58%,transparent 76%);
-    animation:ns-asteroid-impact 5.8s ease-out infinite;
+    content:"";position:absolute;left:50%;top:50%;z-index:4;width:104px;height:104px;border-radius:48% 52% 46% 54%;
+    opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.42);
+    background:radial-gradient(ellipse at 48% 47%,rgba(255,238,174,.72) 0,rgba(255,159,91,.44) 22%,rgba(255,82,52,.2) 48%,transparent 74%);
+    mix-blend-mode:screen;filter:blur(3px);
+    animation:ns-asteroid-inner-glow 5.8s ease-in-out infinite;
   }
-  @keyframes ns-asteroid-impact{
-    0%,42%{opacity:0;transform:translate(-50%,-50%) scale(.1)}
-    48%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}
-    56%{opacity:.8;transform:translate(-50%,-50%) scale(5.2)}
-    67%,100%{opacity:0;transform:translate(-50%,-50%) scale(6)}
+  @keyframes ns-asteroid-inner-glow{
+    0%,43%{opacity:0;transform:translate(-50%,-50%) scale(.42)}
+    53%{opacity:.28;transform:translate(-50%,-50%) scale(.7)}
+    63%,75%{opacity:.9;transform:translate(-50%,-50%) scale(1.02)}
+    88%{opacity:.48;transform:translate(-50%,-50%) scale(1.14)}
+    100%{opacity:0;transform:translate(-50%,-50%) scale(.42)}
+  }
+  .convergence-site .asteroid-system.is-mobile-sim .asteroid-protoplanet:after{
+    content:"";position:absolute;inset:12% 14%;border-radius:50%;
+    pointer-events:none;opacity:0;mix-blend-mode:screen;
+    background:radial-gradient(ellipse at 42% 36%,rgba(255,230,160,.68),rgba(255,113,66,.3) 32%,transparent 70%);
+    animation:ns-magma-bloom 5.8s ease-in-out infinite;
+  }
+  @keyframes ns-magma-bloom{
+    0%,45%{opacity:0;transform:scale(.55)}
+    56%,76%{opacity:.88;transform:scale(1)}
+    90%{opacity:.24;transform:scale(1.12)}
+    100%{opacity:0;transform:scale(.55)}
   }
   .convergence-site .asteroid-system.is-mobile-sim .asteroid-protoplanet{
     visibility:visible!important;
@@ -1027,6 +1068,7 @@
   .convergence-site .asteroid-system.is-mobile-sim .asteroid-impact-flare,
   .convergence-site .asteroid-system.is-mobile-sim .asteroid-debris-layer,
   .convergence-site .asteroid-system.is-mobile-sim .asteroid-impact-pop{display:none!important}
+  .convergence-site .asteroid-system.is-mobile-sim .asteroid-dust i{opacity:.78}
   .convergence-site .asteroid-system.is-mobile-sim:after{opacity:.48}
 }
 @media(prefers-reduced-motion:reduce){
