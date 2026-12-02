@@ -1408,6 +1408,13 @@ document.querySelectorAll('.convergence-plan-asteroids .asteroid-system').forEac
       paintRock(rock, position.x, position.y, 0, specs[i].size);
     });
   }
+  if (!reduceMotion && mobileScene) {
+    const initialSeconds = 0;
+    rocks.forEach((rock, i) => {
+      const position = idlePosition(i, initialSeconds);
+      paintRock(rock, position.x, position.y, i * 37, specs[i].size);
+    });
+  }
 });
 
 /* CONVERGENCE PHONE MODE — autoplay only the illustration whose stage is actually on screen.
