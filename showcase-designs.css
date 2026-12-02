@@ -85,11 +85,11 @@
   box-shadow:0 20px 55px rgba(0,0,0,.2)
 }
 .orbit-plan:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(380px circle at var(--card-pointer-x,50%) var(--card-pointer-y,35%),rgba(130,163,255,.2),transparent 65%)}
-.orbit-plan:hover{border-color:rgba(112,232,237,.65);box-shadow:0 30px 70px rgba(0,0,0,.32),0 0 35px rgba(112,232,237,.08)}
+.orbit-plan:is(:hover,.is-touch-active){border-color:rgba(112,232,237,.65);box-shadow:0 30px 70px rgba(0,0,0,.32),0 0 35px rgba(112,232,237,.08)}
 .orbit-plan-top{position:relative;z-index:2;display:flex;justify-content:space-between;gap:10px;font:8px 'DM Mono',monospace;letter-spacing:.13em;color:#a9b5d3}
 .orbit-object-wrap{position:relative;display:grid;place-items:center;height:260px;perspective:700px}
 .orbit-object{position:relative;width:185px;height:185px;border-radius:50%;transform-style:preserve-3d;box-shadow:0 30px 35px rgba(0,0,0,.35);transition:transform .5s}
-.orbit-plan:hover .orbit-object{transform:translateY(-9px) rotateY(13deg) rotateX(-7deg)}
+.orbit-plan:is(:hover,.is-touch-active) .orbit-object{transform:translateY(-9px) rotateY(13deg) rotateX(-7deg)}
 .orbit-object-planet{background:radial-gradient(circle at 29% 24%,#fff 0 2%,#def5ff 6%,#72c6e8 18%,#3474b1 44%,#152b60 78%,#08122b 100%);box-shadow:inset -28px -20px 36px #071126,0 25px 40px #0008,0 0 38px #4ba4e566}
 .orbit-object-planet:before{content:"";position:absolute;inset:15% -16%;border-top:12px solid rgba(186,239,255,.36);border-bottom:9px solid rgba(7,22,57,.7);border-radius:50%;transform:rotate(-28deg)}
 .orbit-object-planet i{position:absolute;left:14%;top:25%;width:24%;height:12%;border-radius:50%;background:#fff;filter:blur(14px)}
@@ -182,7 +182,7 @@
   border:1px solid #151719;transform-style:preserve-3d;
   transition:transform .35s,border-color .25s,box-shadow .3s
 }
-.objects-plan:hover{box-shadow:14px 18px 0 rgba(21,23,25,.12)}
+.objects-plan:is(:hover,.is-touch-active){box-shadow:14px 18px 0 rgba(21,23,25,.12)}
 .objects-plan-lime{background:#d8ff3f}
 .objects-plan-blue{background:#3656ed;color:#fff}
 .objects-plan-orange{background:#ff6545}
@@ -191,7 +191,7 @@
 .objects-plan-index span{opacity:.68}
 .objects-sculpture{position:relative;display:grid;place-items:center;height:330px;margin:8px 0;perspective:900px}
 .objects-sculpture-form{position:relative;width:210px;height:210px;border-radius:50%;transform-style:preserve-3d;filter:drop-shadow(0 30px 20px rgba(0,0,0,.17));transition:transform .5s}
-.objects-plan:hover .objects-sculpture-form{transform:rotateY(18deg) rotateX(-10deg) translateY(-9px)}
+.objects-plan:is(:hover,.is-touch-active) .objects-sculpture-form{transform:rotateY(18deg) rotateX(-10deg) translateY(-9px)}
 .objects-form-planet{background:radial-gradient(circle at 28% 22%,#fff 0 3%,#d5faff 8%,#66b8e4 25%,#3152ba 64%,#18245a 100%);box-shadow:inset -29px -24px 38px #17245e,0 0 45px #4a9bef77}
 .objects-form-planet:after{content:"";position:absolute;inset:18% -16%;border:12px solid #f4e7a5;border-left-color:#3656ed;border-bottom-color:#18285e;border-radius:50%;transform:rotate(-27deg) rotateX(65deg)}
 .objects-form-giant{background:repeating-linear-gradient(170deg,#ffdfb6 0 9px,#e88962 11px 22px,#a84f6b 25px 31px,#f6bd85 34px 42px);box-shadow:inset -30px -20px 42px #4b1b45,0 0 40px #f5a46c77}
@@ -271,13 +271,13 @@
   background:#d8d4c9;border:1px solid #111413;transition:transform .35s,box-shadow .3s
 }
 .monolith-plan:nth-child(even) .monolith-product-visual{order:2}
-.monolith-plan:hover{box-shadow:14px 16px 0 rgba(17,20,19,.13)}
+.monolith-plan:is(:hover,.is-touch-active){box-shadow:14px 16px 0 rgba(17,20,19,.13)}
 .monolith-product-visual{position:relative;min-height:430px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#252f2a,#111714)}
 .monolith-product-visual:before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(233,229,217,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(233,229,217,.07) 1px,transparent 1px);background-size:38px 38px;mask-image:radial-gradient(ellipse,#000 10%,transparent 76%)}
 .monolith-product-visual>span,.monolith-product-visual>small{position:absolute;z-index:3;font:8px 'DM Mono',monospace;letter-spacing:.13em;color:#c7c7b9}
 .monolith-product-visual>span{left:22px;top:21px}.monolith-product-visual>small{right:22px;bottom:20px;color:var(--m-gold)}
 .monolith-object{position:relative;width:205px;height:205px;border-radius:50%;transform-style:preserve-3d;filter:drop-shadow(0 28px 18px #0008);transition:transform .5s}
-.monolith-plan:hover .monolith-object{transform:translateY(-12px) rotateY(16deg) rotateX(-8deg)}
+.monolith-plan:is(:hover,.is-touch-active) .monolith-object{transform:translateY(-12px) rotateY(16deg) rotateX(-8deg)}
 .monolith-object-planet{background:radial-gradient(circle at 28% 22%,#fff 0 3%,#ccedee 8%,#6a9ca4 24%,#375c63 57%,#15252d 100%);box-shadow:inset -30px -26px 35px #0a161c,0 0 50px #75aeb177}
 .monolith-object-planet:after{content:"";position:absolute;inset:17% -20%;border:13px solid #b5c6c5;border-left-color:#f5f1e5;border-bottom-color:#34454c;border-radius:50%;transform:rotate(-28deg) rotateX(65deg)}
 .monolith-object-giant{background:repeating-linear-gradient(170deg,#e2c29d 0 10px,#a86f58 12px 20px,#e5b58c 22px 31px,#463c42 34px 41px);box-shadow:inset -27px -22px 38px #251b25,0 0 35px #bf8d68aa}
