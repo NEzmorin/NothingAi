@@ -1069,7 +1069,31 @@
   .convergence-site .asteroid-system.is-mobile-sim .asteroid-debris-layer,
   .convergence-site .asteroid-system.is-mobile-sim .asteroid-impact-pop{display:none!important}
   .convergence-site .asteroid-system.is-mobile-sim .asteroid-dust i{opacity:.78}
-  .convergence-site .asteroid-system.is-mobile-sim:after{opacity:.48}
+  /* Molten light rays: spokes radiate out from the new body and fade into space. */
+  .convergence-site .asteroid-system.is-mobile-sim:after{
+    content:"";position:absolute;left:50%;top:50%;z-index:2;
+    width:258px;height:258px;border-radius:50%;pointer-events:none;
+    opacity:0;mix-blend-mode:screen;
+    background:repeating-conic-gradient(
+      from -8deg,
+      transparent 0deg 6.4deg,
+      rgba(255,227,171,.06) 6.8deg 7.4deg,
+      rgba(255,177,111,.5) 7.6deg 8.25deg,
+      rgba(255,111,75,.12) 8.4deg 9deg,
+      transparent 9.2deg 14deg
+    );
+    -webkit-mask:radial-gradient(circle,transparent 0 17%,#000 26% 61%,transparent 88%);
+    mask:radial-gradient(circle,transparent 0 17%,#000 26% 61%,transparent 88%);
+    transform:translate(-50%,-50%) rotate(-16deg) scale(.54);
+    animation:ns-asteroid-light-rays 5.8s ease-out infinite;
+  }
+  @keyframes ns-asteroid-light-rays{
+    0%,43%{opacity:0;transform:translate(-50%,-50%) rotate(-16deg) scale(.54)}
+    52%{opacity:.22;transform:translate(-50%,-50%) rotate(-4deg) scale(.72)}
+    62%,74%{opacity:.82;transform:translate(-50%,-50%) rotate(12deg) scale(1)}
+    86%{opacity:.3;transform:translate(-50%,-50%) rotate(24deg) scale(1.16)}
+    100%{opacity:0;transform:translate(-50%,-50%) rotate(30deg) scale(1.28)}
+  }
 }
 @media(prefers-reduced-motion:reduce){
   .convergence-site .asteroid-system .asteroid-rock{animation:none!important}
