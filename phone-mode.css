@@ -123,3 +123,6 @@
   .support-demo-toast{transition:none}
   .experience-switcher button{transition:none}
 }
+
+/* Design 07 is the only active storefront: remove the theme selector entirely. */
+.experience-switcher{display:none!important}
