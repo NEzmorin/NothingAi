@@ -7,13 +7,8 @@ const experienceViews = {
 };
 const experienceTabs = [...document.querySelectorAll('[data-design-target]')];
 const mobileModeQuery = window.matchMedia('(max-width: 760px), (pointer: coarse), (hover: none)');
-let preferredExperience = '7';
-try {
-  const savedExperience = window.localStorage.getItem('nothing-ai-design-mode');
-  preferredExperience = mobileModeQuery.matches ? '7' : (savedExperience === '1' || savedExperience === '7' ? savedExperience : '7');
-} catch (error) {
-  // The final Convergence design remains the default when browser storage is restricted.
-}
+// Design 07 / Convergence is now the primary NothingStore experience on every device.
+const preferredExperience = '7';
 function setExperienceMode(mode, remember = true, resetScroll = false) {
   const activeMode = mode === '1' || mode === '7' ? mode : '7';
   document.documentElement.setAttribute('data-design-mode', activeMode);
